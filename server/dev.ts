@@ -1,4 +1,13 @@
-import { app } from "./app.js";
+import { existsSync } from "node:fs";
+import process from "node:process";
+
+for (const envFile of [".env.local", ".env"]) {
+  if (existsSync(envFile)) {
+    process.loadEnvFile(envFile);
+  }
+}
+
+const { app } = await import("./app.js");
 
 const port = Number(process.env.PORT ?? 3000);
 

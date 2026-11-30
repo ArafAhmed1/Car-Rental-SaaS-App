@@ -1,5 +1,9 @@
 import express from "express";
-import type { HealthResponse } from "../shared/health.js";
+import { checkDatabaseConnection } from "./db/client.js";
+import type {
+  DatabaseHealthResponse,
+  HealthResponse,
+} from "../shared/health.js";
 
 export const app = express();
 
@@ -12,6 +16,28 @@ app.get("/api/v1/health", (_request, response) => {
   };
 
   response.status(200).json(body);
+});
+
+app.get("/api/v1/health/database", async (_request, response) => {
+  try {
+    await checkDatabaseConnection();
+    const body: DatabaseHealthResponse = {
+      status: "ok",
+      service: "fleetflow-database",
+    };
+
+    response.status(200).json(body);
+  } catch (error) {
+    const errorName = error instanceof Error ? error.name : "UnknownError";
+    console.error(`Database health check failed (${errorName}).`);
+
+    response.status(503).json({
+      error: {
+        code: "DATABASE_UNAVAILABLE",
+        message: "Database is unavailable.",
+      },
+    });
+  }
 });
 
 app.use((_request, response) => {

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+generated/
 .env
 .env.*
 !.env.example
@@ -11,3 +12,4 @@ BUILD_SPEC.md
 START_WITH_COPILOT.md
 COPILOT_INSTRUCTIONS.md
 
+.neon
