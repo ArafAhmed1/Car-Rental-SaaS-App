@@ -7,7 +7,7 @@ import { Pool } from "pg";
 
 let prisma: PrismaClient | undefined;
 
-function getPrismaClient(): PrismaClient {
+export function getPrismaClient(): PrismaClient {
   if (prisma) {
     return prisma;
   }

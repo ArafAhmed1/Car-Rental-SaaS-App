@@ -57,6 +57,63 @@ describe("GET /api/v1/health/database", () => {
   });
 });
 
+describe("authentication API", () => {
+  it("reports Google sign-in as optional when it is not configured", async () => {
+    const response = await request(app).get("/api/v1/auth/providers");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ google: false });
+  });
+
+  it("rejects malformed registration input before database access", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/register")
+      .set("Origin", "http://localhost:5173")
+      .send({
+        name: "A",
+        email: "not-an-email",
+        password: "short",
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("INVALID_REQUEST");
+  });
+
+  it("rejects cross-origin cookie-authenticated mutations", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/logout")
+      .set("Origin", "https://attacker.example");
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("ORIGIN_NOT_ALLOWED");
+  });
+
+  it("does not allow anonymous access to the current-user endpoint", async () => {
+    const response = await request(app).get("/api/v1/auth/me");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("requires authentication before creating an organization", async () => {
+    const response = await request(app)
+      .post("/api/v1/organizations")
+      .set("Origin", "http://localhost:5173")
+      .send({ name: "Rental Workspace" });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("returns an explicit unavailable response when Google OAuth is disabled", async () => {
+    const response = await request(app).get("/api/v1/auth/oauth/google");
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("OAUTH_UNAVAILABLE");
+  });
+
+});
+
 describe("unknown routes", () => {
   it("returns a consistent error for unknown routes", async () => {
     const response = await request(app).get("/api/v1/missing");

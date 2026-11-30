@@ -1,5 +1,10 @@
+import cookieParser from "cookie-parser";
 import express from "express";
+import type { ErrorRequestHandler } from "express";
+import { authRouter } from "./modules/auth/auth.routes.js";
+import { organizationRouter } from "./modules/organizations/organization.routes.js";
 import { checkDatabaseConnection } from "./db/client.js";
+import { AppError, isUniqueConstraintError } from "./errors/app-error.js";
 import type {
   DatabaseHealthResponse,
   HealthResponse,
@@ -8,6 +13,15 @@ import type {
 export const app = express();
 
 app.disable("x-powered-by");
+if (process.env.VERCEL === "1") {
+  app.set("trust proxy", 1);
+}
+
+app.use(express.json({ limit: "16kb" }));
+app.use(cookieParser());
+
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/organizations", organizationRouter);
 
 app.get("/api/v1/health", (_request, response) => {
   const body: HealthResponse = {
@@ -48,3 +62,53 @@ app.use((_request, response) => {
     },
   });
 });
+
+const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, next) => {
+  if (response.headersSent) {
+    next(error);
+    return;
+  }
+
+  if (error instanceof AppError) {
+    response.status(error.status).json({
+      error: { code: error.code, message: error.message },
+    });
+    return;
+  }
+
+  if (isUniqueConstraintError(error)) {
+    response.status(409).json({
+      error: {
+        code: "RESOURCE_CONFLICT",
+        message: "A record with the provided details already exists.",
+      },
+    });
+    return;
+  }
+
+  if (typeof error === "object" && error !== null && "type" in error) {
+    if (error.type === "entity.parse.failed") {
+      response.status(400).json({
+        error: { code: "INVALID_JSON", message: "Request body must be valid JSON." },
+      });
+      return;
+    }
+    if (error.type === "entity.too.large") {
+      response.status(413).json({
+        error: { code: "REQUEST_TOO_LARGE", message: "Request body is too large." },
+      });
+      return;
+    }
+  }
+
+  const errorName = error instanceof Error ? error.name : "UnknownError";
+  console.error(`Unhandled API request error (${errorName}).`);
+  response.status(500).json({
+    error: {
+      code: "INTERNAL_SERVER_ERROR",
+      message: "An unexpected error occurred.",
+    },
+  });
+};
+
+app.use(errorHandler);

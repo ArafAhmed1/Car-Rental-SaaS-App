@@ -1,43 +1,74 @@
 # FleetFlow
 
 FleetFlow is a portfolio project for a multi-tenant car-rental SaaS. It uses
-React, Vite, Tailwind CSS, and an Express API. Phase 1 connects the API to Neon
-PostgreSQL through Prisma; authentication, vehicles, and reservations are still
-to be implemented.
+React, Vite, Tailwind CSS, an Express API, PostgreSQL on Neon, and Prisma.
+Phase 1 provides the authentication and organization foundation; fleet and
+booking features are planned for later phases.
 
 ## Requirements
 
 - Node.js 22.20 or newer
 - npm
-- Neon CLI, authenticated and linked to a Neon project
+- Neon CLI, authenticated and linked to the project
 
 ## Configure Neon
 
-Run `neon deploy` from the project root. It applies the checked-in Neon
-configuration and writes database variables to `.env.local` (or `.env` if that
-file already exists). Keep those files private; they are ignored by Git.
-For a new checkout that is not linked to Neon yet, run `neon init` first.
+Neon connection values are local-only in `.env.local` (or `.env` if present).
+Never commit those files. For a new checkout, link the existing Neon project
+with `neon init` and run `neon deploy` to apply the existing `neon.ts` policy.
 
-The app uses the pooled `DATABASE_URL` for runtime queries. Prisma commands use
-`DATABASE_URL_UNPOOLED` for direct database connections and migrations.
+Use the isolated `phase-1` Neon branch for development and migrations; do not
+run development migrations against production. The branch is temporary and
+expires after seven days. On a fresh checkout:
+
+```powershell
+neon checkout phase-1
+npm run db:deploy
+```
+
+If that branch has expired, recreate it with `neon checkout phase-1 --create`
+before running the migration command.
+
+The app uses pooled `DATABASE_URL` for runtime queries and
+`DATABASE_URL_UNPOOLED` for Prisma migrations.
 
 ## Run locally
+
+In PowerShell, generate a local JWT key and start the app in the same terminal:
 
 ```powershell
 npm install
 npm run db:generate
+$env:JWT_ACCESS_SECRET = node -p "require('node:crypto').randomBytes(32).toString('base64url')"
 npm run dev
 ```
 
 Open the frontend at <http://localhost:5173>. Vite proxies `/api` requests to
-the Express development server at <http://localhost:3000>.
+Express at <http://localhost:3000>. Configure the same `JWT_ACCESS_SECRET` in
+your deployment environment. Google OAuth is optional; email/password works
+without Google credentials.
 
 - API health: <http://localhost:3000/api/v1/health>
 - Database health: <http://localhost:3000/api/v1/health/database>
+- Login: <http://localhost:5173/login>
+- Registration: <http://localhost:5173/register>
+- Workspace: <http://localhost:5173/dashboard>
 
-The database health endpoint executes a query through Prisma and returns
-`503 DATABASE_UNAVAILABLE` if the database cannot be reached. The basic API
-health endpoint does not require a database connection.
+The database health endpoint executes a Prisma query. The basic API health
+endpoint does not require the database.
+
+## Authentication and organizations
+
+- Register and sign in with email/password; passwords are hashed with Argon2id.
+- Short-lived JWT access tokens and rotating opaque refresh tokens use
+  HttpOnly, SameSite cookies. Only a hash of each refresh token is stored.
+- Refresh-token reuse revokes its entire session family. Logout revokes the
+  current family.
+- Optional Google sign-in uses OIDC authorization code flow, state, nonce, and
+  PKCE. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and
+  `GOOGLE_REDIRECT_URI` to enable it.
+- New users can create rental organizations and become their owner.
+  Organization access and role permissions are checked by the API.
 
 ## Prisma commands
 
@@ -48,9 +79,8 @@ npm run db:deploy
 npm run db:status
 ```
 
-Migrations use the direct Neon URL. The application uses the pooled URL.
-The Prisma schema is currently a provider/client scaffold; app models and
-migrations will be added with the authentication and tenant features.
+Use `db:migrate` only on a development branch. Deploy committed migrations
+using `db:deploy`.
 
 ## Quality checks
 
@@ -60,15 +90,23 @@ npm test
 npm run build
 ```
 
+The optional Neon-backed integration tests run on the currently linked branch:
+
+```powershell
+$env:RUN_DB_INTEGRATION = "true"
+$env:JWT_ACCESS_SECRET = node -p "require('node:crypto').randomBytes(32).toString('base64url')"
+npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.integration.test.ts
+```
+
 ## Stack and scope
 
 - React, TypeScript, Vite, and Tailwind CSS
-- Express API, shared Zod response schemas, and Vercel function entry
+- Express API, shared Zod contracts, and Vercel function entry
 - Neon PostgreSQL through Prisma and the `pg` driver adapter
-- Planned: email/password authentication with short-lived JWT access tokens
-  and rotating refresh sessions, plus optional Google OAuth/OIDC
-- Payment workflows will use a clearly labelled local demo provider; no real
-  card details are collected
+- Email/password authentication, JWT access tokens, rotating refresh sessions,
+  optional Google OAuth/OIDC, and organization memberships
+- Planned: fleet, storefront, reservation, and demo-payment features
 
 This is a non-commercial portfolio demonstration. A Vercel Hobby deployment
-is not intended for a commercial rental business.
+is not intended for a commercial rental business. Payment flows will be clearly
+labelled simulations; no real card details are collected.

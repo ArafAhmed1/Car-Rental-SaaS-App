@@ -1,9 +1,22 @@
 import { useEffect, useState } from "react";
+import { Link, Route, Routes } from "react-router-dom";
 import { healthResponseSchema } from "../shared/health.js";
+import { AuthPage, DashboardPage } from "./auth/AuthPages.js";
 
 type ApiStatus = "checking" | "online" | "offline";
 
 function App() {
+  return (
+    <Routes>
+      <Route element={<AuthPage mode="login" />} path="/login" />
+      <Route element={<AuthPage mode="register" />} path="/register" />
+      <Route element={<DashboardPage />} path="/dashboard" />
+      <Route element={<LandingPage />} path="*" />
+    </Routes>
+  );
+}
+
+function LandingPage() {
   const [apiStatus, setApiStatus] = useState<ApiStatus>("checking");
 
   useEffect(() => {
@@ -55,18 +68,32 @@ function App() {
           </span>
           <span className="text-lg font-semibold tracking-tight">fleetflow</span>
         </a>
-        <div className="flex items-center gap-2 rounded-full border border-[#dce4dc] bg-white/70 px-3 py-2 text-xs font-medium text-[#526258]">
-          <span
-            aria-hidden="true"
-            className={`size-2 rounded-full ${
-              apiStatus === "online"
-                ? "bg-emerald-500"
-                : apiStatus === "offline"
-                  ? "bg-rose-500"
-                  : "animate-pulse bg-amber-400"
-            }`}
-          />
-          <span aria-live="polite">{statusText}</span>
+        <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-2 rounded-full border border-[#dce4dc] bg-white/70 px-3 py-2 text-xs font-medium text-[#526258] sm:flex">
+            <span
+              aria-hidden="true"
+              className={`size-2 rounded-full ${
+                apiStatus === "online"
+                  ? "bg-emerald-500"
+                  : apiStatus === "offline"
+                    ? "bg-rose-500"
+                    : "animate-pulse bg-amber-400"
+              }`}
+            />
+            <span aria-live="polite">{statusText}</span>
+          </div>
+          <Link
+            className="rounded-xl px-3 py-2 text-sm font-medium text-[#526258] hover:bg-white"
+            to="/login"
+          >
+            Sign in
+          </Link>
+          <Link
+            className="rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#103d2d]"
+            to="/register"
+          >
+            Get started
+          </Link>
         </div>
       </header>
 
@@ -97,6 +124,12 @@ function App() {
             <span className="hidden size-1 rounded-full bg-[#b8c2b9] sm:block" />
             <span>Built for rental teams</span>
           </div>
+          <Link
+            className="mt-9 inline-flex rounded-xl bg-[#174f3b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#103d2d]"
+            to="/register"
+          >
+            Create your rental workspace
+          </Link>
         </div>
 
         <div className="relative mx-auto w-full max-w-[500px]">

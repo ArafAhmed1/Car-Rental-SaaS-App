@@ -7,6 +7,9 @@ generated/
 !.env.example
 .vercel/
 *.tsbuildinfo
+.agents/
+.vscode/mcp.json
+skills-lock.json
 
 BUILD_SPEC.md
 START_WITH_COPILOT.md
