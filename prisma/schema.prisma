@@ -52,6 +52,24 @@ enum VehicleStatus {
   ARCHIVED
 }
 
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
 model User {
   id              String               @id @default(uuid()) @db.Uuid
   name            String               @db.VarChar(100)
@@ -64,6 +82,7 @@ model User {
   oauthAccounts   OAuthAccount[]
   authSessions    AuthSession[]
   memberships     OrganizationMember[]
+  customerBookings Booking[]
 
   @@map("users")
 }
@@ -129,6 +148,9 @@ model Organization {
   updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   members      OrganizationMember[]
   vehicles     Vehicle[]
+  bookings     Booking[]
+  maintenanceBlocks MaintenanceBlock[]
+  payments     Payment[]
 
   @@map("organizations")
 }
@@ -167,6 +189,8 @@ model Vehicle {
   updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
   organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   images         VehicleImage[]
+  bookings       Booking[]
+  maintenanceBlocks MaintenanceBlock[]
 
   @@unique([id, organizationId])
   @@index([organizationId, status])
@@ -174,6 +198,70 @@ model Vehicle {
   @@index([organizationId, pickupLocation])
   @@index([dailyRateMinor])
   @@map("vehicles")
+}
+
+model Booking {
+  id              String        @id @default(uuid()) @db.Uuid
+  organizationId  String        @map("organization_id") @db.Uuid
+  vehicleId       String        @map("vehicle_id") @db.Uuid
+  customerId      String        @map("customer_id") @db.Uuid
+  startAt         DateTime      @map("start_at") @db.Timestamptz(3)
+  endAt           DateTime      @map("end_at") @db.Timestamptz(3)
+  billableDays    Int           @map("billable_days")
+  dailyRateMinor  Int           @map("daily_rate_minor")
+  subtotalMinor   Int           @map("subtotal_minor")
+  discountMinor   Int           @default(0) @map("discount_minor")
+  taxMinor        Int           @default(0) @map("tax_minor")
+  totalMinor      Int           @map("total_minor")
+  currency        String        @db.Char(3)
+  status          BookingStatus @default(PENDING_PAYMENT)
+  holdExpiresAt   DateTime?     @map("hold_expires_at") @db.Timestamptz(3)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  vehicle         Vehicle       @relation(fields: [vehicleId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  customer        User          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  payments        Payment[]
+
+  @@index([organizationId, status])
+  @@index([vehicleId, startAt, endAt])
+  @@index([customerId, createdAt])
+  @@map("bookings")
+}
+
+model Payment {
+  id                    String        @id @default(uuid()) @db.Uuid
+  organizationId        String        @map("organization_id") @db.Uuid
+  bookingId             String        @map("booking_id") @db.Uuid
+  provider              String        @default("mock") @db.VarChar(40)
+  providerTransactionId String?       @unique @map("provider_transaction_id") @db.VarChar(255)
+  amountMinor           Int           @map("amount_minor")
+  currency              String        @db.Char(3)
+  status                PaymentStatus @default(INITIATED)
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization          Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  booking               Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+  @@index([bookingId])
+  @@map("payments")
+}
+
+model MaintenanceBlock {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  vehicleId      String       @map("vehicle_id") @db.Uuid
+  startAt        DateTime     @map("start_at") @db.Timestamptz(3)
+  endAt          DateTime     @map("end_at") @db.Timestamptz(3)
+  reason         String?      @db.VarChar(500)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vehicle        Vehicle      @relation(fields: [vehicleId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([vehicleId, startAt, endAt])
+  @@index([organizationId])
+  @@map("maintenance_blocks")
 }
 
 model VehicleImage {

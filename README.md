@@ -3,8 +3,9 @@
 FleetFlow is a portfolio project for a multi-tenant car-rental SaaS. It uses
 React, Vite, Tailwind CSS, an Express API, PostgreSQL on Neon, and Prisma.
 Phase 1 provides authentication and organizations. Phase 2 adds tenant-scoped
-fleet management and public rental-company storefronts; booking and availability
-workflows follow in later phases.
+fleet management and public rental-company storefronts. Phase 3 adds date-based
+availability, server-calculated quotes, maintenance blocks, and temporary booking
+holds; payment remains a later phase.
 
 ## Requirements
 
@@ -18,16 +19,16 @@ Neon connection values are local-only in `.env.local` (or `.env` if present).
 Never commit those files. For a new checkout, link the existing Neon project
 with `neon init` and run `neon deploy` to apply the existing `neon.ts` policy.
 
-Use the isolated `phase-2` Neon branch for development and migrations; do not
+Use the isolated `phase-3` Neon branch for development and migrations; do not
 run development migrations against production. The branch is temporary and
 expires after seven days. On a fresh checkout:
 
 ```powershell
-neon checkout phase-2
+neon checkout phase-3
 npm run db:deploy
 ```
 
-If that branch has expired, recreate it with `neon checkout phase-2 --create`
+If that branch has expired, recreate it with `neon checkout phase-3 --create`
 before running the migration command.
 
 The app uses pooled `DATABASE_URL` for runtime queries and
@@ -79,7 +80,23 @@ endpoint does not require the database.
   `/rent/:orgSlug/cars/:vehicleId`. Only vehicles marked Available are public.
 - Vehicle photos are stored as HTTP(S) URLs; uploads are not required.
 - Search, location, category, transmission, seats, price filters, sorting, and
-  pagination are supported. Date availability and booking are Phase 3.
+  pagination are supported.
+
+## Availability and booking
+
+- Quotes use the database vehicle rate in integer minor units (BDT paisa by
+  default); the browser cannot set the total.
+- Billable days are `max(1, ceil(duration / 24 hours))`; a partial day rounds up.
+- Date intervals are half-open `[pickup, return)`, so adjacent reservations are
+  allowed. Pending reservations hold availability for ten minutes.
+- Maintenance blocks are restricted to authorized organization fleet staff.
+- Booking and maintenance writes take the same per-vehicle PostgreSQL
+  transaction advisory lock while checking conflicts; the booking exclusion
+  constraint remains the database-level overlap guard for reservations.
+- PostgreSQL enforces non-overlapping blocking reservations with a GiST
+  exclusion constraint. Payment is not implemented in this phase; a hold starts
+  with an `INITIATED` payment record and expires unless a later payment phase
+  completes it.
 
 Seed fictional demo fleets only on a development branch:
 
@@ -118,7 +135,7 @@ The optional Neon-backed integration tests run on the currently linked branch:
 ```powershell
 $env:RUN_DB_INTEGRATION = "true"
 $env:JWT_ACCESS_SECRET = node -p "require('node:crypto').randomBytes(32).toString('base64url')"
-npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.integration.test.ts
+npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.integration.test.ts server/phase3.integration.test.ts
 ```
 
 ## Stack and scope

@@ -5,6 +5,8 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { organizationRouter } from "./modules/organizations/organization.routes.js";
 import { organizationVehiclesRouter } from "./modules/vehicles/organization.routes.js";
 import { storefrontRouter } from "./modules/public/storefront.routes.js";
+import { bookingRouter, customerBookingsRouter } from "./modules/bookings/booking.routes.js";
+import { availabilityRouter, organizationMaintenanceRouter } from "./modules/availability/availability.routes.js";
 import { checkDatabaseConnection } from "./db/client.js";
 import { AppError, isUniqueConstraintError } from "./errors/app-error.js";
 import type {
@@ -29,6 +31,10 @@ app.use(
 );
 app.use("/api/v1/organizations", organizationRouter);
 app.use("/api/v1/public", storefrontRouter);
+app.use("/api/v1/public", availabilityRouter);
+app.use("/api/v1/bookings", bookingRouter);
+app.use("/api/v1/me", customerBookingsRouter);
+app.use("/api/v1/organizations/:organizationId/vehicles", organizationMaintenanceRouter);
 
 app.get("/api/v1/health", (_request, response) => {
   const body: HealthResponse = {

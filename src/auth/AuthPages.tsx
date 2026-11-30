@@ -36,9 +36,11 @@ async function errorMessage(response: Response): Promise<string> {
 
 function AuthShell({
   mode,
+  returnTo,
   children,
 }: {
   mode: AuthMode;
+  returnTo?: string;
   children: ReactNode;
 }) {
   const isRegister = mode === "register";
@@ -75,6 +77,7 @@ function AuthShell({
           <Link
             className="font-semibold text-[#286448] hover:underline"
             to={isRegister ? "/login" : "/register"}
+            state={returnTo ? { returnTo } : undefined}
           >
             {isRegister ? "Sign in" : "Create an account"}
           </Link>
@@ -91,6 +94,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const [message, setMessage] = useState("");
   const [googleEnabled, setGoogleEnabled] = useState(false);
   const isRegister = mode === "register";
+  const returnTo = safeAuthReturnPath(location.state);
 
   useEffect(() => {
     let active = true;
@@ -166,7 +170,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       }
 
       authMeResponseSchema.parse(await response.json());
-      navigate("/dashboard");
+      navigate(returnTo ?? "/dashboard", { replace: true });
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -178,7 +182,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   }
 
   return (
-    <AuthShell mode={mode}>
+    <AuthShell mode={mode} returnTo={returnTo}>
       <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
         {isRegister && (
           <label className="block text-sm font-medium text-[#35433a]">
@@ -254,6 +258,23 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       )}
     </AuthShell>
   );
+}
+
+function safeAuthReturnPath(state: unknown): string | undefined {
+  if (typeof state !== "object" || state === null || !("returnTo" in state)) {
+    return undefined;
+  }
+  const returnTo = state.returnTo;
+  if (
+    typeof returnTo !== "string" ||
+    !returnTo.startsWith("/") ||
+    returnTo.startsWith("//") ||
+    returnTo.startsWith("/login") ||
+    returnTo.startsWith("/register")
+  ) {
+    return undefined;
+  }
+  return returnTo;
 }
 
 interface OrganizationDetails {

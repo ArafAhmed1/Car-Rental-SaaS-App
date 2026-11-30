@@ -6,6 +6,7 @@ import {
 } from "react";
 import {
   Link,
+  useLocation,
   useNavigate,
   useParams,
 } from "react-router-dom";
@@ -30,6 +31,7 @@ import {
   type VehicleResponse,
 } from "../../shared/vehicles.js";
 import { roleCan } from "../../shared/organization-permissions.js";
+import { quoteResponseSchema } from "../../shared/bookings.js";
 import { fetchWithSession } from "../lib/api.js";
 
 type PublicOrganization = {
@@ -255,6 +257,8 @@ function PublicShell({
   organization: PublicOrganization;
   children: ReactNode;
 }) {
+  const location = useLocation();
+  const returnTo = `${location.pathname}${location.search}`;
   return (
     <main className="min-h-screen bg-[#f5f7f4] text-[#202923]">
       <header className="border-b border-[#e1e7df] bg-white">
@@ -267,12 +271,18 @@ function PublicShell({
               {organization.address ?? "Rental fleet"}
             </span>
           </Link>
-          <Link
-            className="shrink-0 rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#103d2d]"
-            to={`/rent/${encodeURIComponent(organization.slug)}/cars`}
-          >
-            Browse cars
-          </Link>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <nav aria-label="Account" className="flex items-center gap-2 sm:gap-3">
+              <Link className="rounded-lg px-2 py-2 text-xs font-semibold text-[#286448] hover:bg-[#f5f7f4] sm:px-3 sm:text-sm" state={{ returnTo }} to="/login">Sign in</Link>
+              <Link className="rounded-lg border border-[#dce4dc] px-2 py-2 text-xs font-semibold text-[#286448] hover:bg-[#f5f7f4] sm:px-3 sm:text-sm" state={{ returnTo }} to="/register">Register</Link>
+            </nav>
+            <Link
+              className="rounded-xl bg-[#174f3b] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#103d2d] sm:px-4 sm:text-sm"
+              to={`/rent/${encodeURIComponent(organization.slug)}/cars`}
+            >
+              Browse cars
+            </Link>
+          </div>
         </div>
       </header>
       {children}
@@ -723,12 +733,18 @@ export function VehicleListingPage() {
 
 export function VehicleDetailPage() {
   const { orgSlug = "", vehicleId = "" } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [result, setResult] = useState<
     ReturnType<typeof publicVehicleDetailResponseSchema.parse> | null
   >(null);
   const [busy, setBusy] = useState(true);
   const [message, setMessage] = useState("");
   const [imageIndex, setImageIndex] = useState(0);
+  const [startAt, setStartAt] = useState(() => localDateTimeInput(new URLSearchParams(location.search).get("pickup")));
+  const [endAt, setEndAt] = useState(() => localDateTimeInput(new URLSearchParams(location.search).get("return")));
+  const [quote, setQuote] = useState<ReturnType<typeof quoteResponseSchema.parse> | null>(null);
+  const [bookingBusy, setBookingBusy] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -759,6 +775,26 @@ export function VehicleDetailPage() {
     return () => controller.abort();
   }, [orgSlug, vehicleId]);
 
+  useEffect(() => {
+    if (!result || !startAt || !endAt) return;
+    const params = new URLSearchParams(location.search);
+    if (!params.has("pickup") || !params.has("return")) return;
+    let active = true;
+    void fetch("/api/v1/bookings/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ vehicleId, startAt: new Date(startAt).toISOString(), endAt: new Date(endAt).toISOString() }),
+    }).then(async (response) => {
+      if (!response.ok) throw new Error(await responseError(response));
+      const body: unknown = await response.json();
+      if (typeof body !== "object" || body === null || !("quote" in body)) throw new Error("Quote response was invalid.");
+      if (active) setQuote(quoteResponseSchema.parse(body.quote));
+    }).catch((error: unknown) => {
+      if (active) setMessage(error instanceof Error ? error.message : "Could not recalculate this quote.");
+    });
+    return () => { active = false; };
+  }, [endAt, location.search, result, startAt, vehicleId]);
+
   if (busy) {
     return (
       <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#748077]">
@@ -773,6 +809,51 @@ export function VehicleDetailPage() {
   const { organization, vehicle } = result;
   const title = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   const currentImage = vehicle.images[imageIndex];
+
+  async function requestQuote(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    setQuote(null);
+    try {
+      const response = await fetch("/api/v1/bookings/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vehicleId: vehicle.id, startAt: new Date(startAt).toISOString(), endAt: new Date(endAt).toISOString() }),
+      });
+      if (!response.ok) throw new Error(await responseError(response));
+      const body: unknown = await response.json();
+      if (typeof body !== "object" || body === null || !("quote" in body)) throw new Error("Quote response was invalid.");
+      setQuote(quoteResponseSchema.parse(body.quote));
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not calculate this quote.");
+    }
+  }
+
+  async function reserveVehicle() {
+    if (!quote) return;
+    setBookingBusy(true);
+    setMessage("");
+    try {
+      const response = await fetchWithSession("/api/v1/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vehicleId: vehicle.id, startAt: quote.startAt, endAt: quote.endAt }),
+      });
+      if (response.status === 401) {
+        const params = new URLSearchParams();
+        params.set("pickup", quote.startAt);
+        params.set("return", quote.endAt);
+        navigate("/login", { state: { returnTo: `${location.pathname}?${params.toString()}` } });
+        return;
+      }
+      if (!response.ok) throw new Error(await responseError(response));
+      navigate("/customer/bookings");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not reserve this vehicle.");
+    } finally {
+      setBookingBusy(false);
+    }
+  }
 
   return (
     <PublicShell organization={organization}>
@@ -859,9 +940,18 @@ export function VehicleDetailPage() {
             </p>
             <div className="mt-6 rounded-xl bg-[#f5f7f4] p-4">
               <h2 className="font-semibold">Booking dates</h2>
-              <p className="mt-2 text-sm leading-6 text-[#748077]">
-                Date-based availability and booking requests will be added in Phase 3.
-              </p>
+              <form className="mt-3 space-y-3" onSubmit={(event) => void requestQuote(event)}>
+                <label className="block text-xs font-medium text-[#526258]">Pickup<input required className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setStartAt(event.target.value)} type="datetime-local" value={startAt} /></label>
+                <label className="block text-xs font-medium text-[#526258]">Return<input required className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setEndAt(event.target.value)} type="datetime-local" value={endAt} /></label>
+                <p className="text-xs leading-5 text-[#748077]">Billable days are rounded up to full 24-hour periods, with a one-day minimum. No extra fees are added.</p>
+                <button className="w-full rounded-xl bg-[#174f3b] px-4 py-3 text-sm font-semibold text-white" type="submit">Check availability & quote</button>
+              </form>
+              {quote && <div className="mt-4 rounded-xl border border-[#dce4dc] bg-white p-4 text-sm">
+                <p className="font-semibold">{quote.available === false ? "Unavailable for these dates" : "Available for these dates"}</p>
+                <dl className="mt-3 space-y-2 text-[#68746b]"><div className="flex justify-between"><dt>{quote.billableDays} billable days × {priceLabel(quote.dailyRateMinor, quote.currency)}</dt><dd>{priceLabel(quote.subtotalMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Discount</dt><dd>{priceLabel(quote.discountMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Tax</dt><dd>{priceLabel(quote.taxMinor, quote.currency)}</dd></div><div className="flex justify-between border-t pt-2 font-semibold text-[#202923]"><dt>Total</dt><dd>{priceLabel(quote.totalMinor, quote.currency)}</dd></div></dl>
+                {quote.available && <button className="mt-4 w-full rounded-xl border border-[#174f3b] px-4 py-3 text-sm font-semibold text-[#174f3b] disabled:opacity-60" disabled={bookingBusy} onClick={() => void reserveVehicle()} type="button">{bookingBusy ? "Reserving…" : "Reserve with 10-minute hold"}</button>}
+              </div>}
+              {message && <p aria-live="polite" className="mt-3 text-sm text-rose-700">{message}</p>}
             </div>
             <p className="mt-5 text-xs leading-5 text-[#849087]">
               Pickup: {vehicle.pickupLocation}. Contact {organization.name} for
@@ -872,6 +962,32 @@ export function VehicleDetailPage() {
       </section>
     </PublicShell>
   );
+}
+
+function localDateTimeInput(value: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+}
+
+export function CustomerBookingsPage() {
+  const [bookings, setBookings] = useState<Array<Record<string, unknown>>>([]);
+  const [message, setMessage] = useState("Loading your bookings…");
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchWithSession("/api/v1/me/bookings", { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error(await responseError(response));
+      const body: unknown = await response.json();
+      if (typeof body !== "object" || body === null || !("bookings" in body) || !Array.isArray(body.bookings)) throw new Error("Bookings response was invalid.");
+      setBookings(body.bookings as Array<Record<string, unknown>>);
+      setMessage(body.bookings.length ? "" : "You have no bookings yet.");
+    }).catch((error: unknown) => { if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : "Bookings could not be loaded."); });
+    return () => controller.abort();
+  }, []);
+  return <main className="min-h-screen bg-[#f5f7f4] px-6 py-10 text-[#202923]"><div className="mx-auto max-w-4xl"><Link className="text-sm text-[#568264] hover:underline" to="/">← FleetFlow</Link><h1 className="mt-5 text-3xl font-semibold">Your bookings</h1>{message && <p className="mt-6 rounded-xl bg-white p-5 text-sm text-[#68746b]">{message}</p>}<div className="mt-6 space-y-3">{bookings.map((booking) => { const vehicle = booking.vehicle as { make: string; model: string; year: number }; const organization = booking.organization as { name: string }; return <article className="rounded-xl border border-[#e1e7df] bg-white p-5" key={String(booking.id)}><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">{vehicle.year} {vehicle.make} {vehicle.model}</h2><p className="mt-1 text-sm text-[#748077]">{organization.name}</p></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-medium">{String(booking.status).replaceAll("_", " ")}</span></div><p className="mt-4 text-sm text-[#526258]">{new Date(String(booking.startAt)).toLocaleString()} → {new Date(String(booking.endAt)).toLocaleString()}</p><p className="mt-2 text-sm font-semibold">{priceLabel(Number(booking.totalMinor), String(booking.currency))} · {String(booking.billableDays)} billable days</p></article>; })}</div></div></main>;
 }
 
 interface VehicleForm {

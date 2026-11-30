@@ -1,0 +1,36 @@
+import { Router } from "express";
+import { bookingDatesSchema } from "../../../shared/bookings.js";
+import { AppError } from "../../errors/app-error.js";
+import { requireAuth } from "../../middleware/require-auth.js";
+import { requireSameOrigin } from "../../security/origin.js";
+import { createBooking, getCustomerBooking, listCustomerBookings, quoteBooking } from "./booking.service.js";
+
+export const bookingRouter = Router();
+export const customerBookingsRouter = Router();
+
+function parseDates(value: unknown) {
+  const parsed = bookingDatesSchema.safeParse(value);
+  if (!parsed.success) throw new AppError(400, "INVALID_REQUEST", "Vehicle and rental dates are required.");
+  return parsed.data;
+}
+
+bookingRouter.post("/quote", async (request, response) => {
+  response.json({ quote: await quoteBooking(parseDates(request.body)) });
+});
+
+bookingRouter.post("/", requireAuth, requireSameOrigin, async (request, response) => {
+  const booking = await createBooking(request.auth!.userId, parseDates(request.body));
+  response.status(201).json({ booking });
+});
+
+customerBookingsRouter.get("/bookings", requireAuth, async (request, response) => {
+  response.json({ bookings: await listCustomerBookings(request.auth!.userId) });
+});
+
+bookingRouter.get("/:bookingId", requireAuth, async (request, response) => {
+  const id = request.params.bookingId;
+  if (typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    throw new AppError(400, "INVALID_REQUEST", "Booking ID is invalid.");
+  }
+  response.json({ booking: await getCustomerBooking(request.auth!.userId, id) });
+});

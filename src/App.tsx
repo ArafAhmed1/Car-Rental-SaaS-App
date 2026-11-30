@@ -8,6 +8,7 @@ import {
   StorefrontDirectory,
   VehicleDetailPage,
   VehicleListingPage,
+  CustomerBookingsPage,
 } from "./vehicles/VehiclePages.js";
 
 type ApiStatus = "checking" | "online" | "offline";
@@ -18,6 +19,7 @@ function App() {
       <Route element={<AuthPage mode="login" />} path="/login" />
       <Route element={<AuthPage mode="register" />} path="/register" />
       <Route element={<DashboardPage />} path="/dashboard" />
+      <Route element={<CustomerBookingsPage />} path="/customer/bookings" />
       <Route element={<FleetManagementPage />} path="/dashboard/:orgSlug/vehicles" />
       <Route element={<OrganizationStorefrontPage />} path="/rent/:orgSlug" />
       <Route element={<VehicleListingPage />} path="/rent/:orgSlug/cars" />
