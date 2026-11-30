@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { healthResponseSchema } from "../shared/health.js";
 import { AuthPage, DashboardPage } from "./auth/AuthPages.js";
+import {
+  FleetManagementPage,
+  OrganizationStorefrontPage,
+  StorefrontDirectory,
+  VehicleDetailPage,
+  VehicleListingPage,
+} from "./vehicles/VehiclePages.js";
 
 type ApiStatus = "checking" | "online" | "offline";
 
@@ -11,6 +18,13 @@ function App() {
       <Route element={<AuthPage mode="login" />} path="/login" />
       <Route element={<AuthPage mode="register" />} path="/register" />
       <Route element={<DashboardPage />} path="/dashboard" />
+      <Route element={<FleetManagementPage />} path="/dashboard/:orgSlug/vehicles" />
+      <Route element={<OrganizationStorefrontPage />} path="/rent/:orgSlug" />
+      <Route element={<VehicleListingPage />} path="/rent/:orgSlug/cars" />
+      <Route
+        element={<VehicleDetailPage />}
+        path="/rent/:orgSlug/cars/:vehicleId"
+      />
       <Route element={<LandingPage />} path="*" />
     </Routes>
   );
@@ -130,6 +144,12 @@ function LandingPage() {
           >
             Create your rental workspace
           </Link>
+          <a
+            className="ml-3 mt-9 inline-flex rounded-xl border border-[#dce4dc] bg-white px-5 py-3 text-sm font-semibold text-[#286448] transition hover:bg-[#f8faf7]"
+            href="#rental-companies"
+          >
+            Explore rental fleets
+          </a>
         </div>
 
         <div className="relative mx-auto w-full max-w-[500px]">
@@ -161,8 +181,8 @@ function LandingPage() {
                   <div>
                     <p className="text-sm font-medium">Your workspace starts here</p>
                     <p className="mt-1 text-xs leading-5 text-[#849087]">
-                      Fleet management and booking tools are coming together,
-                      one solid foundation at a time.
+                      Manage your fleet and share a public storefront. Booking
+                      requests arrive in Phase 3.
                     </p>
                   </div>
                 </div>
@@ -180,6 +200,8 @@ function LandingPage() {
           <Feature title="Built in clear steps" description="A reliable foundation before the complex workflows arrive." />
         </div>
       </section>
+
+      <StorefrontDirectory />
 
       <footer className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-7 text-xs text-[#8a948b] sm:flex-row sm:items-center sm:justify-between lg:px-10">
         <span>FleetFlow · A car-rental SaaS portfolio project</span>

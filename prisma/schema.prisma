@@ -23,6 +23,35 @@ enum OAuthProvider {
   GOOGLE
 }
 
+enum VehicleCategory {
+  COMPACT
+  SEDAN
+  SUV
+  HATCHBACK
+  VAN
+  LUXURY
+}
+
+enum VehicleTransmission {
+  AUTOMATIC
+  MANUAL
+}
+
+enum VehicleFuelType {
+  PETROL
+  DIESEL
+  HYBRID
+  ELECTRIC
+  CNG
+}
+
+enum VehicleStatus {
+  DRAFT
+  AVAILABLE
+  UNAVAILABLE
+  ARCHIVED
+}
+
 model User {
   id              String               @id @default(uuid()) @db.Uuid
   name            String               @db.VarChar(100)
@@ -99,6 +128,7 @@ model Organization {
   createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   members      OrganizationMember[]
+  vehicles     Vehicle[]
 
   @@map("organizations")
 }
@@ -115,4 +145,48 @@ model OrganizationMember {
   @@unique([organizationId, userId])
   @@index([userId])
   @@map("organization_members")
+}
+
+model Vehicle {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  make           String              @db.VarChar(60)
+  model          String              @db.VarChar(80)
+  year           Int                 @db.SmallInt
+  description    String?             @db.VarChar(2000)
+  category       VehicleCategory
+  seats          Int                 @db.SmallInt
+  transmission   VehicleTransmission
+  fuelType       VehicleFuelType     @map("fuel_type")
+  dailyRateMinor Int                 @map("daily_rate_minor")
+  currency       String              @default("BDT") @db.Char(3)
+  pickupLocation String              @map("pickup_location") @db.VarChar(200)
+  status         VehicleStatus       @default(DRAFT)
+  features       Json                @default("[]") @db.JsonB
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  images         VehicleImage[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, category, status])
+  @@index([organizationId, pickupLocation])
+  @@index([dailyRateMinor])
+  @@map("vehicles")
+}
+
+model VehicleImage {
+  id             String   @id @default(uuid()) @db.Uuid
+  vehicleId      String   @map("vehicle_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  imageUrl       String   @map("image_url") @db.VarChar(2048)
+  altText        String?  @map("alt_text") @db.VarChar(250)
+  sortOrder      Int      @default(0) @map("sort_order")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  vehicle        Vehicle  @relation(fields: [vehicleId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([vehicleId, sortOrder])
+  @@map("vehicle_images")
 }

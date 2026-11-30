@@ -18,7 +18,7 @@ const enabled = process.env.RUN_DB_INTEGRATION === "true";
 const origin = process.env.APP_URL ?? "http://localhost:5173";
 const prisma = getPrismaClient;
 
-describe.skipIf(!enabled)("Phase 1 Neon integration", () => {
+describe.skipIf(!enabled)("Phase 1 and 2 Neon integration", () => {
   const suffix = randomUUID();
   const emailA = `phase1-a-${suffix}@example.test`;
   const emailB = `phase1-b-${suffix}@example.test`;
@@ -30,6 +30,8 @@ describe.skipIf(!enabled)("Phase 1 Neon integration", () => {
   let userAId: string | undefined;
   let userBId: string | undefined;
   let initialRefreshToken: string | undefined;
+  let organizationSlug: string | undefined;
+  let vehicleAId: string | undefined;
 
   afterAll(async () => {
     const db = prisma();
@@ -106,6 +108,7 @@ describe.skipIf(!enabled)("Phase 1 Neon integration", () => {
     expect(creation.status).toBe(201);
     expect(creation.body.organization.role).toBe("OWNER");
     const organizationId = creation.body.organization.id as string;
+    organizationSlug = creation.body.organization.slug as string;
     organizationIds.push(organizationId);
 
     const membership = await prisma().organizationMember.findUnique({
@@ -117,6 +120,102 @@ describe.skipIf(!enabled)("Phase 1 Neon integration", () => {
       },
     });
     expect(membership?.role).toBe("OWNER");
+  });
+
+  it("creates, filters, publishes, edits, and archives organization vehicles", async () => {
+    const organizationId = organizationIds[0];
+    expect(organizationId).toBeTruthy();
+    expect(organizationSlug).toBeTruthy();
+
+    const creation = await agentA
+      .post(`/api/v1/organizations/${organizationId}/vehicles`)
+      .set("Origin", origin)
+      .send({
+        make: "Honda",
+        model: "Civic",
+        year: 2024,
+        description: "A comfortable city sedan.",
+        category: "SEDAN",
+        seats: 5,
+        transmission: "AUTOMATIC",
+        fuelType: "HYBRID",
+        dailyRateMinor: 350_000,
+        currency: "BDT",
+        pickupLocation: "Gulshan, Dhaka",
+        features: ["Bluetooth", "Backup camera"],
+        images: [
+          {
+            imageUrl: "https://images.example.test/civic-before.jpg",
+            altText: "Civic front",
+          },
+        ],
+      });
+
+    expect(creation.status).toBe(201);
+    expect(creation.body.vehicle.status).toBe("DRAFT");
+    vehicleAId = creation.body.vehicle.id as string;
+    expect(creation.body.vehicle.images).toHaveLength(1);
+    expect(creation.body.vehicle.organizationId).toBe(organizationId);
+
+    const hidden = await request(app).get(
+      `/api/v1/public/organizations/${organizationSlug}/vehicles`,
+    );
+    expect(hidden.status).toBe(200);
+    expect(hidden.body.total).toBe(0);
+
+    const publish = await agentA
+      .patch(`/api/v1/organizations/${organizationId}/vehicles/${vehicleAId}`)
+      .set("Origin", origin)
+      .send({
+        status: "AVAILABLE",
+        images: [
+          {
+            imageUrl: "https://images.example.test/civic-after.jpg",
+            altText: "Civic side",
+          },
+        ],
+      });
+    expect(publish.status).toBe(200);
+    expect(publish.body.vehicle.status).toBe("AVAILABLE");
+    expect(publish.body.vehicle.images).toHaveLength(1);
+    expect(publish.body.vehicle.images[0].imageUrl).toContain("civic-after");
+
+    const filtered = await request(app).get(
+      `/api/v1/public/organizations/${organizationSlug}/vehicles?category=SEDAN&transmission=AUTOMATIC&seats=5&location=Gulshan&minDailyRateMinor=300000&maxDailyRateMinor=400000&sort=price_asc&pageSize=1`,
+    );
+    expect(filtered.status).toBe(200);
+    expect(filtered.body.total).toBe(1);
+    expect(filtered.body.vehicles[0].id).toBe(vehicleAId);
+
+    const detail = await request(app).get(
+      `/api/v1/public/vehicles/${vehicleAId}`,
+    );
+    expect(detail.status).toBe(200);
+    expect(detail.body.vehicle.description).toBe("A comfortable city sedan.");
+    expect(detail.body.organization.slug).toBe(organizationSlug);
+
+    const archive = await agentA
+      .post(`/api/v1/organizations/${organizationId}/vehicles/${vehicleAId}/archive`)
+      .set("Origin", origin);
+    expect(archive.status).toBe(200);
+    expect(archive.body.vehicle.status).toBe("ARCHIVED");
+
+    const archivedListing = await request(app).get(
+      `/api/v1/public/organizations/${organizationSlug}/vehicles`,
+    );
+    expect(archivedListing.body.total).toBe(0);
+
+    const unarchive = await agentA
+      .post(`/api/v1/organizations/${organizationId}/vehicles/${vehicleAId}/unarchive`)
+      .set("Origin", origin);
+    expect(unarchive.status).toBe(200);
+    expect(unarchive.body.vehicle.status).toBe("UNAVAILABLE");
+
+    const malformedId = await agentA.get(
+      `/api/v1/organizations/${organizationId}/vehicles/not-a-uuid`,
+    );
+    expect(malformedId.status).toBe(400);
+    expect(malformedId.body.error.code).toBe("INVALID_REQUEST");
   });
 
   it("rejects an expired access token", async () => {
@@ -162,6 +261,57 @@ describe.skipIf(!enabled)("Phase 1 Neon integration", () => {
     );
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe("ORGANIZATION_NOT_FOUND");
+
+    const vehicleList = await agentB.get(
+      `/api/v1/organizations/${organizationIds[0]}/vehicles`,
+    );
+    expect(vehicleList.status).toBe(404);
+    expect(vehicleList.body.error.code).toBe("ORGANIZATION_NOT_FOUND");
+
+    const vehicleUpdate = await agentB
+      .patch(
+        `/api/v1/organizations/${organizationIds[0]}/vehicles/${vehicleAId}`,
+      )
+      .set("Origin", origin)
+      .send({ dailyRateMinor: 1 });
+    expect(vehicleUpdate.status).toBe(404);
+  });
+
+  it("provides the repeatable seeded demo storefronts", async () => {
+    const cityDrive = await prisma().organization.findUnique({
+      where: { slug: "citydrive" },
+      select: { id: true },
+    });
+    expect(cityDrive).toBeTruthy();
+    const vehicles = await prisma().vehicle.findMany({
+      where: { organizationId: cityDrive!.id, status: "AVAILABLE" },
+      select: { id: true, dailyRateMinor: true },
+    });
+    expect(vehicles).toHaveLength(3);
+
+    const secondPage = await request(app).get(
+      "/api/v1/public/organizations/citydrive/vehicles?sort=price_asc&page=2&pageSize=1",
+    );
+    expect(secondPage.status).toBe(200);
+    expect(secondPage.body.total).toBe(3);
+    expect(secondPage.body.page).toBe(2);
+    expect(secondPage.body.vehicles).toHaveLength(1);
+
+    const suvOnly = await request(app).get(
+      "/api/v1/public/organizations/citydrive/vehicles?category=SUV",
+    );
+    expect(suvOnly.status).toBe(200);
+    expect(suvOnly.body.total).toBe(1);
+    expect(suvOnly.body.vehicles[0].category).toBe("SUV");
+
+    const directory = await request(app).get("/api/v1/public/organizations");
+    expect(directory.status).toBe(200);
+    expect(directory.body.organizations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ slug: "citydrive", vehicleCount: 3 }),
+        expect.objectContaining({ slug: "premium-wheels", vehicleCount: 3 }),
+      ]),
+    );
   });
 
   it("rotates refresh tokens and revokes the family when an old token is reused", async () => {

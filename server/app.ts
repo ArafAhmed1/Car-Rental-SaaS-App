@@ -3,6 +3,8 @@ import express from "express";
 import type { ErrorRequestHandler } from "express";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { organizationRouter } from "./modules/organizations/organization.routes.js";
+import { organizationVehiclesRouter } from "./modules/vehicles/organization.routes.js";
+import { storefrontRouter } from "./modules/public/storefront.routes.js";
 import { checkDatabaseConnection } from "./db/client.js";
 import { AppError, isUniqueConstraintError } from "./errors/app-error.js";
 import type {
@@ -17,11 +19,16 @@ if (process.env.VERCEL === "1") {
   app.set("trust proxy", 1);
 }
 
-app.use(express.json({ limit: "16kb" }));
+app.use(express.json({ limit: "64kb" }));
 app.use(cookieParser());
 
 app.use("/api/v1/auth", authRouter);
+app.use(
+  "/api/v1/organizations/:organizationId/vehicles",
+  organizationVehiclesRouter,
+);
 app.use("/api/v1/organizations", organizationRouter);
+app.use("/api/v1/public", storefrontRouter);
 
 app.get("/api/v1/health", (_request, response) => {
   const body: HealthResponse = {

@@ -2,8 +2,9 @@
 
 FleetFlow is a portfolio project for a multi-tenant car-rental SaaS. It uses
 React, Vite, Tailwind CSS, an Express API, PostgreSQL on Neon, and Prisma.
-Phase 1 provides the authentication and organization foundation; fleet and
-booking features are planned for later phases.
+Phase 1 provides authentication and organizations. Phase 2 adds tenant-scoped
+fleet management and public rental-company storefronts; booking and availability
+workflows follow in later phases.
 
 ## Requirements
 
@@ -17,16 +18,16 @@ Neon connection values are local-only in `.env.local` (or `.env` if present).
 Never commit those files. For a new checkout, link the existing Neon project
 with `neon init` and run `neon deploy` to apply the existing `neon.ts` policy.
 
-Use the isolated `phase-1` Neon branch for development and migrations; do not
+Use the isolated `phase-2` Neon branch for development and migrations; do not
 run development migrations against production. The branch is temporary and
 expires after seven days. On a fresh checkout:
 
 ```powershell
-neon checkout phase-1
+neon checkout phase-2
 npm run db:deploy
 ```
 
-If that branch has expired, recreate it with `neon checkout phase-1 --create`
+If that branch has expired, recreate it with `neon checkout phase-2 --create`
 before running the migration command.
 
 The app uses pooled `DATABASE_URL` for runtime queries and
@@ -70,6 +71,27 @@ endpoint does not require the database.
 - New users can create rental organizations and become their owner.
   Organization access and role permissions are checked by the API.
 
+## Fleet and storefront
+
+- Owners, admins, and fleet managers can create, edit, publish, and archive
+  vehicles from `/dashboard/:orgSlug/vehicles`.
+- Public pages live at `/rent/:orgSlug`, `/rent/:orgSlug/cars`, and
+  `/rent/:orgSlug/cars/:vehicleId`. Only vehicles marked Available are public.
+- Vehicle photos are stored as HTTP(S) URLs; uploads are not required.
+- Search, location, category, transmission, seats, price filters, sorting, and
+  pagination are supported. Date availability and booking are Phase 3.
+
+Seed fictional demo fleets only on a development branch:
+
+```powershell
+$env:ALLOW_DEMO_SEED = "true"
+npm run db:seed
+Remove-Item Env:\ALLOW_DEMO_SEED
+```
+
+The seed command is idempotent and refuses production environments. It creates
+the `citydrive` and `premium-wheels` demo storefronts without modifying users.
+
 ## Prisma commands
 
 ```powershell
@@ -77,6 +99,7 @@ npm run db:generate
 npm run db:migrate
 npm run db:deploy
 npm run db:status
+npm run db:seed
 ```
 
 Use `db:migrate` only on a development branch. Deploy committed migrations

@@ -1,0 +1,1358 @@
+import {
+  useEffect,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import {
+  Link,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
+import {
+  authMeResponseSchema,
+  apiErrorResponseSchema,
+  type AuthMeResponse,
+} from "../../shared/auth.js";
+import {
+  createVehicleRequestSchema,
+  publicOrganizationListResponseSchema,
+  publicOrganizationResponseSchema,
+  publicVehicleDetailResponseSchema,
+  publicVehicleListResponseSchema,
+  updateVehicleRequestSchema,
+  vehicleCategorySchema,
+  vehicleFuelTypeSchema,
+  vehicleListResponseSchema,
+  vehicleResponseSchema,
+  vehicleStatusSchema,
+  vehicleTransmissionSchema,
+  type VehicleResponse,
+} from "../../shared/vehicles.js";
+import { roleCan } from "../../shared/organization-permissions.js";
+import { fetchWithSession } from "../lib/api.js";
+
+type PublicOrganization = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  logoUrl: string | null;
+  address: string | null;
+  phone: string | null;
+  currency: string;
+};
+
+async function responseError(response: Response): Promise<string> {
+  try {
+    const body: unknown = await response.json();
+    const parsed = apiErrorResponseSchema.safeParse(body);
+    if (parsed.success) {
+      return parsed.data.error.message;
+    }
+  } catch {
+    return `Request failed with status ${response.status}.`;
+  }
+  return `Request failed with status ${response.status}.`;
+}
+
+function priceLabel(dailyRateMinor: number, currency: string): string {
+  const amount = new Intl.NumberFormat("en-BD", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(dailyRateMinor / 100);
+  return `${currency} ${amount}`;
+}
+
+function readable(value: string): string {
+  return value
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function VehiclePhoto({
+  src,
+  alt,
+  className,
+}: {
+  src?: string;
+  alt: string;
+  className: string;
+}) {
+  const [failed, setFailed] = useState(!src);
+
+  useEffect(() => {
+    setFailed(!src);
+  }, [src]);
+
+  if (failed || !src) {
+    return (
+      <div
+        aria-label={alt}
+        className={`${className} grid place-items-center bg-[#eaf0e9] text-sm font-medium text-[#718078]`}
+        role="img"
+      >
+        FleetFlow vehicle
+      </div>
+    );
+  }
+
+  return (
+    <img
+      alt={alt}
+      className={className}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      src={src}
+    />
+  );
+}
+
+function VehicleCard({
+  vehicle,
+  slug,
+}: {
+  vehicle: VehicleResponse;
+  slug: string;
+}) {
+  const title = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+  return (
+    <article className="overflow-hidden rounded-2xl border border-[#e1e7df] bg-white">
+      <VehiclePhoto
+        alt={vehicle.images[0]?.altText ?? title}
+        className="h-52 w-full object-cover"
+        src={vehicle.images[0]?.imageUrl}
+      />
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-[#718078]">
+              {readable(vehicle.category)} · {vehicle.seats} seats
+            </p>
+            <h3 className="mt-1 text-lg font-semibold">{title}</h3>
+          </div>
+          <span className="rounded-full bg-[#edf4ee] px-2.5 py-1 text-xs font-medium text-[#39714e]">
+            {readable(vehicle.transmission)}
+          </span>
+        </div>
+        <p className="mt-3 text-sm text-[#748077]">{vehicle.pickupLocation}</p>
+        <div className="mt-5 flex items-end justify-between gap-3">
+          <p className="text-sm text-[#748077]">
+            <span className="text-lg font-semibold text-[#202923]">
+              {priceLabel(vehicle.dailyRateMinor, vehicle.currency)}
+            </span>{" "}
+            / day
+          </p>
+          <Link
+            className="rounded-xl bg-[#174f3b] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#103d2d]"
+            to={`/rent/${encodeURIComponent(slug)}/cars/${encodeURIComponent(vehicle.id)}`}
+          >
+            View car
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function StorefrontDirectory() {
+  const [organizations, setOrganizations] = useState<
+    ReturnType<typeof publicOrganizationListResponseSchema.parse>["organizations"]
+  >([]);
+  const [busy, setBusy] = useState(true);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/v1/public/organizations", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(await responseError(response));
+        }
+        return publicOrganizationListResponseSchema.parse(await response.json());
+      })
+      .then((result) => setOrganizations(result.organizations))
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : "Rental companies could not be loaded.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setBusy(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <section
+      className="mx-auto max-w-7xl px-6 py-14 lg:px-10"
+      id="rental-companies"
+    >
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+            Explore the fleet
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+            Rental companies to discover
+          </h2>
+        </div>
+      </div>
+      {busy ? (
+        <div aria-label="Loading rental companies" className="mt-6 grid gap-4 sm:grid-cols-2">
+          {[1, 2].map((item) => (
+            <div
+              className="h-36 animate-pulse rounded-2xl bg-[#e8eee7]"
+              key={item}
+            />
+          ))}
+        </div>
+      ) : message ? (
+        <p aria-live="polite" className="mt-6 text-sm text-rose-700" role="alert">
+          {message}
+        </p>
+      ) : organizations.length === 0 ? (
+        <p className="mt-6 text-sm text-[#748077]">
+          No public rental fleets are listed yet.
+        </p>
+      ) : (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {organizations.map((organization) => (
+            <Link
+              className="rounded-2xl border border-[#e1e7df] bg-white p-5 transition hover:border-[#9dbca5] hover:shadow-sm"
+              key={organization.id}
+              to={`/rent/${encodeURIComponent(organization.slug)}`}
+            >
+              <p className="text-xs font-medium text-[#568264]">
+                {organization.vehicleCount} vehicle
+                {organization.vehicleCount === 1 ? "" : "s"} available
+              </p>
+              <h3 className="mt-2 text-lg font-semibold">{organization.name}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#748077]">
+                {organization.description ?? organization.address ?? "Explore this rental fleet."}
+              </p>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PublicShell({
+  organization,
+  children,
+}: {
+  organization: PublicOrganization;
+  children: ReactNode;
+}) {
+  return (
+    <main className="min-h-screen bg-[#f5f7f4] text-[#202923]">
+      <header className="border-b border-[#e1e7df] bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 lg:px-10">
+          <Link className="min-w-0" to={`/rent/${encodeURIComponent(organization.slug)}`}>
+            <span className="block truncate text-lg font-semibold">
+              {organization.name}
+            </span>
+            <span className="mt-0.5 block text-xs text-[#748077]">
+              {organization.address ?? "Rental fleet"}
+            </span>
+          </Link>
+          <Link
+            className="shrink-0 rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#103d2d]"
+            to={`/rent/${encodeURIComponent(organization.slug)}/cars`}
+          >
+            Browse cars
+          </Link>
+        </div>
+      </header>
+      {children}
+    </main>
+  );
+}
+
+function LoadError({ message }: { message: string }) {
+  return (
+    <div className="mx-auto max-w-3xl px-6 py-24 text-center">
+      <h1 className="text-2xl font-semibold">This page is unavailable</h1>
+      <p className="mt-3 text-sm text-[#748077]">{message}</p>
+      <Link className="mt-6 inline-flex font-semibold text-[#286448]" to="/">
+        Return home
+      </Link>
+    </div>
+  );
+}
+
+export function OrganizationStorefrontPage() {
+  const { orgSlug = "" } = useParams();
+  const [organization, setOrganization] = useState<PublicOrganization | null>(null);
+  const [vehicles, setVehicles] = useState<VehicleResponse[]>([]);
+  const [busy, setBusy] = useState(true);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void Promise.all([
+      fetch(`/api/v1/public/organizations/${encodeURIComponent(orgSlug)}`, {
+        signal: controller.signal,
+      }),
+      fetch(
+        `/api/v1/public/organizations/${encodeURIComponent(orgSlug)}/vehicles?pageSize=3&sort=newest`,
+        { signal: controller.signal },
+      ),
+    ])
+      .then(async ([organizationResponse, vehiclesResponse]) => {
+        if (!organizationResponse.ok) {
+          throw new Error(await responseError(organizationResponse));
+        }
+        if (!vehiclesResponse.ok) {
+          throw new Error(await responseError(vehiclesResponse));
+        }
+        const orgResult = publicOrganizationResponseSchema.parse(
+          await organizationResponse.json(),
+        );
+        const vehicleResult = publicVehicleListResponseSchema.parse(
+          await vehiclesResponse.json(),
+        );
+        return { organization: orgResult.organization, vehicles: vehicleResult.vehicles };
+      })
+      .then((result) => {
+        setOrganization(result.organization);
+        setVehicles(result.vehicles);
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setMessage(
+            error instanceof Error ? error.message : "Rental fleet could not be loaded.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setBusy(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [orgSlug]);
+
+  if (busy) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#748077]">
+        Loading rental fleet…
+      </main>
+    );
+  }
+  if (!organization) {
+    return <LoadError message={message || "Rental company not found."} />;
+  }
+
+  return (
+    <PublicShell organization={organization}>
+      <section className="mx-auto max-w-7xl px-6 py-14 lg:px-10 lg:py-20">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+          Welcome to {organization.name}
+        </p>
+        <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
+          Find a car for the road ahead.
+        </h1>
+        <p className="mt-5 max-w-2xl text-base leading-7 text-[#68746b]">
+          {organization.description ?? "Browse the vehicles in this rental fleet and compare the details."}
+        </p>
+        <Link
+          className="mt-7 inline-flex rounded-xl bg-[#174f3b] px-5 py-3 text-sm font-semibold text-white hover:bg-[#103d2d]"
+          to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
+        >
+          Explore available cars
+        </Link>
+      </section>
+      <section className="mx-auto max-w-7xl px-6 pb-16 lg:px-10">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+              Available now
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold">Featured vehicles</h2>
+          </div>
+          <Link
+            className="text-sm font-semibold text-[#286448] hover:underline"
+            to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
+          >
+            View all cars
+          </Link>
+        </div>
+        {vehicles.length > 0 ? (
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {vehicles.map((vehicle) => (
+              <VehicleCard key={vehicle.id} slug={orgSlug} vehicle={vehicle} />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl border border-dashed border-[#cfd9cf] bg-white p-8 text-sm text-[#748077]">
+            This company has not listed available vehicles yet.
+          </p>
+        )}
+      </section>
+      <p className="mx-auto max-w-7xl px-6 pb-8 text-xs text-[#8a948b] lg:px-10">
+        {organization.phone ? `Contact ${organization.phone} for questions.` : "Vehicle availability and booking are coming in Phase 3."}
+      </p>
+    </PublicShell>
+  );
+}
+
+interface ListingFilters {
+  search: string;
+  category: string;
+  location: string;
+  transmission: string;
+  seats: string;
+  minPrice: string;
+  maxPrice: string;
+  sort: "newest" | "price_asc" | "price_desc";
+}
+
+const emptyFilters: ListingFilters = {
+  search: "",
+  category: "",
+  location: "",
+  transmission: "",
+  seats: "",
+  minPrice: "",
+  maxPrice: "",
+  sort: "newest",
+};
+
+export function VehicleListingPage() {
+  const { orgSlug = "" } = useParams();
+  const [organization, setOrganization] = useState<PublicOrganization | null>(null);
+  const [filters, setFilters] = useState<ListingFilters>(emptyFilters);
+  const [appliedFilters, setAppliedFilters] = useState<ListingFilters>(emptyFilters);
+  const [vehicles, setVehicles] = useState<VehicleResponse[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [busy, setBusy] = useState(true);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch(`/api/v1/public/organizations/${encodeURIComponent(orgSlug)}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(await responseError(response));
+        }
+        return publicOrganizationResponseSchema.parse(await response.json());
+      })
+      .then((result) => setOrganization(result.organization))
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setMessage(error instanceof Error ? error.message : "Rental company not found.");
+        }
+      });
+    return () => controller.abort();
+  }, [orgSlug]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: "9",
+      sort: appliedFilters.sort,
+    });
+    if (appliedFilters.search) query.set("search", appliedFilters.search);
+    if (appliedFilters.category) query.set("category", appliedFilters.category);
+    if (appliedFilters.location) query.set("location", appliedFilters.location);
+    if (appliedFilters.transmission) {
+      query.set("transmission", appliedFilters.transmission);
+    }
+    if (appliedFilters.seats) query.set("seats", appliedFilters.seats);
+    const minPrice = Number(appliedFilters.minPrice);
+    if (appliedFilters.minPrice && Number.isFinite(minPrice)) {
+      query.set("minDailyRateMinor", String(Math.round(minPrice * 100)));
+    }
+    const maxPrice = Number(appliedFilters.maxPrice);
+    if (appliedFilters.maxPrice && Number.isFinite(maxPrice)) {
+      query.set("maxDailyRateMinor", String(Math.round(maxPrice * 100)));
+    }
+
+    setBusy(true);
+    void fetch(
+      `/api/v1/public/organizations/${encodeURIComponent(orgSlug)}/vehicles?${query}`,
+      { signal: controller.signal },
+    )
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(await responseError(response));
+        }
+        return publicVehicleListResponseSchema.parse(await response.json());
+      })
+      .then((result) => {
+        setOrganization(result.organization);
+        setVehicles(result.vehicles);
+        setTotal(result.total);
+        setTotalPages(result.totalPages);
+        setMessage("");
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setMessage(
+            error instanceof Error ? error.message : "Vehicles could not be loaded.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setBusy(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [orgSlug, appliedFilters, page]);
+
+  function applyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAppliedFilters(filters);
+    setPage(1);
+  }
+
+  if (message && !organization && !busy) {
+    return <LoadError message={message} />;
+  }
+
+  return (
+    <PublicShell
+      organization={
+        organization ?? {
+          id: "",
+          name: "Rental fleet",
+          slug: orgSlug,
+          description: null,
+          logoUrl: null,
+          address: null,
+          phone: null,
+          currency: "BDT",
+        }
+      }
+    >
+      <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+        <Link className="text-sm font-medium text-[#568264] hover:underline" to={`/rent/${encodeURIComponent(orgSlug)}`}>
+          ← {organization?.name ?? "Rental company"}
+        </Link>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+              Fleet inventory
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+              Available cars
+            </h1>
+          </div>
+          <p className="text-sm text-[#748077]">
+            Availability dates and booking will arrive in Phase 3.
+          </p>
+        </div>
+
+        <form
+          className="mt-7 grid gap-3 rounded-2xl border border-[#e1e7df] bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
+          onSubmit={applyFilters}
+        >
+          <label className="text-xs font-medium text-[#526258]">
+            Search make, model, or location
+            <input
+              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] px-3 py-2.5 text-sm"
+              onChange={(event) => setFilters({ ...filters, search: event.target.value })}
+              value={filters.search}
+            />
+          </label>
+          <label className="text-xs font-medium text-[#526258]">
+            Category
+            <select
+              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2.5 text-sm"
+              onChange={(event) => setFilters({ ...filters, category: event.target.value })}
+              value={filters.category}
+            >
+              <option value="">All categories</option>
+              {vehicleCategorySchema.options.map((category) => (
+                <option key={category} value={category}>{readable(category)}</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs font-medium text-[#526258]">
+            Pickup location
+            <input
+              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] px-3 py-2.5 text-sm"
+              onChange={(event) => setFilters({ ...filters, location: event.target.value })}
+              value={filters.location}
+            />
+          </label>
+          <label className="text-xs font-medium text-[#526258]">
+            Transmission
+            <select
+              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2.5 text-sm"
+              onChange={(event) => setFilters({ ...filters, transmission: event.target.value })}
+              value={filters.transmission}
+            >
+              <option value="">Any transmission</option>
+              {vehicleTransmissionSchema.options.map((transmission) => (
+                <option key={transmission} value={transmission}>{readable(transmission)}</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs font-medium text-[#526258]">
+            Seats
+            <select
+              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2.5 text-sm"
+              onChange={(event) => setFilters({ ...filters, seats: event.target.value })}
+              value={filters.seats}
+            >
+              <option value="">Any seats</option>
+              {Array.from({ length: 15 }, (_value, index) => index + 1).map((seats) => (
+                <option key={seats} value={seats}>{seats} seats</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs font-medium text-[#526258]">
+            Minimum price / day ({organization?.currency ?? "BDT"})
+            <input
+              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] px-3 py-2.5 text-sm"
+              min="0"
+              onChange={(event) => setFilters({ ...filters, minPrice: event.target.value })}
+              type="number"
+              value={filters.minPrice}
+            />
+          </label>
+          <label className="text-xs font-medium text-[#526258]">
+            Maximum price / day ({organization?.currency ?? "BDT"})
+            <input
+              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] px-3 py-2.5 text-sm"
+              min="0"
+              onChange={(event) => setFilters({ ...filters, maxPrice: event.target.value })}
+              type="number"
+              value={filters.maxPrice}
+            />
+          </label>
+          <label className="text-xs font-medium text-[#526258]">
+            Sort by
+            <select
+              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2.5 text-sm"
+              onChange={(event) => setFilters({
+                ...filters,
+                sort: event.target.value as ListingFilters["sort"],
+              })}
+              value={filters.sort}
+            >
+              <option value="newest">Recently added</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+            </select>
+          </label>
+          <button
+            className="rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#103d2d] sm:col-span-2 lg:col-span-4"
+            type="submit"
+          >
+            Apply filters
+          </button>
+        </form>
+
+        {message && (
+          <p aria-live="polite" className="mt-5 text-sm text-rose-700" role="alert">
+            {message}
+          </p>
+        )}
+        {busy ? (
+          <div aria-label="Loading cars" className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((item) => (
+              <div className="h-80 animate-pulse rounded-2xl bg-[#e8eee7]" key={item} />
+            ))}
+          </div>
+        ) : vehicles.length === 0 ? (
+          <div className="mt-7 rounded-2xl border border-dashed border-[#cfd9cf] bg-white p-10 text-center">
+            <h2 className="font-semibold">No cars match those filters</h2>
+            <p className="mt-2 text-sm text-[#748077]">
+              Try removing a filter or broadening your search.
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="mt-7 text-sm text-[#748077]">
+              {total} available vehicle{total === 1 ? "" : "s"}
+            </p>
+            <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {vehicles.map((vehicle) => (
+                <VehicleCard key={vehicle.id} slug={orgSlug} vehicle={vehicle} />
+              ))}
+            </div>
+            <nav aria-label="Vehicle pages" className="mt-8 flex justify-center gap-3">
+              <button
+                className="rounded-xl border border-[#dce4dc] bg-white px-4 py-2 text-sm disabled:opacity-50"
+                disabled={page <= 1}
+                onClick={() => setPage((current) => current - 1)}
+                type="button"
+              >
+                Previous
+              </button>
+              <span className="self-center text-sm text-[#748077]">
+                Page {page}{totalPages > 0 ? ` of ${totalPages}` : ""}
+              </span>
+              <button
+                className="rounded-xl border border-[#dce4dc] bg-white px-4 py-2 text-sm disabled:opacity-50"
+                disabled={page >= totalPages}
+                onClick={() => setPage((current) => current + 1)}
+                type="button"
+              >
+                Next
+              </button>
+            </nav>
+          </>
+        )}
+      </section>
+    </PublicShell>
+  );
+}
+
+export function VehicleDetailPage() {
+  const { orgSlug = "", vehicleId = "" } = useParams();
+  const [result, setResult] = useState<
+    ReturnType<typeof publicVehicleDetailResponseSchema.parse> | null
+  >(null);
+  const [busy, setBusy] = useState(true);
+  const [message, setMessage] = useState("");
+  const [imageIndex, setImageIndex] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch(`/api/v1/public/vehicles/${encodeURIComponent(vehicleId)}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(await responseError(response));
+        }
+        const parsed = publicVehicleDetailResponseSchema.parse(await response.json());
+        if (parsed.organization.slug !== orgSlug) {
+          throw new Error("Vehicle not found for this rental company.");
+        }
+        return parsed;
+      })
+      .then((data) => setResult(data))
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setMessage(error instanceof Error ? error.message : "Vehicle could not be loaded.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setBusy(false);
+        }
+      });
+    return () => controller.abort();
+  }, [orgSlug, vehicleId]);
+
+  if (busy) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#748077]">
+        Loading vehicle…
+      </main>
+    );
+  }
+  if (!result) {
+    return <LoadError message={message || "Vehicle not found."} />;
+  }
+
+  const { organization, vehicle } = result;
+  const title = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+  const currentImage = vehicle.images[imageIndex];
+
+  return (
+    <PublicShell organization={organization}>
+      <section className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
+        <Link
+          className="text-sm font-medium text-[#568264] hover:underline"
+          to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
+        >
+          ← Back to available cars
+        </Link>
+        <div className="mt-5 grid gap-8 lg:grid-cols-[1.3fr_.7fr]">
+          <div>
+            <VehiclePhoto
+              alt={currentImage?.altText ?? title}
+              className="h-[360px] w-full rounded-2xl object-cover sm:h-[480px]"
+              src={currentImage?.imageUrl}
+            />
+            {vehicle.images.length > 1 && (
+              <div className="mt-3 flex gap-2 overflow-x-auto">
+                {vehicle.images.map((image, index) => (
+                  <button
+                    aria-label={`Show vehicle image ${index + 1}`}
+                    aria-pressed={index === imageIndex}
+                    className={`overflow-hidden rounded-lg border-2 ${
+                      index === imageIndex ? "border-[#43805a]" : "border-transparent"
+                    }`}
+                    key={image.id}
+                    onClick={() => setImageIndex(index)}
+                    type="button"
+                  >
+                    <VehiclePhoto
+                      alt={image.altText ?? `${title}, image ${index + 1}`}
+                      className="h-16 w-24 object-cover"
+                      src={image.imageUrl}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="mt-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+                Vehicle details
+              </p>
+              <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
+              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#68746b]">
+                {vehicle.description || "Contact the rental company for more information about this vehicle."}
+              </p>
+              <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[
+                  ["Category", readable(vehicle.category)],
+                  ["Seats", String(vehicle.seats)],
+                  ["Transmission", readable(vehicle.transmission)],
+                  ["Fuel", readable(vehicle.fuelType)],
+                  ["Pickup", vehicle.pickupLocation],
+                ].map(([label, value]) => (
+                  <div className="rounded-xl bg-white p-3" key={label}>
+                    <dt className="text-xs text-[#849087]">{label}</dt>
+                    <dd className="mt-1 text-sm font-medium">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {vehicle.features.length > 0 && (
+                <div className="mt-6">
+                  <h2 className="font-semibold">Included features</h2>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {vehicle.features.map((feature) => (
+                      <li
+                        className="rounded-full border border-[#dce4dc] bg-white px-3 py-1.5 text-xs text-[#526258]"
+                        key={feature}
+                      >
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+          <aside className="h-fit rounded-2xl border border-[#e1e7df] bg-white p-6 lg:sticky lg:top-6">
+            <p className="text-sm text-[#748077]">Daily rate</p>
+            <p className="mt-1 text-3xl font-semibold">
+              {priceLabel(vehicle.dailyRateMinor, vehicle.currency)}
+              <span className="ml-1 text-sm font-normal text-[#748077]">/ day</span>
+            </p>
+            <div className="mt-6 rounded-xl bg-[#f5f7f4] p-4">
+              <h2 className="font-semibold">Booking dates</h2>
+              <p className="mt-2 text-sm leading-6 text-[#748077]">
+                Date-based availability and booking requests will be added in Phase 3.
+              </p>
+            </div>
+            <p className="mt-5 text-xs leading-5 text-[#849087]">
+              Pickup: {vehicle.pickupLocation}. Contact {organization.name} for
+              current vehicle details.
+            </p>
+          </aside>
+        </div>
+      </section>
+    </PublicShell>
+  );
+}
+
+interface VehicleForm {
+  make: string;
+  model: string;
+  year: string;
+  description: string;
+  category: string;
+  seats: string;
+  transmission: string;
+  fuelType: string;
+  dailyPrice: string;
+  pickupLocation: string;
+  status: string;
+  features: string;
+  images: string;
+}
+
+const blankVehicleForm: VehicleForm = {
+  make: "",
+  model: "",
+  year: String(new Date().getFullYear()),
+  description: "",
+  category: "SEDAN",
+  seats: "5",
+  transmission: "AUTOMATIC",
+  fuelType: "PETROL",
+  dailyPrice: "",
+  pickupLocation: "",
+  status: "DRAFT",
+  features: "",
+  images: "",
+};
+
+function vehicleFormFromVehicle(vehicle: VehicleResponse): VehicleForm {
+  return {
+    make: vehicle.make,
+    model: vehicle.model,
+    year: String(vehicle.year),
+    description: vehicle.description ?? "",
+    category: vehicle.category,
+    seats: String(vehicle.seats),
+    transmission: vehicle.transmission,
+    fuelType: vehicle.fuelType,
+    dailyPrice: String(vehicle.dailyRateMinor / 100),
+    pickupLocation: vehicle.pickupLocation,
+    status: vehicle.status,
+    features: vehicle.features.join(", "),
+    images: vehicle.images.map((image) => image.imageUrl).join("\n"),
+  };
+}
+
+export function FleetManagementPage() {
+  const { orgSlug = "" } = useParams();
+  const navigate = useNavigate();
+  const [membership, setMembership] =
+    useState<AuthMeResponse["memberships"][number] | null>(null);
+  const [vehicles, setVehicles] = useState<VehicleResponse[]>([]);
+  const [fleetTotal, setFleetTotal] = useState(0);
+  const [fleetPage, setFleetPage] = useState(1);
+  const [fleetTotalPages, setFleetTotalPages] = useState(0);
+  const [form, setForm] = useState<VehicleForm>(blankVehicleForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function loadVehicles(organizationId: string, page = 1) {
+    const response = await fetchWithSession(
+      `/api/v1/organizations/${encodeURIComponent(organizationId)}/vehicles?pageSize=48&page=${page}`,
+    );
+    if (!response.ok) {
+      throw new Error(await responseError(response));
+    }
+    const parsed = vehicleListResponseSchema.parse(await response.json());
+    setVehicles(parsed.vehicles);
+    setFleetTotal(parsed.total);
+    setFleetPage(parsed.page);
+    setFleetTotalPages(parsed.totalPages);
+  }
+
+  useEffect(() => {
+    let active = true;
+    void fetchWithSession("/api/v1/auth/me")
+      .then(async (response) => {
+        if (response.status === 401) {
+          navigate("/login", { replace: true });
+          return null;
+        }
+        if (!response.ok) {
+          throw new Error(await responseError(response));
+        }
+        return authMeResponseSchema.parse(await response.json());
+      })
+      .then(async (account) => {
+        if (!active || !account) return;
+        const currentMembership =
+          account.memberships.find((item) => item.slug === orgSlug) ?? null;
+        if (!currentMembership) {
+          setMessage("This rental workspace is not available to your account.");
+          return;
+        }
+        setMembership(currentMembership);
+        if (!roleCan(currentMembership.role, "manageVehicles")) {
+          setMessage("Your organization role does not allow fleet management.");
+          return;
+        }
+        await loadVehicles(currentMembership.organizationId, 1);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setMessage(
+            error instanceof Error ? error.message : "Fleet could not be loaded.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [navigate, orgSlug]);
+
+  function resetForm() {
+    setEditingId(null);
+    setForm(blankVehicleForm);
+  }
+
+  async function saveVehicle(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!membership) return;
+    setSaving(true);
+    setMessage("");
+
+    const payload = {
+      make: form.make,
+      model: form.model,
+      year: Number(form.year),
+      description: form.description.trim() || null,
+      category: form.category,
+      seats: Number(form.seats),
+      transmission: form.transmission,
+      fuelType: form.fuelType,
+      dailyRateMinor: Math.round(Number(form.dailyPrice) * 100),
+      currency: "BDT",
+      pickupLocation: form.pickupLocation,
+      status: form.status,
+      features: form.features
+        .split(",")
+        .map((feature) => feature.trim())
+        .filter(Boolean),
+      images: form.images
+        .split(/\r?\n/)
+        .map((imageUrl) => imageUrl.trim())
+        .filter(Boolean)
+        .map((imageUrl) => ({ imageUrl })),
+    };
+    const parsed = editingId
+      ? updateVehicleRequestSchema.safeParse(payload)
+      : createVehicleRequestSchema.safeParse(payload);
+    if (!parsed.success) {
+      setMessage(
+        "Check the vehicle details, daily price, feature list, and HTTP(S) image URLs.",
+      );
+      setSaving(false);
+      return;
+    }
+
+    const path = `/api/v1/organizations/${encodeURIComponent(membership.organizationId)}/vehicles${
+      editingId ? `/${encodeURIComponent(editingId)}` : ""
+    }`;
+    try {
+      const response = await fetchWithSession(path, {
+        method: editingId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      if (!response.ok) {
+        throw new Error(await responseError(response));
+      }
+      const body: unknown = await response.json();
+      const result = vehicleResponseSchema.safeParse(
+        typeof body === "object" && body !== null && "vehicle" in body
+          ? body.vehicle
+          : null,
+      );
+      if (!result.success) {
+        throw new Error("The server returned an invalid vehicle response.");
+      }
+      await loadVehicles(membership.organizationId, 1);
+      resetForm();
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Vehicle could not be saved.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function changeFleetPage(page: number) {
+    if (!membership) return;
+    setBusy(true);
+    try {
+      await loadVehicles(membership.organizationId, page);
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Fleet page could not be loaded.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function changeArchiveState(vehicle: VehicleResponse) {
+    if (!membership) return;
+    setMessage("");
+    const action = vehicle.status === "ARCHIVED" ? "unarchive" : "archive";
+    try {
+      const response = await fetchWithSession(
+        `/api/v1/organizations/${encodeURIComponent(membership.organizationId)}/vehicles/${encodeURIComponent(vehicle.id)}/${action}`,
+        { method: "POST" },
+      );
+      if (!response.ok) {
+        throw new Error(await responseError(response));
+      }
+      await loadVehicles(membership.organizationId, fleetPage);
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Vehicle status could not be updated.",
+      );
+    }
+  }
+
+  if (busy) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#748077]">
+        Loading fleet…
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f5f7f4] px-5 py-8 text-[#202923] sm:px-8">
+      <div className="mx-auto max-w-7xl">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Link className="text-sm font-medium text-[#568264] hover:underline" to="/dashboard">
+              ← Workspaces
+            </Link>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+              {membership?.name ?? "Fleet management"}
+            </h1>
+            <p className="mt-1 text-sm text-[#748077]">
+              Manage vehicle details and the cars shown in your public storefront.
+            </p>
+          </div>
+          <Link
+            className="rounded-xl border border-[#dce4dc] bg-white px-4 py-2.5 text-sm font-semibold text-[#286448]"
+            to={`/rent/${encodeURIComponent(orgSlug)}`}
+          >
+            View storefront
+          </Link>
+        </header>
+
+        {message && (
+          <p aria-live="polite" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+            {message}
+          </p>
+        )}
+
+        {!membership || !roleCan(membership.role, "manageVehicles") ? (
+          <section className="mt-8 rounded-2xl border border-[#e1e7df] bg-white p-6">
+            <p className="text-sm text-[#748077]">
+              Sign in with an organization account that has fleet-management access.
+            </p>
+          </section>
+        ) : (
+          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_390px]">
+            <section className="rounded-2xl border border-[#e1e7df] bg-white p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold">Vehicles</h2>
+                  <p className="mt-1 text-sm text-[#748077]">
+                    {fleetTotal} vehicle{fleetTotal === 1 ? "" : "s"} in this fleet
+                  </p>
+                </div>
+                <button
+                  className="rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#103d2d]"
+                  onClick={resetForm}
+                  type="button"
+                >
+                  Add vehicle
+                </button>
+              </div>
+              {vehicles.length === 0 ? (
+                <div className="mt-6 rounded-xl border border-dashed border-[#cfd9cf] p-8 text-center">
+                  <h3 className="font-semibold">Your fleet is ready for its first car</h3>
+                  <p className="mt-2 text-sm text-[#748077]">
+                    Add a vehicle and publish it when you are ready for customers to see it.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-5 space-y-3">
+                  {vehicles.map((vehicle) => (
+                    <article
+                      className="flex flex-col gap-4 rounded-xl border border-[#e9eee8] p-4 sm:flex-row sm:items-center"
+                      key={vehicle.id}
+                    >
+                      <VehiclePhoto
+                        alt={vehicle.images[0]?.altText ?? `${vehicle.make} ${vehicle.model}`}
+                        className="h-24 w-full rounded-lg object-cover sm:w-32"
+                        src={vehicle.images[0]?.imageUrl}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-semibold">
+                            {vehicle.year} {vehicle.make} {vehicle.model}
+                          </h3>
+                          <span className="rounded-full bg-[#edf4ee] px-2.5 py-1 text-xs text-[#39714e]">
+                            {readable(vehicle.status)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-sm text-[#748077]">
+                          {readable(vehicle.category)} · {vehicle.pickupLocation} ·{" "}
+                          {priceLabel(vehicle.dailyRateMinor, vehicle.currency)} / day
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 gap-2">
+                        <button
+                          className="rounded-lg border border-[#dce4dc] px-3 py-2 text-sm font-medium"
+                          onClick={() => {
+                            setEditingId(vehicle.id);
+                            setForm(vehicleFormFromVehicle(vehicle));
+                          }}
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="rounded-lg border border-[#dce4dc] px-3 py-2 text-sm font-medium"
+                          onClick={() => void changeArchiveState(vehicle)}
+                          type="button"
+                        >
+                          {vehicle.status === "ARCHIVED" ? "Restore" : "Archive"}
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+              {fleetTotalPages > 1 && (
+                <nav
+                  aria-label="Fleet pages"
+                  className="mt-5 flex items-center justify-center gap-3"
+                >
+                  <button
+                    className="rounded-lg border border-[#dce4dc] px-3 py-2 text-sm disabled:opacity-50"
+                    disabled={fleetPage <= 1}
+                    onClick={() => void changeFleetPage(fleetPage - 1)}
+                    type="button"
+                  >
+                    Previous
+                  </button>
+                  <span className="text-sm text-[#748077]">
+                    Page {fleetPage} of {fleetTotalPages}
+                  </span>
+                  <button
+                    className="rounded-lg border border-[#dce4dc] px-3 py-2 text-sm disabled:opacity-50"
+                    disabled={fleetPage >= fleetTotalPages}
+                    onClick={() => void changeFleetPage(fleetPage + 1)}
+                    type="button"
+                  >
+                    Next
+                  </button>
+                </nav>
+              )}
+            </section>
+
+            <section className="rounded-2xl border border-[#e1e7df] bg-white p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold">
+                    {editingId ? "Edit vehicle" : "Add a vehicle"}
+                  </h2>
+                  <p className="mt-1 text-xs leading-5 text-[#748077]">
+                    Draft vehicles stay private. Set status to Available to publish.
+                  </p>
+                </div>
+                {editingId && (
+                  <button
+                    className="text-sm font-medium text-[#568264] hover:underline"
+                    onClick={resetForm}
+                    type="button"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+              <form className="mt-5 space-y-3" onSubmit={saveVehicle}>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs font-medium text-[#526258]">
+                    Make
+                    <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, make: event.target.value })} required value={form.make} />
+                  </label>
+                  <label className="text-xs font-medium text-[#526258]">
+                    Model
+                    <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, model: event.target.value })} required value={form.model} />
+                  </label>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs font-medium text-[#526258]">
+                    Year
+                    <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" max={new Date().getFullYear() + 2} min="1950" onChange={(event) => setForm({ ...form, year: event.target.value })} required type="number" value={form.year} />
+                  </label>
+                  <label className="text-xs font-medium text-[#526258]">
+                    Seats
+                    <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" max="15" min="1" onChange={(event) => setForm({ ...form, seats: event.target.value })} required type="number" value={form.seats} />
+                  </label>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs font-medium text-[#526258]">
+                    Category
+                    <select className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, category: event.target.value })} value={form.category}>
+                      {vehicleCategorySchema.options.map((value) => <option key={value} value={value}>{readable(value)}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-xs font-medium text-[#526258]">
+                    Status
+                    <select className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, status: event.target.value })} value={form.status}>
+                      {vehicleStatusSchema.options.map((value) => <option key={value} value={value}>{readable(value)}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs font-medium text-[#526258]">
+                    Transmission
+                    <select className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, transmission: event.target.value })} value={form.transmission}>
+                      {vehicleTransmissionSchema.options.map((value) => <option key={value} value={value}>{readable(value)}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-xs font-medium text-[#526258]">
+                    Fuel
+                    <select className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, fuelType: event.target.value })} value={form.fuelType}>
+                      {vehicleFuelTypeSchema.options.map((value) => <option key={value} value={value}>{readable(value)}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <label className="block text-xs font-medium text-[#526258]">
+                  Daily price (BDT)
+                  <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" min="0.01" onChange={(event) => setForm({ ...form, dailyPrice: event.target.value })} required step="0.01" type="number" value={form.dailyPrice} />
+                </label>
+                <label className="block text-xs font-medium text-[#526258]">
+                  Pickup location
+                  <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, pickupLocation: event.target.value })} required value={form.pickupLocation} />
+                </label>
+                <label className="block text-xs font-medium text-[#526258]">
+                  Description
+                  <textarea className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, description: event.target.value })} rows={3} value={form.description} />
+                </label>
+                <label className="block text-xs font-medium text-[#526258]">
+                  Features (comma separated)
+                  <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, features: event.target.value })} value={form.features} />
+                </label>
+                <label className="block text-xs font-medium text-[#526258]">
+                  Image URLs (one HTTP(S) URL per line)
+                  <textarea className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, images: event.target.value })} rows={3} value={form.images} />
+                </label>
+                <button
+                  className="w-full rounded-xl bg-[#174f3b] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
+                  disabled={saving}
+                  type="submit"
+                >
+                  {saving ? "Saving…" : editingId ? "Save changes" : "Create vehicle"}
+                </button>
+              </form>
+            </section>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

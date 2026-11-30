@@ -112,6 +112,20 @@ describe("authentication API", () => {
     expect(response.body.error.code).toBe("OAUTH_UNAVAILABLE");
   });
 
+  it("rejects malformed public vehicle filters and IDs", async () => {
+    const invalidFilter = await request(app).get(
+      "/api/v1/public/organizations/citydrive/vehicles?category=spaceship",
+    );
+    expect(invalidFilter.status).toBe(400);
+    expect(invalidFilter.body.error.code).toBe("INVALID_REQUEST");
+
+    const invalidId = await request(app).get(
+      "/api/v1/public/vehicles/not-a-uuid",
+    );
+    expect(invalidId.status).toBe(400);
+    expect(invalidId.body.error.code).toBe("INVALID_REQUEST");
+  });
+
 });
 
 describe("unknown routes", () => {
