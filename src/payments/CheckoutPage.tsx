@@ -86,12 +86,12 @@ export function CheckoutPage() {
   return (
     <main className="min-h-screen bg-[#f5f7f4] px-5 py-10 text-[#202923] sm:px-8">
       <section className="mx-auto max-w-xl rounded-3xl border border-[#e1e7df] bg-white p-6 shadow-sm sm:p-9">
-        <Link className="text-sm font-medium text-[#568264] hover:underline" to="/customer/bookings">← Your bookings</Link>
+        <Link className="text-sm font-medium text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link>
         <p className="mt-7 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-bold tracking-wide text-amber-950">
           DEMO PAYMENT — NO REAL MONEY IS CHARGED
         </p>
         <h1 className="mt-6 text-2xl font-semibold">Complete your demo checkout</h1>
-        <p className="mt-2 text-sm leading-6 text-[#68746b]">
+        <p className="mt-2 text-sm leading-6 text-[#5f6b61]">
           This is a simulation for the FleetFlow portfolio demo. Do not enter card details; no card fields are used and no charge will be made.
         </p>
 
@@ -104,10 +104,10 @@ export function CheckoutPage() {
         {checkout && !result && (
           <div className="mt-6 rounded-2xl bg-[#f5f7f4] p-5">
             <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-[#68746b]">Booking total</span>
+              <span className="text-[#5f6b61]">Booking total</span>
               <strong>{moneyLabel(checkout.amountMinor, checkout.currency)}</strong>
             </div>
-            <p className="mt-3 text-xs text-[#748077]">Choose a simulated result. Each choice is verified and recorded by the server.</p>
+            <p className="mt-3 text-xs text-[#626c65]">Choose a simulated result. Each choice is verified and recorded by the server.</p>
             <div className="mt-5 grid gap-3">
               <form onSubmit={(event) => void completeCheckout(event, "success")}>
                 <button className="w-full rounded-xl bg-[#174f3b] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60" disabled={busy} type="submit">Simulate successful payment</button>

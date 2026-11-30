@@ -94,7 +94,7 @@ function VehiclePhoto({
     return (
       <div
         aria-label={alt}
-        className={`${className} grid place-items-center bg-[#eaf0e9] text-sm font-medium text-[#718078]`}
+        className={`${className} grid place-items-center bg-[#eaf0e9] text-sm font-medium text-[#5f6b61]`}
         role="img"
       >
         FleetFlow vehicle
@@ -131,7 +131,7 @@ function VehicleCard({
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-[#718078]">
+            <p className="text-xs font-medium text-[#5f6b61]">
               {readable(vehicle.category)} · {vehicle.seats} seats
             </p>
             <h3 className="mt-1 text-lg font-semibold">{title}</h3>
@@ -140,9 +140,9 @@ function VehicleCard({
             {readable(vehicle.transmission)}
           </span>
         </div>
-        <p className="mt-3 text-sm text-[#748077]">{vehicle.pickupLocation}</p>
+        <p className="mt-3 text-sm text-[#626c65]">{vehicle.pickupLocation}</p>
         <div className="mt-5 flex items-end justify-between gap-3">
-          <p className="text-sm text-[#748077]">
+          <p className="text-sm text-[#626c65]">
             <span className="text-lg font-semibold text-[#202923]">
               {priceLabel(vehicle.dailyRateMinor, vehicle.currency)}
             </span>{" "}
@@ -202,7 +202,7 @@ export function StorefrontDirectory() {
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
             Explore the fleet
           </p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">
@@ -224,7 +224,7 @@ export function StorefrontDirectory() {
           {message}
         </p>
       ) : organizations.length === 0 ? (
-        <p className="mt-6 text-sm text-[#748077]">
+        <p className="mt-6 text-sm text-[#626c65]">
           No public rental fleets are listed yet.
         </p>
       ) : (
@@ -235,12 +235,12 @@ export function StorefrontDirectory() {
               key={organization.id}
               to={`/rent/${encodeURIComponent(organization.slug)}`}
             >
-              <p className="text-xs font-medium text-[#568264]">
+              <p className="text-xs font-medium text-[#426e4f]">
                 {organization.vehicleCount} vehicle
                 {organization.vehicleCount === 1 ? "" : "s"} available
               </p>
               <h3 className="mt-2 text-lg font-semibold">{organization.name}</h3>
-              <p className="mt-2 text-sm leading-6 text-[#748077]">
+              <p className="mt-2 text-sm leading-6 text-[#626c65]">
                 {organization.description ?? organization.address ?? "Explore this rental fleet."}
               </p>
             </Link>
@@ -268,7 +268,7 @@ function PublicShell({
             <span className="block truncate text-lg font-semibold">
               {organization.name}
             </span>
-            <span className="mt-0.5 block text-xs text-[#748077]">
+            <span className="mt-0.5 block text-xs text-[#626c65]">
               {organization.address ?? "Rental fleet"}
             </span>
           </Link>
@@ -296,7 +296,7 @@ function LoadError({ message }: { message: string }) {
   return (
     <div className="mx-auto max-w-3xl px-6 py-24 text-center">
       <h1 className="text-2xl font-semibold">This page is unavailable</h1>
-      <p className="mt-3 text-sm text-[#748077]">{message}</p>
+      <p className="mt-3 text-sm text-[#626c65]">{message}</p>
       <Link className="mt-6 inline-flex font-semibold text-[#286448]" to="/">
         Return home
       </Link>
@@ -359,7 +359,7 @@ export function OrganizationStorefrontPage() {
 
   if (busy) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#748077]">
+      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">
         Loading rental fleet…
       </main>
     );
@@ -371,13 +371,13 @@ export function OrganizationStorefrontPage() {
   return (
     <PublicShell organization={organization}>
       <section className="mx-auto max-w-7xl px-6 py-14 lg:px-10 lg:py-20">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
           Welcome to {organization.name}
         </p>
         <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
           Find a car for the road ahead.
         </h1>
-        <p className="mt-5 max-w-2xl text-base leading-7 text-[#68746b]">
+        <p className="mt-5 max-w-2xl text-base leading-7 text-[#5f6b61]">
           {organization.description ?? "Browse the vehicles in this rental fleet and compare the details."}
         </p>
         <Link
@@ -390,7 +390,7 @@ export function OrganizationStorefrontPage() {
       <section className="mx-auto max-w-7xl px-6 pb-16 lg:px-10">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
               Available now
             </p>
             <h2 className="mt-1 text-2xl font-semibold">Featured vehicles</h2>
@@ -409,12 +409,12 @@ export function OrganizationStorefrontPage() {
             ))}
           </div>
         ) : (
-          <p className="rounded-2xl border border-dashed border-[#cfd9cf] bg-white p-8 text-sm text-[#748077]">
+          <p className="rounded-2xl border border-dashed border-[#cfd9cf] bg-white p-8 text-sm text-[#626c65]">
             This company has not listed available vehicles yet.
           </p>
         )}
       </section>
-      <p className="mx-auto max-w-7xl px-6 pb-8 text-xs text-[#8a948b] lg:px-10">
+      <p className="mx-auto max-w-7xl px-6 pb-8 text-xs text-[#626c65] lg:px-10">
         {organization.phone ? `Contact ${organization.phone} for questions.` : "Vehicle availability and booking are coming in Phase 3."}
       </p>
     </PublicShell>
@@ -558,19 +558,19 @@ export function VehicleListingPage() {
       }
     >
       <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
-        <Link className="text-sm font-medium text-[#568264] hover:underline" to={`/rent/${encodeURIComponent(orgSlug)}`}>
+        <Link className="text-sm font-medium text-[#426e4f] hover:underline" to={`/rent/${encodeURIComponent(orgSlug)}`}>
           ← {organization?.name ?? "Rental company"}
         </Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
               Fleet inventory
             </p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">
               Available cars
             </h1>
           </div>
-          <p className="text-sm text-[#748077]">
+          <p className="text-sm text-[#626c65]">
             Availability dates and booking will arrive in Phase 3.
           </p>
         </div>
@@ -691,13 +691,13 @@ export function VehicleListingPage() {
         ) : vehicles.length === 0 ? (
           <div className="mt-7 rounded-2xl border border-dashed border-[#cfd9cf] bg-white p-10 text-center">
             <h2 className="font-semibold">No cars match those filters</h2>
-            <p className="mt-2 text-sm text-[#748077]">
+            <p className="mt-2 text-sm text-[#626c65]">
               Try removing a filter or broadening your search.
             </p>
           </div>
         ) : (
           <>
-            <p className="mt-7 text-sm text-[#748077]">
+            <p className="mt-7 text-sm text-[#626c65]">
               {total} available vehicle{total === 1 ? "" : "s"}
             </p>
             <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -714,7 +714,7 @@ export function VehicleListingPage() {
               >
                 Previous
               </button>
-              <span className="self-center text-sm text-[#748077]">
+              <span className="self-center text-sm text-[#626c65]">
                 Page {page}{totalPages > 0 ? ` of ${totalPages}` : ""}
               </span>
               <button
@@ -799,7 +799,7 @@ export function VehicleDetailPage() {
 
   if (busy) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#748077]">
+      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">
         Loading vehicle…
       </main>
     );
@@ -861,7 +861,7 @@ export function VehicleDetailPage() {
     <PublicShell organization={organization}>
       <section className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
         <Link
-          className="text-sm font-medium text-[#568264] hover:underline"
+          className="text-sm font-medium text-[#426e4f] hover:underline"
           to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
         >
           ← Back to available cars
@@ -896,11 +896,11 @@ export function VehicleDetailPage() {
               </div>
             )}
             <div className="mt-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
                 Vehicle details
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
-              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#68746b]">
+              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#5f6b61]">
                 {vehicle.description || "Contact the rental company for more information about this vehicle."}
               </p>
               <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -912,7 +912,7 @@ export function VehicleDetailPage() {
                   ["Pickup", vehicle.pickupLocation],
                 ].map(([label, value]) => (
                   <div className="rounded-xl bg-white p-3" key={label}>
-                    <dt className="text-xs text-[#849087]">{label}</dt>
+                    <dt className="text-xs text-[#626c65]">{label}</dt>
                     <dd className="mt-1 text-sm font-medium">{value}</dd>
                   </div>
                 ))}
@@ -935,27 +935,27 @@ export function VehicleDetailPage() {
             </div>
           </div>
           <aside className="h-fit rounded-2xl border border-[#e1e7df] bg-white p-6 lg:sticky lg:top-6">
-            <p className="text-sm text-[#748077]">Daily rate</p>
+            <p className="text-sm text-[#626c65]">Daily rate</p>
             <p className="mt-1 text-3xl font-semibold">
               {priceLabel(vehicle.dailyRateMinor, vehicle.currency)}
-              <span className="ml-1 text-sm font-normal text-[#748077]">/ day</span>
+              <span className="ml-1 text-sm font-normal text-[#626c65]">/ day</span>
             </p>
             <div className="mt-6 rounded-xl bg-[#f5f7f4] p-4">
               <h2 className="font-semibold">Booking dates</h2>
               <form className="mt-3 space-y-3" onSubmit={(event) => void requestQuote(event)}>
                 <label className="block text-xs font-medium text-[#526258]">Pickup<input required className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setStartAt(event.target.value)} type="datetime-local" value={startAt} /></label>
                 <label className="block text-xs font-medium text-[#526258]">Return<input required className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setEndAt(event.target.value)} type="datetime-local" value={endAt} /></label>
-                <p className="text-xs leading-5 text-[#748077]">Billable days are rounded up to full 24-hour periods, with a one-day minimum. No extra fees are added.</p>
+                <p className="text-xs leading-5 text-[#626c65]">Billable days are rounded up to full 24-hour periods, with a one-day minimum. No extra fees are added.</p>
                 <button className="w-full rounded-xl bg-[#174f3b] px-4 py-3 text-sm font-semibold text-white" type="submit">Check availability & quote</button>
               </form>
               {quote && <div className="mt-4 rounded-xl border border-[#dce4dc] bg-white p-4 text-sm">
                 <p className="font-semibold">{quote.available === false ? "Unavailable for these dates" : "Available for these dates"}</p>
-                <dl className="mt-3 space-y-2 text-[#68746b]"><div className="flex justify-between"><dt>{quote.billableDays} billable days × {priceLabel(quote.dailyRateMinor, quote.currency)}</dt><dd>{priceLabel(quote.subtotalMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Discount</dt><dd>{priceLabel(quote.discountMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Tax</dt><dd>{priceLabel(quote.taxMinor, quote.currency)}</dd></div><div className="flex justify-between border-t pt-2 font-semibold text-[#202923]"><dt>Total</dt><dd>{priceLabel(quote.totalMinor, quote.currency)}</dd></div></dl>
+                <dl className="mt-3 space-y-2 text-[#5f6b61]"><div className="flex justify-between"><dt>{quote.billableDays} billable days × {priceLabel(quote.dailyRateMinor, quote.currency)}</dt><dd>{priceLabel(quote.subtotalMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Discount</dt><dd>{priceLabel(quote.discountMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Tax</dt><dd>{priceLabel(quote.taxMinor, quote.currency)}</dd></div><div className="flex justify-between border-t pt-2 font-semibold text-[#202923]"><dt>Total</dt><dd>{priceLabel(quote.totalMinor, quote.currency)}</dd></div></dl>
                 {quote.available && <button className="mt-4 w-full rounded-xl border border-[#174f3b] px-4 py-3 text-sm font-semibold text-[#174f3b] disabled:opacity-60" disabled={bookingBusy} onClick={() => void reserveVehicle()} type="button">{bookingBusy ? "Reserving…" : "Reserve with 10-minute hold"}</button>}
               </div>}
               {message && <p aria-live="polite" className="mt-3 text-sm text-rose-700">{message}</p>}
             </div>
-            <p className="mt-5 text-xs leading-5 text-[#849087]">
+            <p className="mt-5 text-xs leading-5 text-[#626c65]">
               Pickup: {vehicle.pickupLocation}. Contact {organization.name} for
               current vehicle details.
             </p>
@@ -1025,10 +1025,10 @@ export function CustomerBookingsPage() {
   return (
     <main className="min-h-screen bg-[#f5f7f4] px-6 py-10 text-[#202923]">
       <div className="mx-auto max-w-4xl">
-        <header className="flex items-center justify-between gap-4"><Link className="text-sm text-[#568264] hover:underline" to="/">← FleetFlow</Link><Link className="text-sm font-semibold text-[#286448] hover:underline" to="/dashboard">Business workspace</Link></header>
+        <header className="flex items-center justify-between gap-4"><Link className="text-sm text-[#426e4f] hover:underline" to="/">← FleetFlow</Link><Link className="text-sm font-semibold text-[#286448] hover:underline" to="/dashboard">Business workspace</Link></header>
         <h1 className="mt-5 text-3xl font-semibold">Your bookings</h1>
-        <p className="mt-2 text-sm text-[#748077]">View your reservations, cancel eligible bookings, and review completed rentals.</p>
-        {message && <p aria-live="polite" className="mt-6 rounded-xl bg-white p-5 text-sm text-[#68746b]" role="status">{message}</p>}
+        <p className="mt-2 text-sm text-[#626c65]">View your reservations, cancel eligible bookings, and review completed rentals.</p>
+        {message && <p aria-live="polite" className="mt-6 rounded-xl bg-white p-5 text-sm text-[#5f6b61]" role="status">{message}</p>}
         <div className="mt-6 space-y-3">
           {bookings.map((booking) => {
             const vehicle = booking.vehicle as { make: string; model: string; year: number };
@@ -1039,7 +1039,7 @@ export function CustomerBookingsPage() {
             const canCancel = (booking.status === "PENDING_PAYMENT" || booking.status === "CONFIRMED") && new Date(String(booking.startAt)) > new Date();
             return (
               <article className="rounded-xl border border-[#e1e7df] bg-white p-5" key={String(booking.id)}>
-                <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">{vehicle.year} {vehicle.make} {vehicle.model}</h2><p className="mt-1 text-sm text-[#748077]">{organization.name}</p></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-medium">{String(booking.status).replaceAll("_", " ")}</span></div>
+                <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">{vehicle.year} {vehicle.make} {vehicle.model}</h2><p className="mt-1 text-sm text-[#626c65]">{organization.name}</p></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-medium">{String(booking.status).replaceAll("_", " ")}</span></div>
                 <p className="mt-4 text-sm text-[#526258]">{new Date(String(booking.startAt)).toLocaleString()} → {new Date(String(booking.endAt)).toLocaleString()}</p>
                 <p className="mt-2 text-sm font-semibold">{priceLabel(Number(booking.totalMinor), String(booking.currency))} · {String(booking.billableDays)} billable days</p>
                 <div className="mt-4 flex flex-wrap gap-2"><Link className="inline-flex rounded-lg border border-[#dce4dc] px-4 py-2.5 text-sm font-semibold text-[#286448]" to={`/customer/bookings/${String(booking.id)}`}>Booking details</Link>{checkoutAvailable && <Link className="inline-flex rounded-lg bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white" to={`/checkout/${String(booking.id)}`}>Continue to demo checkout</Link>}{canCancel && <button className="rounded-lg border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700" disabled={busyId === booking.id} onClick={() => void performBookingAction(String(booking.id), "cancel")} type="button">{busyId === booking.id ? "Updating…" : "Cancel booking"}</button>}</div>
@@ -1078,10 +1078,10 @@ export function CustomerBookingDetailsPage() {
     return () => controller.abort();
   }, [bookingId, navigate]);
 
-  if (!booking) return <main className="min-h-screen bg-[#f5f7f4] px-6 py-12 text-[#202923]"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#568264] hover:underline" to="/customer/bookings">← Your bookings</Link><p aria-live="polite" className="mt-5 rounded-xl border border-[#e1e7df] bg-white p-5 text-sm text-[#68746b]" role="status">{message}</p></div></main>;
+  if (!booking) return <main className="min-h-screen bg-[#f5f7f4] px-6 py-12 text-[#202923]"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link><p aria-live="polite" className="mt-5 rounded-xl border border-[#e1e7df] bg-white p-5 text-sm text-[#5f6b61]" role="status">{message}</p></div></main>;
 
   const money = (amountMinor: number, currency: string) => new Intl.NumberFormat("en-BD", { style: "currency", currency }).format(amountMinor / 100);
-  return <main className="min-h-screen bg-[#f5f7f4] px-6 py-12 text-[#202923]"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#568264] hover:underline" to="/customer/bookings">← Your bookings</Link><section className="mt-5 rounded-2xl border border-[#e1e7df] bg-white p-6 sm:p-8"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-[#568264]">{booking.organization.name}</p><h1 className="mt-2 text-2xl font-semibold">{booking.vehicle.year} {booking.vehicle.make} {booking.vehicle.model}</h1><Link className="mt-2 inline-flex text-sm font-medium text-[#568264] hover:underline" to={`/rent/${encodeURIComponent(booking.organization.slug)}/cars/${encodeURIComponent(booking.vehicle.id)}`}>View vehicle</Link></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-semibold">{booking.status.replaceAll("_", " ")}</span></div><dl className="mt-7 grid gap-4 border-y border-[#edf0ec] py-5 sm:grid-cols-2"><div><dt className="text-xs text-[#849087]">Pickup</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.startAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#849087]">Return</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.endAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#849087]">Billable days</dt><dd className="mt-1 text-sm font-medium">{booking.billableDays}</dd></div><div><dt className="text-xs text-[#849087]">Daily rate</dt><dd className="mt-1 text-sm font-medium">{money(booking.dailyRateMinor, booking.currency)}</dd></div></dl><dl className="mt-5 space-y-2 text-sm"><div className="flex justify-between gap-3"><dt className="text-[#748077]">Subtotal</dt><dd>{money(booking.subtotalMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#748077]">Discount</dt><dd>−{money(booking.discountMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#748077]">Tax</dt><dd>{money(booking.taxMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3 border-t border-[#edf0ec] pt-3 text-base font-semibold"><dt>Total</dt><dd>{money(booking.totalMinor, booking.currency)}</dd></div></dl><div className="mt-6"><h2 className="font-semibold">Payment</h2>{booking.payments.length ? <ul className="mt-2 space-y-2 text-sm text-[#526258]">{booking.payments.map((payment, index) => <li className="flex justify-between gap-3" key={`${payment.createdAt}-${index}`}><span>{payment.status.replaceAll("_", " ")}</span><span>{money(payment.amountMinor, payment.currency)}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#748077]">No payment record is available.</p>}</div>{booking.holdExpiresAt && <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Payment hold expires {new Date(booking.holdExpiresAt).toLocaleString()}.</p>}{booking.review && <p className="mt-5 rounded-lg bg-[#f5f7f4] p-3 text-sm text-[#526258]">Your review: {"★".repeat(booking.review.rating)}{booking.review.comment ? ` · ${booking.review.comment}` : ""}</p>}</section></div></main>;
+  return <main className="min-h-screen bg-[#f5f7f4] px-6 py-12 text-[#202923]"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link><section className="mt-5 rounded-2xl border border-[#e1e7df] bg-white p-6 sm:p-8"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-[#426e4f]">{booking.organization.name}</p><h1 className="mt-2 text-2xl font-semibold">{booking.vehicle.year} {booking.vehicle.make} {booking.vehicle.model}</h1><Link className="mt-2 inline-flex text-sm font-medium text-[#426e4f] hover:underline" to={`/rent/${encodeURIComponent(booking.organization.slug)}/cars/${encodeURIComponent(booking.vehicle.id)}`}>View vehicle</Link></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-semibold">{booking.status.replaceAll("_", " ")}</span></div><dl className="mt-7 grid gap-4 border-y border-[#edf0ec] py-5 sm:grid-cols-2"><div><dt className="text-xs text-[#626c65]">Pickup</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.startAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#626c65]">Return</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.endAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#626c65]">Billable days</dt><dd className="mt-1 text-sm font-medium">{booking.billableDays}</dd></div><div><dt className="text-xs text-[#626c65]">Daily rate</dt><dd className="mt-1 text-sm font-medium">{money(booking.dailyRateMinor, booking.currency)}</dd></div></dl><dl className="mt-5 space-y-2 text-sm"><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Subtotal</dt><dd>{money(booking.subtotalMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Discount</dt><dd>−{money(booking.discountMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Tax</dt><dd>{money(booking.taxMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3 border-t border-[#edf0ec] pt-3 text-base font-semibold"><dt>Total</dt><dd>{money(booking.totalMinor, booking.currency)}</dd></div></dl><div className="mt-6"><h2 className="font-semibold">Payment</h2>{booking.payments.length ? <ul className="mt-2 space-y-2 text-sm text-[#526258]">{booking.payments.map((payment, index) => <li className="flex justify-between gap-3" key={`${payment.createdAt}-${index}`}><span>{payment.status.replaceAll("_", " ")}</span><span>{money(payment.amountMinor, payment.currency)}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#626c65]">No payment record is available.</p>}</div>{booking.holdExpiresAt && <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Payment hold expires {new Date(booking.holdExpiresAt).toLocaleString()}.</p>}{booking.review && <p className="mt-5 rounded-lg bg-[#f5f7f4] p-3 text-sm text-[#526258]">Your review: {"★".repeat(booking.review.rating)}{booking.review.comment ? ` · ${booking.review.comment}` : ""}</p>}</section></div></main>;
 }
 
 interface VehicleForm {
@@ -1328,7 +1328,7 @@ export function FleetManagementPage() {
 
   if (busy) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#748077]">
+      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">
         Loading fleet…
       </main>
     );
@@ -1339,13 +1339,13 @@ export function FleetManagementPage() {
       <div className="mx-auto max-w-7xl">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <Link className="text-sm font-medium text-[#568264] hover:underline" to="/dashboard">
+            <Link className="text-sm font-medium text-[#426e4f] hover:underline" to="/dashboard">
               ← Workspaces
             </Link>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">
               {membership?.name ?? "Fleet management"}
             </h1>
-            <p className="mt-1 text-sm text-[#748077]">
+            <p className="mt-1 text-sm text-[#626c65]">
               Manage vehicle details and the cars shown in your public storefront.
             </p>
           </div>
@@ -1380,7 +1380,7 @@ export function FleetManagementPage() {
 
         {!membership || !roleCan(membership.role, "manageVehicles") ? (
           <section className="mt-8 rounded-2xl border border-[#e1e7df] bg-white p-6">
-            <p className="text-sm text-[#748077]">
+            <p className="text-sm text-[#626c65]">
               Sign in with an organization account that has fleet-management access.
             </p>
           </section>
@@ -1390,7 +1390,7 @@ export function FleetManagementPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold">Vehicles</h2>
-                  <p className="mt-1 text-sm text-[#748077]">
+                  <p className="mt-1 text-sm text-[#626c65]">
                     {fleetTotal} vehicle{fleetTotal === 1 ? "" : "s"} in this fleet
                   </p>
                 </div>
@@ -1405,7 +1405,7 @@ export function FleetManagementPage() {
               {vehicles.length === 0 ? (
                 <div className="mt-6 rounded-xl border border-dashed border-[#cfd9cf] p-8 text-center">
                   <h3 className="font-semibold">Your fleet is ready for its first car</h3>
-                  <p className="mt-2 text-sm text-[#748077]">
+                  <p className="mt-2 text-sm text-[#626c65]">
                     Add a vehicle and publish it when you are ready for customers to see it.
                   </p>
                 </div>
@@ -1430,7 +1430,7 @@ export function FleetManagementPage() {
                             {readable(vehicle.status)}
                           </span>
                         </div>
-                        <p className="mt-1 text-sm text-[#748077]">
+                        <p className="mt-1 text-sm text-[#626c65]">
                           {readable(vehicle.category)} · {vehicle.pickupLocation} ·{" "}
                           {priceLabel(vehicle.dailyRateMinor, vehicle.currency)} / day
                         </p>
@@ -1471,7 +1471,7 @@ export function FleetManagementPage() {
                   >
                     Previous
                   </button>
-                  <span className="text-sm text-[#748077]">
+                  <span className="text-sm text-[#626c65]">
                     Page {fleetPage} of {fleetTotalPages}
                   </span>
                   <button
@@ -1492,13 +1492,13 @@ export function FleetManagementPage() {
                   <h2 className="text-lg font-semibold">
                     {editingId ? "Edit vehicle" : "Add a vehicle"}
                   </h2>
-                  <p className="mt-1 text-xs leading-5 text-[#748077]">
+                  <p className="mt-1 text-xs leading-5 text-[#626c65]">
                     Draft vehicles stay private. Set status to Available to publish.
                   </p>
                 </div>
                 {editingId && (
                   <button
-                    className="text-sm font-medium text-[#568264] hover:underline"
+                    className="text-sm font-medium text-[#426e4f] hover:underline"
                     onClick={resetForm}
                     type="button"
                   >

@@ -87,7 +87,7 @@ function LandingPage() {
   return (
     <main className="min-h-screen overflow-hidden bg-[#f5f7f4] text-[#202923]">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
-        <a aria-label="FleetFlow home" className="flex items-center gap-3" href="/">
+        <a className="flex items-center gap-3" href="/">
           <span className="grid size-10 place-items-center rounded-xl bg-[#174f3b] text-white">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth="1.8">
               <path d="M3 13.5h18l-1.6-5a2 2 0 0 0-1.9-1.4H6.5a2 2 0 0 0-1.9 1.4L3 13.5Z" />
@@ -140,11 +140,11 @@ function LandingPage() {
               Not around it.
             </span>
           </h1>
-          <p className="mt-7 max-w-xl text-base leading-7 text-[#68746b] sm:text-lg sm:leading-8">
+          <p className="mt-7 max-w-xl text-base leading-7 text-[#5f6b61] sm:text-lg sm:leading-8">
             A clearer way for independent rental teams to bring vehicles,
             bookings, and day-to-day operations together.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#69766d]">
+          <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#5f6b61]">
             <span className="flex items-center gap-2">
               <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 fill-none stroke-[#41815e]" strokeWidth="1.8">
                 <path d="m4 10 4 4 8-8" />
@@ -174,7 +174,7 @@ function LandingPage() {
             <div className="rounded-[1.2rem] bg-[#f8faf7] p-5 sm:p-7">
               <div className="flex items-center justify-between border-b border-[#e9eee8] pb-5">
                 <div>
-                  <p className="text-xs font-medium text-[#89938b]">Workspace preview</p>
+                  <p className="text-xs font-medium text-[#626c65]">Workspace preview</p>
                   <h2 className="mt-1 text-base font-semibold">Your rental business</h2>
                 </div>
                 <span className="rounded-full bg-[#e8f2e9] px-2.5 py-1 text-[11px] font-medium text-[#39714e]">
@@ -196,9 +196,9 @@ function LandingPage() {
                   </span>
                   <div>
                     <p className="text-sm font-medium">Your workspace starts here</p>
-                    <p className="mt-1 text-xs leading-5 text-[#849087]">
-                      Manage your fleet and share a public storefront. Booking
-                      requests arrive in Phase 3.
+                    <p className="mt-1 text-xs leading-5 text-[#626c65]">
+                      Manage your fleet, share a storefront, and handle bookings
+                      in one workspace.
                     </p>
                   </div>
                 </div>
@@ -211,15 +211,15 @@ function LandingPage() {
 
       <section className="border-y border-[#e4e9e3] bg-white/55">
         <div className="mx-auto grid max-w-7xl gap-8 px-6 py-8 sm:grid-cols-3 sm:gap-6 lg:px-10">
-          <Feature title="A calmer overview" description="Keep the moving parts of your rental operation in one place." />
+          <Feature title="A clearer overview" description="Keep vehicles, reservations, and customer activity together." />
           <Feature title="Made for your business" description="A dedicated workspace for each independent rental team." />
-          <Feature title="Built in clear steps" description="A reliable foundation before the complex workflows arrive." />
+          <Feature title="A connected rental flow" description="Help customers find a vehicle, request dates, and manage reservations." />
         </div>
       </section>
 
       <StorefrontDirectory />
 
-      <footer className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-7 text-xs text-[#8a948b] sm:flex-row sm:items-center sm:justify-between lg:px-10">
+      <footer className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-7 text-xs text-[#626c65] sm:flex-row sm:items-center sm:justify-between lg:px-10">
         <span>FleetFlow · A car-rental SaaS portfolio project</span>
         <span>Demo payments only — no real transactions</span>
       </footer>
@@ -239,8 +239,8 @@ function PreviewCard({
   return (
     <div className="rounded-xl border border-[#e9eee8] bg-white p-3.5">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] text-[#89938b]">{label}</span>
-        <span className="text-[10px] font-medium tracking-wide text-[#9ba69d]">{icon}</span>
+        <span className="text-[11px] text-[#626c65]">{label}</span>
+        <span className="text-[10px] font-medium tracking-wide text-[#626c65]">{icon}</span>
       </div>
       <p className="mt-3 text-sm font-semibold text-[#35433a]">{value}</p>
     </div>
@@ -253,7 +253,7 @@ function Feature({ title, description }: { title: string; description: string })
       <span aria-hidden="true" className="mt-1 size-2 shrink-0 rounded-full bg-[#5c936f]" />
       <div>
         <h2 className="text-sm font-semibold text-[#35433a]">{title}</h2>
-        <p className="mt-1.5 max-w-sm text-sm leading-6 text-[#768178]">{description}</p>
+        <p className="mt-1.5 max-w-sm text-sm leading-6 text-[#626c65]">{description}</p>
       </div>
     </div>
   );

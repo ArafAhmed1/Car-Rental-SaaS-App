@@ -48,7 +48,7 @@ function AuthShell({
   return (
     <main className="min-h-screen bg-[#f5f7f4] px-5 py-8 text-[#202923] sm:px-8">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <Link aria-label="FleetFlow home" className="flex items-center gap-3" to="/">
+        <Link className="flex items-center gap-3" to="/">
           <span className="grid size-10 place-items-center rounded-xl bg-[#174f3b] text-white">
             <span aria-hidden="true" className="text-sm font-bold">F</span>
           </span>
@@ -60,19 +60,19 @@ function AuthShell({
       </header>
 
       <section className="mx-auto mt-12 max-w-md rounded-3xl border border-[#e1e7df] bg-white p-6 shadow-[0_24px_70px_-44px_rgba(29,63,42,0.35)] sm:mt-16 sm:p-9">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
           {isRegister ? "Get started" : "Welcome back"}
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">
           {isRegister ? "Create your account" : "Sign in to FleetFlow"}
         </h1>
-        <p className="mt-2 text-sm leading-6 text-[#748077]">
+        <p className="mt-2 text-sm leading-6 text-[#626c65]">
           {isRegister
             ? "Create an account to set up your rental workspace."
             : "Manage your rental workspace from one place."}
         </p>
         {children}
-        <p className="mt-6 border-t border-[#edf0ec] pt-5 text-center text-sm text-[#748077]">
+        <p className="mt-6 border-t border-[#edf0ec] pt-5 text-center text-sm text-[#626c65]">
           {isRegister ? "Already have an account?" : "New to FleetFlow?"}{" "}
           <Link
             className="font-semibold text-[#286448] hover:underline"
@@ -218,7 +218,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             type="password"
           />
           {isRegister && (
-            <span className="mt-1.5 block text-xs text-[#849087]">
+            <span className="mt-1.5 block text-xs text-[#626c65]">
               Use at least 12 characters.
             </span>
           )}
@@ -243,7 +243,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
       {googleEnabled && (
         <>
-          <div className="my-5 flex items-center gap-3 text-xs text-[#98a199]">
+          <div className="my-5 flex items-center gap-3 text-xs text-[#626c65]">
             <span className="h-px flex-1 bg-[#edf0ec]" />
             OR
             <span className="h-px flex-1 bg-[#edf0ec]" />
@@ -409,7 +409,7 @@ export function DashboardPage() {
 
   if (busy) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#748077]">
+      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">
         Loading your workspace…
       </main>
     );
@@ -420,7 +420,7 @@ export function DashboardPage() {
       <main className="grid min-h-screen place-items-center bg-[#f5f7f4] px-5 text-[#202923]">
         <section className="w-full max-w-md rounded-2xl border border-[#e1e7df] bg-white p-6">
           <h1 className="text-xl font-semibold">Workspace unavailable</h1>
-          <p aria-live="polite" className="mt-2 text-sm leading-6 text-[#748077]">
+          <p aria-live="polite" className="mt-2 text-sm leading-6 text-[#626c65]">
             {message || "Your account could not be loaded."}
           </p>
           <Link
@@ -451,13 +451,13 @@ export function DashboardPage() {
         </header>
 
         <section className="mt-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#568264]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
             Your workspace
           </p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight">
             Welcome, {account.user.name}
           </h1>
-          <p className="mt-2 text-sm text-[#748077]">{account.user.email}</p>
+          <p className="mt-2 text-sm text-[#626c65]">{account.user.email}</p>
         </section>
 
         {message && (
@@ -493,7 +493,7 @@ export function DashboardPage() {
                     >
                       <span>
                         <span className="block font-medium">{membership.name}</span>
-                        <span className="mt-1 block text-xs text-[#849087]">
+                        <span className="mt-1 block text-xs text-[#626c65]">
                           /{membership.slug}
                         </span>
                       </span>
@@ -505,7 +505,7 @@ export function DashboardPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-4 text-sm leading-6 text-[#748077]">
+              <p className="mt-4 text-sm leading-6 text-[#626c65]">
                 Set up your first rental business to get started. Your account
                 will become its owner.
               </p>
@@ -514,7 +514,7 @@ export function DashboardPage() {
 
           <div className="rounded-2xl border border-[#e1e7df] bg-white p-6">
             <h2 className="text-lg font-semibold">Create a workspace</h2>
-            <p className="mt-2 text-sm leading-6 text-[#748077]">
+            <p className="mt-2 text-sm leading-6 text-[#626c65]">
               Manage reservations, customers, fleet activity, and your public
               storefront.
             </p>

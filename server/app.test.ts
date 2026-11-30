@@ -17,6 +17,17 @@ describe("GET /api/v1/health", () => {
       service: "fleetflow-api",
     });
   });
+
+  it("sets API security and request correlation headers", async () => {
+    const response = await request(app).get("/api/v1/health");
+
+    expect(response.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(response.headers["x-content-type-options"]).toBe("nosniff");
+    expect(response.headers["x-frame-options"]).toBe("DENY");
+    expect(response.headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(response.headers["content-security-policy"]).toContain("default-src 'none'");
+    expect(response.headers["x-powered-by"]).toBeUndefined();
+  });
 });
 
 describe("GET /api/v1/health/database", () => {
@@ -139,5 +150,44 @@ describe("unknown routes", () => {
         message: "Route not found.",
       },
     });
+  });
+
+  it("logs request metadata without query string values", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+
+    try {
+      const response = await request(app).get("/api/v1/missing?token=private-value");
+      const serializedLog = String(log.mock.calls.at(-1)?.[0]);
+      const entry: unknown = JSON.parse(serializedLog);
+
+      expect(response.headers["x-request-id"]).toBeDefined();
+      expect(entry).toMatchObject({
+        event: "http_request",
+        method: "GET",
+        path: "/api/v1/missing",
+        status: 404,
+      });
+      expect(serializedLog).not.toContain("private-value");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("preserves the original API path when a mounted router handles the request", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+
+    try {
+      const response = await request(app).get("/api/v1/auth/providers");
+      const entry: unknown = JSON.parse(String(log.mock.calls.at(-1)?.[0]));
+
+      expect(response.status).toBe(200);
+      expect(entry).toMatchObject({
+        event: "http_request",
+        path: "/api/v1/auth/providers",
+        status: 200,
+      });
+    } finally {
+      log.mockRestore();
+    }
   });
 });

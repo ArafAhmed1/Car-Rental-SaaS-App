@@ -8,6 +8,8 @@ availability, server-calculated quotes, maintenance blocks, and temporary bookin
 holds. Phase 4 adds an explicitly simulated checkout; no real payment is collected.
 Phase 5 adds the business dashboard, customer booking management, cancellation,
 reviews, and role-checked staff management.
+Phase 6 adds browser-level checks, security headers and request logging,
+accessibility and responsive refinements, and deployment guidance.
 
 ## Requirements
 
@@ -165,11 +167,28 @@ npm test
 npm run build
 ```
 
+Browser tests use Playwright and axe-core. Install the browser once, then run
+the suite; Playwright starts the local Vite and Express servers. Storefront
+responses in these UI tests are mocked, so they do not create database records.
+
+```powershell
+npx playwright install chromium
+npm run test:e2e
+```
+
+The browser suite checks the public landing page at a phone viewport, keyboard
+navigation basics, login and registration labels, and automated WCAG rule
+checks on those screens. Automated scans do not replace manual accessibility
+review. Run the browser suite after UI changes.
+
 The optional Neon-backed integration tests run on the currently linked branch:
 
 ```powershell
+neon status
 $env:RUN_DB_INTEGRATION = "true"
 $env:JWT_ACCESS_SECRET = node -p "require('node:crypto').randomBytes(32).toString('base64url')"
+$env:PAYMENT_PROVIDER = "mock"
+$env:ALLOW_MOCK_PAYMENTS = "true"
 npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.integration.test.ts server/phase3.integration.test.ts server/phase4.integration.test.ts server/phase5.integration.test.ts
 ```
 
@@ -180,8 +199,68 @@ npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.inte
 - Neon PostgreSQL through Prisma and the `pg` driver adapter
 - Email/password authentication, JWT access tokens, rotating refresh sessions,
   optional Google OAuth/OIDC, and organization memberships
-- Implemented through Phase 5: fleet, storefront, reservations, demo payment,
+- Implemented through Phase 6: fleet, storefront, reservations, demo payment,
   business metrics, customer booking management, reviews, and staff roles
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser[Customer or staff browser] -->|React routes and static assets| Vercel[Vercel project]
+  Browser -->|same-origin /api/v1| Express[Express API function]
+  Express -->|Prisma + pg adapter| Neon[(Neon PostgreSQL)]
+  Express --> Auth[JWT access and rotating refresh cookies]
+  Express --> Payment[Mock payment provider]
+```
+
+The Vite build is served as static assets. `api/index.ts` exports the same
+Express app used by local development, and `vercel.json` sends browser routes
+back to `index.html` for React Router deep links. API security headers are set
+by Express; Vercel routes `/api/*` requests to the Express function and also
+applies security headers to static responses. Request logs contain a generated
+request ID, method, path, status, and duration. They omit query strings,
+request bodies, cookies, and IP addresses.
+
+## Deploy to Vercel (portfolio demo)
+
+Create or import one Vercel project for this repository, using the repository
+root as the project root. Select Vite (or allow framework detection), set the
+build command to `npm run build`, and the output directory to `dist`. The
+Express entry at `api/index.ts` is deployed as a Vercel Function; the API rewrite
+in `vercel.json` sends `/api/*` requests there, and the SPA rewrite supports
+direct links such as `/login` and `/rent/citydrive`.
+See Vercel's [Express deployment guide](https://vercel.com/docs/frameworks/backend/express)
+and [Vite SPA guide](https://vercel.com/docs/frameworks/frontend/vite). Do not
+add `app.listen()` to the function entry.
+
+Add these server-side environment variables in Vercel Project Settings for each
+environment you use:
+
+- `DATABASE_URL`: Neon pooled connection string for application queries.
+- `DATABASE_URL_UNPOOLED`: Neon direct connection string, used only for Prisma
+  migrations from a trusted local environment or CI migration job.
+- `JWT_ACCESS_SECRET`: a private random value of at least 32 bytes. Generate one
+  with `node -p "require('node:crypto').randomBytes(32).toString('base64url')"`.
+- `APP_URL`: the full public origin of this deployment, such as
+  `https://fleetflow.example` (no trailing path). This controls same-origin
+  checks and OAuth redirects.
+- `PAYMENT_PROVIDER=mock` and `ALLOW_MOCK_PAYMENTS=true` only when enabling the
+  clearly labelled demo checkout. No real payment provider is connected.
+
+For optional Google sign-in, configure the client ID and secret as server-only
+variables, set `GOOGLE_REDIRECT_URI` to
+`<APP_URL>/api/v1/auth/oauth/google/callback`, and register that exact callback
+with Google. Email and password work without Google configuration.
+
+Before any migration or integration test, run `neon status` and confirm the
+active branch is the isolated development branch. This project must not apply
+development migrations, seed data, or test writes to production. Use a pooled
+URL at runtime and the direct URL only for migrations. Vercel Hobby is for this
+personal portfolio demo and is not suitable for a commercial rental business.
+
+Review [SECURITY_REVIEW.md](./SECURITY_REVIEW.md) before deployment. Keep all
+database credentials and JWT/OIDC secrets server-side; never prefix them with
+`VITE_`.
 
 This is a non-commercial portfolio demonstration. A Vercel Hobby deployment
 is not intended for a commercial rental business. Payment flows will be clearly

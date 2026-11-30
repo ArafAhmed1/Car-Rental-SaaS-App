@@ -16,10 +16,13 @@ import type {
   DatabaseHealthResponse,
   HealthResponse,
 } from "../shared/health.js";
+import { applyApiSecurityHeaders, requestLogger } from "./middleware/production-hardening.js";
 
 export const app = express();
 
 app.disable("x-powered-by");
+app.use(applyApiSecurityHeaders);
+app.use(requestLogger);
 if (process.env.VERCEL === "1") {
   app.set("trust proxy", 1);
 }
