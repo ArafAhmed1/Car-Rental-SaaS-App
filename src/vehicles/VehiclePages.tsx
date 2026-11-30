@@ -32,6 +32,7 @@ import {
 } from "../../shared/vehicles.js";
 import { roleCan } from "../../shared/organization-permissions.js";
 import { quoteResponseSchema } from "../../shared/bookings.js";
+import { customerBookingResponseSchema } from "../../shared/phase5.js";
 import { fetchWithSession } from "../lib/api.js";
 
 type PublicOrganization = {
@@ -273,6 +274,7 @@ function PublicShell({
           </Link>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <nav aria-label="Account" className="flex items-center gap-2 sm:gap-3">
+              <Link className="rounded-lg px-2 py-2 text-xs font-semibold text-[#526258] hover:bg-[#f5f7f4] sm:px-3 sm:text-sm" to="/customer/bookings">My bookings</Link>
               <Link className="rounded-lg px-2 py-2 text-xs font-semibold text-[#286448] hover:bg-[#f5f7f4] sm:px-3 sm:text-sm" state={{ returnTo }} to="/login">Sign in</Link>
               <Link className="rounded-lg border border-[#dce4dc] px-2 py-2 text-xs font-semibold text-[#286448] hover:bg-[#f5f7f4] sm:px-3 sm:text-sm" state={{ returnTo }} to="/register">Register</Link>
             </nav>
@@ -974,20 +976,112 @@ function localDateTimeInput(value: string | null): string {
 }
 
 export function CustomerBookingsPage() {
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState<Array<Record<string, unknown>>>([]);
   const [message, setMessage] = useState("Loading your bookings…");
+  const [ratings, setRatings] = useState<Record<string, number>>({});
+  const [comments, setComments] = useState<Record<string, string>>({});
+  const [busyId, setBusyId] = useState("");
+
+  async function loadBookings(signal?: AbortSignal) {
+    const response = await fetchWithSession("/api/v1/me/bookings", { signal });
+    if (response.status === 401) {
+      navigate("/login", { replace: true, state: { returnTo: "/customer/bookings" } });
+      return;
+    }
+    if (!response.ok) throw new Error(await responseError(response));
+    const body: unknown = await response.json();
+    if (typeof body !== "object" || body === null || !("bookings" in body) || !Array.isArray(body.bookings)) throw new Error("Bookings response was invalid.");
+    setBookings(body.bookings as Array<Record<string, unknown>>);
+    setMessage(body.bookings.length ? "" : "You have no bookings yet.");
+  }
+
   useEffect(() => {
     const controller = new AbortController();
-    void fetchWithSession("/api/v1/me/bookings", { signal: controller.signal }).then(async (response) => {
-      if (!response.ok) throw new Error(await responseError(response));
-      const body: unknown = await response.json();
-      if (typeof body !== "object" || body === null || !("bookings" in body) || !Array.isArray(body.bookings)) throw new Error("Bookings response was invalid.");
-      setBookings(body.bookings as Array<Record<string, unknown>>);
-      setMessage(body.bookings.length ? "" : "You have no bookings yet.");
-    }).catch((error: unknown) => { if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : "Bookings could not be loaded."); });
+    void loadBookings(controller.signal).catch((error: unknown) => { if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : "Bookings could not be loaded."); });
     return () => controller.abort();
-  }, []);
-  return <main className="min-h-screen bg-[#f5f7f4] px-6 py-10 text-[#202923]"><div className="mx-auto max-w-4xl"><Link className="text-sm text-[#568264] hover:underline" to="/">← FleetFlow</Link><h1 className="mt-5 text-3xl font-semibold">Your bookings</h1>{message && <p className="mt-6 rounded-xl bg-white p-5 text-sm text-[#68746b]">{message}</p>}<div className="mt-6 space-y-3">{bookings.map((booking) => { const vehicle = booking.vehicle as { make: string; model: string; year: number }; const organization = booking.organization as { name: string }; const payments = booking.payments as Array<{ status: string }>; const checkoutAvailable = booking.status === "PENDING_PAYMENT" && payments.some((payment) => payment.status === "INITIATED" || payment.status === "PENDING"); return <article className="rounded-xl border border-[#e1e7df] bg-white p-5" key={String(booking.id)}><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">{vehicle.year} {vehicle.make} {vehicle.model}</h2><p className="mt-1 text-sm text-[#748077]">{organization.name}</p></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-medium">{String(booking.status).replaceAll("_", " ")}</span></div><p className="mt-4 text-sm text-[#526258]">{new Date(String(booking.startAt)).toLocaleString()} → {new Date(String(booking.endAt)).toLocaleString()}</p><p className="mt-2 text-sm font-semibold">{priceLabel(Number(booking.totalMinor), String(booking.currency))} · {String(booking.billableDays)} billable days</p>{checkoutAvailable && <Link className="mt-4 inline-flex rounded-lg bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white" to={`/checkout/${String(booking.id)}`}>Continue to demo checkout</Link>}</article>; })}</div></div></main>;
+  }, [navigate]);
+
+  async function performBookingAction(bookingId: string, action: "cancel" | "review") {
+    setBusyId(bookingId);
+    setMessage("");
+    try {
+      const response = await fetchWithSession(`/api/v1/bookings/${encodeURIComponent(bookingId)}/${action === "cancel" ? "cancel" : "reviews"}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: action === "review" ? JSON.stringify({ rating: ratings[bookingId] ?? 5, comment: comments[bookingId] ?? "" }) : JSON.stringify({}),
+      });
+      if (!response.ok) throw new Error(await responseError(response));
+      await loadBookings();
+      if (action === "cancel") setMessage("Your booking was cancelled.");
+      else setMessage("Thanks for sharing your review.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "This booking could not be updated.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f5f7f4] px-6 py-10 text-[#202923]">
+      <div className="mx-auto max-w-4xl">
+        <header className="flex items-center justify-between gap-4"><Link className="text-sm text-[#568264] hover:underline" to="/">← FleetFlow</Link><Link className="text-sm font-semibold text-[#286448] hover:underline" to="/dashboard">Business workspace</Link></header>
+        <h1 className="mt-5 text-3xl font-semibold">Your bookings</h1>
+        <p className="mt-2 text-sm text-[#748077]">View your reservations, cancel eligible bookings, and review completed rentals.</p>
+        {message && <p aria-live="polite" className="mt-6 rounded-xl bg-white p-5 text-sm text-[#68746b]" role="status">{message}</p>}
+        <div className="mt-6 space-y-3">
+          {bookings.map((booking) => {
+            const vehicle = booking.vehicle as { make: string; model: string; year: number };
+            const organization = booking.organization as { name: string };
+            const payments = booking.payments as Array<{ status: string }>;
+            const review = booking.review as { rating: number; comment: string } | null;
+            const checkoutAvailable = booking.status === "PENDING_PAYMENT" && payments.some((payment) => payment.status === "INITIATED" || payment.status === "PENDING");
+            const canCancel = (booking.status === "PENDING_PAYMENT" || booking.status === "CONFIRMED") && new Date(String(booking.startAt)) > new Date();
+            return (
+              <article className="rounded-xl border border-[#e1e7df] bg-white p-5" key={String(booking.id)}>
+                <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">{vehicle.year} {vehicle.make} {vehicle.model}</h2><p className="mt-1 text-sm text-[#748077]">{organization.name}</p></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-medium">{String(booking.status).replaceAll("_", " ")}</span></div>
+                <p className="mt-4 text-sm text-[#526258]">{new Date(String(booking.startAt)).toLocaleString()} → {new Date(String(booking.endAt)).toLocaleString()}</p>
+                <p className="mt-2 text-sm font-semibold">{priceLabel(Number(booking.totalMinor), String(booking.currency))} · {String(booking.billableDays)} billable days</p>
+                <div className="mt-4 flex flex-wrap gap-2"><Link className="inline-flex rounded-lg border border-[#dce4dc] px-4 py-2.5 text-sm font-semibold text-[#286448]" to={`/customer/bookings/${String(booking.id)}`}>Booking details</Link>{checkoutAvailable && <Link className="inline-flex rounded-lg bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white" to={`/checkout/${String(booking.id)}`}>Continue to demo checkout</Link>}{canCancel && <button className="rounded-lg border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700" disabled={busyId === booking.id} onClick={() => void performBookingAction(String(booking.id), "cancel")} type="button">{busyId === booking.id ? "Updating…" : "Cancel booking"}</button>}</div>
+                {review ? <p className="mt-4 rounded-lg bg-[#f5f7f4] p-3 text-sm text-[#526258]">Your review: {"★".repeat(review.rating)}{review.comment ? ` · ${review.comment}` : ""}</p> : booking.status === "COMPLETED" ? <form className="mt-5 grid gap-3 border-t border-[#edf0ec] pt-4 sm:grid-cols-[140px_1fr_auto] sm:items-end" onSubmit={(event) => { event.preventDefault(); void performBookingAction(String(booking.id), "review"); }}><label className="text-sm font-medium">Rating<select className="mt-1 block w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2" onChange={(event) => setRatings((current) => ({ ...current, [String(booking.id)]: Number(event.target.value) }))} value={ratings[String(booking.id)] ?? 5}>{[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} / 5</option>)}</select></label><label className="text-sm font-medium">Review (optional)<input className="mt-1 block w-full rounded-lg border border-[#dce4dc] px-3 py-2" maxLength={1000} onChange={(event) => setComments((current) => ({ ...current, [String(booking.id)]: event.target.value }))} value={comments[String(booking.id)] ?? ""} /></label><button className="rounded-lg bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white" disabled={busyId === booking.id} type="submit">Submit review</button></form> : null}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export function CustomerBookingDetailsPage() {
+  const { bookingId = "" } = useParams();
+  const navigate = useNavigate();
+  const [booking, setBooking] = useState<ReturnType<typeof customerBookingResponseSchema.parse>["booking"] | null>(null);
+  const [message, setMessage] = useState("Loading booking details…");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchWithSession(`/api/v1/bookings/${encodeURIComponent(bookingId)}`, { signal: controller.signal }).then(async (response) => {
+      if (response.status === 401) {
+        navigate("/login", { replace: true, state: { returnTo: `/customer/bookings/${encodeURIComponent(bookingId)}` } });
+        return null;
+      }
+      if (!response.ok) throw new Error(await responseError(response));
+      return customerBookingResponseSchema.parse(await response.json());
+    }).then((result) => {
+      if (controller.signal.aborted || !result) return;
+      setBooking(result.booking);
+      setMessage("");
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : "Booking details could not be loaded.");
+    });
+    return () => controller.abort();
+  }, [bookingId, navigate]);
+
+  if (!booking) return <main className="min-h-screen bg-[#f5f7f4] px-6 py-12 text-[#202923]"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#568264] hover:underline" to="/customer/bookings">← Your bookings</Link><p aria-live="polite" className="mt-5 rounded-xl border border-[#e1e7df] bg-white p-5 text-sm text-[#68746b]" role="status">{message}</p></div></main>;
+
+  const money = (amountMinor: number, currency: string) => new Intl.NumberFormat("en-BD", { style: "currency", currency }).format(amountMinor / 100);
+  return <main className="min-h-screen bg-[#f5f7f4] px-6 py-12 text-[#202923]"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#568264] hover:underline" to="/customer/bookings">← Your bookings</Link><section className="mt-5 rounded-2xl border border-[#e1e7df] bg-white p-6 sm:p-8"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-[#568264]">{booking.organization.name}</p><h1 className="mt-2 text-2xl font-semibold">{booking.vehicle.year} {booking.vehicle.make} {booking.vehicle.model}</h1><Link className="mt-2 inline-flex text-sm font-medium text-[#568264] hover:underline" to={`/rent/${encodeURIComponent(booking.organization.slug)}/cars/${encodeURIComponent(booking.vehicle.id)}`}>View vehicle</Link></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-semibold">{booking.status.replaceAll("_", " ")}</span></div><dl className="mt-7 grid gap-4 border-y border-[#edf0ec] py-5 sm:grid-cols-2"><div><dt className="text-xs text-[#849087]">Pickup</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.startAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#849087]">Return</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.endAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#849087]">Billable days</dt><dd className="mt-1 text-sm font-medium">{booking.billableDays}</dd></div><div><dt className="text-xs text-[#849087]">Daily rate</dt><dd className="mt-1 text-sm font-medium">{money(booking.dailyRateMinor, booking.currency)}</dd></div></dl><dl className="mt-5 space-y-2 text-sm"><div className="flex justify-between gap-3"><dt className="text-[#748077]">Subtotal</dt><dd>{money(booking.subtotalMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#748077]">Discount</dt><dd>−{money(booking.discountMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#748077]">Tax</dt><dd>{money(booking.taxMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3 border-t border-[#edf0ec] pt-3 text-base font-semibold"><dt>Total</dt><dd>{money(booking.totalMinor, booking.currency)}</dd></div></dl><div className="mt-6"><h2 className="font-semibold">Payment</h2>{booking.payments.length ? <ul className="mt-2 space-y-2 text-sm text-[#526258]">{booking.payments.map((payment, index) => <li className="flex justify-between gap-3" key={`${payment.createdAt}-${index}`}><span>{payment.status.replaceAll("_", " ")}</span><span>{money(payment.amountMinor, payment.currency)}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#748077]">No payment record is available.</p>}</div>{booking.holdExpiresAt && <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Payment hold expires {new Date(booking.holdExpiresAt).toLocaleString()}.</p>}{booking.review && <p className="mt-5 rounded-lg bg-[#f5f7f4] p-3 text-sm text-[#526258]">Your review: {"★".repeat(booking.review.rating)}{booking.review.comment ? ` · ${booking.review.comment}` : ""}</p>}</section></div></main>;
 }
 
 interface VehicleForm {
@@ -1223,6 +1317,15 @@ export function FleetManagementPage() {
     }
   }
 
+  const businessNav: Array<[string, string]> = [
+    ["Overview", `/dashboard/${encodeURIComponent(orgSlug)}`],
+  ];
+  if (membership && roleCan(membership.role, "manageBookings")) {
+    businessNav.push(["Bookings", `/dashboard/${encodeURIComponent(orgSlug)}/bookings`], ["Customers", `/dashboard/${encodeURIComponent(orgSlug)}/customers`]);
+  }
+  if (membership && roleCan(membership.role, "manageVehicles")) businessNav.push(["Fleet", `/dashboard/${encodeURIComponent(orgSlug)}/vehicles`]);
+  if (membership && roleCan(membership.role, "manageStaff")) businessNav.push(["Staff", `/dashboard/${encodeURIComponent(orgSlug)}/staff`]);
+
   if (busy) {
     return (
       <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#748077]">
@@ -1248,11 +1351,26 @@ export function FleetManagementPage() {
           </div>
           <Link
             className="rounded-xl border border-[#dce4dc] bg-white px-4 py-2.5 text-sm font-semibold text-[#286448]"
-            to={`/rent/${encodeURIComponent(orgSlug)}`}
+            to={"/rent/" + encodeURIComponent(orgSlug)}
           >
             View storefront
           </Link>
         </header>
+
+        {membership && (
+          <nav aria-label="Business dashboard" className="mt-6 flex flex-wrap gap-2 border-b border-[#dce4dc] pb-3">
+            {businessNav.map(([label, path]) => (
+              <Link
+                aria-current={label === "Fleet" ? "page" : undefined}
+                className={label === "Fleet" ? "rounded-lg bg-[#174f3b] px-3 py-2 text-sm font-medium text-white" : "rounded-lg px-3 py-2 text-sm font-medium text-[#526258] hover:bg-white"}
+                key={label}
+                to={path ?? "/dashboard"}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         {message && (
           <p aria-live="polite" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">

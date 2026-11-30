@@ -8,6 +8,8 @@ import { storefrontRouter } from "./modules/public/storefront.routes.js";
 import { bookingRouter, customerBookingsRouter } from "./modules/bookings/booking.routes.js";
 import { availabilityRouter, organizationMaintenanceRouter } from "./modules/availability/availability.routes.js";
 import { paymentRouter } from "./modules/payments/payment.routes.js";
+import { organizationDashboardRouter } from "./modules/dashboard/dashboard.routes.js";
+import { organizationStaffRouter } from "./modules/organizations/staff.routes.js";
 import { checkDatabaseConnection } from "./db/client.js";
 import { AppError, isUniqueConstraintError } from "./errors/app-error.js";
 import type {
@@ -30,6 +32,8 @@ app.use(
   "/api/v1/organizations/:organizationId/vehicles",
   organizationVehiclesRouter,
 );
+app.use("/api/v1/organizations/:organizationId", organizationDashboardRouter);
+app.use("/api/v1/organizations/:organizationId/members", organizationStaffRouter);
 app.use("/api/v1/organizations", organizationRouter);
 app.use("/api/v1/public", storefrontRouter);
 app.use("/api/v1/public", availabilityRouter);

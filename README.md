@@ -6,6 +6,8 @@ Phase 1 provides authentication and organizations. Phase 2 adds tenant-scoped
 fleet management and public rental-company storefronts. Phase 3 adds date-based
 availability, server-calculated quotes, maintenance blocks, and temporary booking
 holds. Phase 4 adds an explicitly simulated checkout; no real payment is collected.
+Phase 5 adds the business dashboard, customer booking management, cancellation,
+reviews, and role-checked staff management.
 
 ## Requirements
 
@@ -110,6 +112,27 @@ endpoint does not require the database.
   `ALLOW_MOCK_PAYMENTS=true`; set these only for a demo environment.
 - No live payment provider is configured or required.
 
+## Business dashboard and customer bookings
+
+- Business workspaces provide a database-backed overview, reservation list and
+  status management, and a customer directory limited to people who booked
+  that organization. Revenue is displayed by currency and counts only
+  successful demo payment records.
+- Booking progress follows server rules: confirmed bookings can start after
+  pickup, active bookings can be completed after return, and pending or
+  confirmed bookings may be cancelled before pickup. Customers can cancel only
+  their own eligible bookings.
+- Customers can submit one 1–5 star review with an optional comment after a
+  booking is completed. A PostgreSQL unique constraint enforces one review per
+  booking.
+- Owners and admins can add existing accounts, change staff roles, and remove
+  staff. Admins cannot assign or change another admin. The owner cannot be
+  removed or reassigned through staff management. Since email delivery is not
+  configured, adding an account does not send an invitation.
+- Customer bookings and details are available at `/customer/bookings` and
+  `/customer/bookings/:bookingId`; business sections are under
+  `/dashboard/:orgSlug`.
+
 Seed fictional demo fleets only on a development branch:
 
 ```powershell
@@ -147,7 +170,7 @@ The optional Neon-backed integration tests run on the currently linked branch:
 ```powershell
 $env:RUN_DB_INTEGRATION = "true"
 $env:JWT_ACCESS_SECRET = node -p "require('node:crypto').randomBytes(32).toString('base64url')"
-npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.integration.test.ts server/phase3.integration.test.ts server/phase4.integration.test.ts
+npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.integration.test.ts server/phase3.integration.test.ts server/phase4.integration.test.ts server/phase5.integration.test.ts
 ```
 
 ## Stack and scope
@@ -157,7 +180,8 @@ npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.inte
 - Neon PostgreSQL through Prisma and the `pg` driver adapter
 - Email/password authentication, JWT access tokens, rotating refresh sessions,
   optional Google OAuth/OIDC, and organization memberships
-- Planned: fleet, storefront, reservation, and demo-payment features
+- Implemented through Phase 5: fleet, storefront, reservations, demo payment,
+  business metrics, customer booking management, reviews, and staff roles
 
 This is a non-commercial portfolio demonstration. A Vercel Hobby deployment
 is not intended for a commercial rental business. Payment flows will be clearly

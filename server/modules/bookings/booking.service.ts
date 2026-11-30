@@ -156,14 +156,14 @@ export async function createBooking(customerId: string, input: BookingDates) {
 export async function listCustomerBookings(customerId: string) {
   return getPrismaClient().booking.findMany({
     where: { customerId }, orderBy: { createdAt: "desc" },
-    select: { id: true, startAt: true, endAt: true, billableDays: true, dailyRateMinor: true, subtotalMinor: true, discountMinor: true, taxMinor: true, totalMinor: true, currency: true, status: true, holdExpiresAt: true, createdAt: true, vehicle: { select: { id: true, make: true, model: true, year: true } }, organization: { select: { name: true, slug: true } }, payments: { select: { amountMinor: true, currency: true, status: true, createdAt: true } } },
+    select: { id: true, startAt: true, endAt: true, billableDays: true, dailyRateMinor: true, subtotalMinor: true, discountMinor: true, taxMinor: true, totalMinor: true, currency: true, status: true, holdExpiresAt: true, createdAt: true, vehicle: { select: { id: true, make: true, model: true, year: true } }, organization: { select: { name: true, slug: true } }, payments: { select: { amountMinor: true, currency: true, status: true, createdAt: true } }, review: { select: { id: true, rating: true, comment: true, createdAt: true } } },
   });
 }
 
 export async function getCustomerBooking(customerId: string, bookingId: string) {
   const booking = await getPrismaClient().booking.findFirst({
     where: { id: bookingId, customerId },
-    select: { id: true, startAt: true, endAt: true, billableDays: true, dailyRateMinor: true, subtotalMinor: true, discountMinor: true, taxMinor: true, totalMinor: true, currency: true, status: true, holdExpiresAt: true, createdAt: true, vehicle: { select: { id: true, make: true, model: true, year: true } }, organization: { select: { name: true, slug: true } }, payments: { select: { amountMinor: true, currency: true, status: true, createdAt: true } } },
+    select: { id: true, startAt: true, endAt: true, billableDays: true, dailyRateMinor: true, subtotalMinor: true, discountMinor: true, taxMinor: true, totalMinor: true, currency: true, status: true, holdExpiresAt: true, createdAt: true, vehicle: { select: { id: true, make: true, model: true, year: true } }, organization: { select: { name: true, slug: true } }, payments: { select: { amountMinor: true, currency: true, status: true, createdAt: true } }, review: { select: { id: true, rating: true, comment: true, createdAt: true } } },
   });
   if (!booking) throw new AppError(404, "BOOKING_NOT_FOUND", "Booking not found.");
   return booking;

@@ -4,12 +4,19 @@ import { healthResponseSchema } from "../shared/health.js";
 import { AuthPage, DashboardPage } from "./auth/AuthPages.js";
 import { CheckoutPage } from "./payments/CheckoutPage.js";
 import {
+  BusinessBookingsPage,
+  BusinessCustomersPage,
+  BusinessOverviewPage,
+  BusinessStaffPage,
+} from "./dashboard/BusinessPages.js";
+import {
   FleetManagementPage,
   OrganizationStorefrontPage,
   StorefrontDirectory,
   VehicleDetailPage,
   VehicleListingPage,
   CustomerBookingsPage,
+  CustomerBookingDetailsPage,
 } from "./vehicles/VehiclePages.js";
 
 type ApiStatus = "checking" | "online" | "offline";
@@ -21,7 +28,12 @@ function App() {
       <Route element={<AuthPage mode="register" />} path="/register" />
       <Route element={<DashboardPage />} path="/dashboard" />
       <Route element={<CustomerBookingsPage />} path="/customer/bookings" />
+      <Route element={<CustomerBookingDetailsPage />} path="/customer/bookings/:bookingId" />
       <Route element={<CheckoutPage />} path="/checkout/:bookingId" />
+      <Route element={<BusinessOverviewPage />} path="/dashboard/:orgSlug" />
+      <Route element={<BusinessBookingsPage />} path="/dashboard/:orgSlug/bookings" />
+      <Route element={<BusinessCustomersPage />} path="/dashboard/:orgSlug/customers" />
+      <Route element={<BusinessStaffPage />} path="/dashboard/:orgSlug/staff" />
       <Route element={<FleetManagementPage />} path="/dashboard/:orgSlug/vehicles" />
       <Route element={<OrganizationStorefrontPage />} path="/rent/:orgSlug" />
       <Route element={<VehicleListingPage />} path="/rent/:orgSlug/cars" />

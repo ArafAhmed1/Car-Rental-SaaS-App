@@ -515,8 +515,8 @@ export function DashboardPage() {
           <div className="rounded-2xl border border-[#e1e7df] bg-white p-6">
             <h2 className="text-lg font-semibold">Create a workspace</h2>
             <p className="mt-2 text-sm leading-6 text-[#748077]">
-              Add vehicles to your fleet and share a public storefront. Booking
-              requests arrive in Phase 3.
+              Manage reservations, customers, fleet activity, and your public
+              storefront.
             </p>
             <form className="mt-5 space-y-3" onSubmit={createOrganization}>
               <label className="block text-sm font-medium text-[#35433a]">
@@ -559,6 +559,12 @@ export function DashboardPage() {
             <div className="mt-5 flex flex-wrap gap-3">
               <Link
                 className="rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#103d2d]"
+                to={`/dashboard/${encodeURIComponent(selectedOrganization.slug)}`}
+              >
+                Open business dashboard
+              </Link>
+              <Link
+                className="rounded-xl border border-[#c7d7c9] bg-white px-4 py-2.5 text-sm font-semibold text-[#286448]"
                 to={`/dashboard/${encodeURIComponent(selectedOrganization.slug)}/vehicles`}
               >
                 Manage fleet

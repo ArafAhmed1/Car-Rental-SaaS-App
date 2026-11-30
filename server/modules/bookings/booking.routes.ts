@@ -5,6 +5,8 @@ import { requireAuth } from "../../middleware/require-auth.js";
 import { requireSameOrigin } from "../../security/origin.js";
 import { createBooking, getCustomerBooking, listCustomerBookings, quoteBooking } from "./booking.service.js";
 import { startCheckout } from "../payments/payment.service.js";
+import { cancelCustomerBooking, createBookingReview } from "./customer-booking.service.js";
+import { reviewRequestSchema } from "../../../shared/phase5.js";
 
 export const bookingRouter = Router();
 export const customerBookingsRouter = Router();
@@ -42,4 +44,18 @@ bookingRouter.get("/:bookingId", requireAuth, async (request, response) => {
     throw new AppError(400, "INVALID_REQUEST", "Booking ID is invalid.");
   }
   response.json({ booking: await getCustomerBooking(request.auth!.userId, id) });
+});
+
+bookingRouter.post("/:bookingId/cancel", requireAuth, requireSameOrigin, async (request, response) => {
+  const id = request.params.bookingId;
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) throw new AppError(400, "INVALID_REQUEST", "Booking ID is invalid.");
+  response.json({ booking: await cancelCustomerBooking(request.auth!.userId, id) });
+});
+
+bookingRouter.post("/:bookingId/reviews", requireAuth, requireSameOrigin, async (request, response) => {
+  const id = request.params.bookingId;
+  const parsed = reviewRequestSchema.safeParse(request.body);
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id) || !parsed.success) throw new AppError(400, "INVALID_REQUEST", "Review details are invalid.");
+  const review = await createBookingReview(request.auth!.userId, id, parsed.data);
+  response.status(201).json({ review });
 });
