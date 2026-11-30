@@ -242,10 +242,27 @@ model Payment {
   updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   organization          Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   booking               Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  events                PaymentEvent[]
 
   @@index([organizationId, createdAt])
   @@index([bookingId])
   @@map("payments")
+}
+
+model PaymentEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  paymentId      String   @map("payment_id") @db.Uuid
+  provider       String   @db.VarChar(40)
+  providerEventId String  @map("provider_event_id") @db.VarChar(255)
+  eventType      String   @map("event_type") @db.VarChar(80)
+  payloadJson    Json     @map("payload_json") @db.JsonB
+  processedAt    DateTime @map("processed_at") @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  payment        Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerEventId])
+  @@index([paymentId, createdAt])
+  @@map("payment_events")
 }
 
 model MaintenanceBlock {

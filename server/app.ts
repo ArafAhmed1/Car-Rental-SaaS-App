@@ -7,6 +7,7 @@ import { organizationVehiclesRouter } from "./modules/vehicles/organization.rout
 import { storefrontRouter } from "./modules/public/storefront.routes.js";
 import { bookingRouter, customerBookingsRouter } from "./modules/bookings/booking.routes.js";
 import { availabilityRouter, organizationMaintenanceRouter } from "./modules/availability/availability.routes.js";
+import { paymentRouter } from "./modules/payments/payment.routes.js";
 import { checkDatabaseConnection } from "./db/client.js";
 import { AppError, isUniqueConstraintError } from "./errors/app-error.js";
 import type {
@@ -34,6 +35,7 @@ app.use("/api/v1/public", storefrontRouter);
 app.use("/api/v1/public", availabilityRouter);
 app.use("/api/v1/bookings", bookingRouter);
 app.use("/api/v1/me", customerBookingsRouter);
+app.use("/api/v1/payments", paymentRouter);
 app.use("/api/v1/organizations/:organizationId/vehicles", organizationMaintenanceRouter);
 
 app.get("/api/v1/health", (_request, response) => {

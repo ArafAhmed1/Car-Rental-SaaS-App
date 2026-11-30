@@ -5,7 +5,7 @@ React, Vite, Tailwind CSS, an Express API, PostgreSQL on Neon, and Prisma.
 Phase 1 provides authentication and organizations. Phase 2 adds tenant-scoped
 fleet management and public rental-company storefronts. Phase 3 adds date-based
 availability, server-calculated quotes, maintenance blocks, and temporary booking
-holds; payment remains a later phase.
+holds. Phase 4 adds an explicitly simulated checkout; no real payment is collected.
 
 ## Requirements
 
@@ -98,6 +98,18 @@ endpoint does not require the database.
   with an `INITIATED` payment record and expires unless a later payment phase
   completes it.
 
+## Demo checkout
+
+- Checkout is a simulation labelled **DEMO PAYMENT — NO REAL MONEY IS CHARGED**.
+- Customers can choose a simulated success, failure, or cancellation. No card
+  number, expiration date, or security code is requested or stored.
+- The server checks payment ownership and amount/currency, records each mock
+  event with a unique server-generated ID, and confirms a booking only after a
+  verified simulated success.
+- Mock completion is enabled only when `PAYMENT_PROVIDER=mock` and
+  `ALLOW_MOCK_PAYMENTS=true`; set these only for a demo environment.
+- No live payment provider is configured or required.
+
 Seed fictional demo fleets only on a development branch:
 
 ```powershell
@@ -135,7 +147,7 @@ The optional Neon-backed integration tests run on the currently linked branch:
 ```powershell
 $env:RUN_DB_INTEGRATION = "true"
 $env:JWT_ACCESS_SECRET = node -p "require('node:crypto').randomBytes(32).toString('base64url')"
-npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.integration.test.ts server/phase3.integration.test.ts
+npx neon-env run -- node .\node_modules\vitest\vitest.mjs run server/phase1.integration.test.ts server/phase3.integration.test.ts server/phase4.integration.test.ts
 ```
 
 ## Stack and scope

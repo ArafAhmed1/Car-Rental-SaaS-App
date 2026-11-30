@@ -4,6 +4,7 @@ import { AppError } from "../../errors/app-error.js";
 import { requireAuth } from "../../middleware/require-auth.js";
 import { requireSameOrigin } from "../../security/origin.js";
 import { createBooking, getCustomerBooking, listCustomerBookings, quoteBooking } from "./booking.service.js";
+import { startCheckout } from "../payments/payment.service.js";
 
 export const bookingRouter = Router();
 export const customerBookingsRouter = Router();
@@ -21,6 +22,14 @@ bookingRouter.post("/quote", async (request, response) => {
 bookingRouter.post("/", requireAuth, requireSameOrigin, async (request, response) => {
   const booking = await createBooking(request.auth!.userId, parseDates(request.body));
   response.status(201).json({ booking });
+});
+
+bookingRouter.post("/:bookingId/checkout", requireAuth, requireSameOrigin, async (request, response) => {
+  const id = request.params.bookingId;
+  if (typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    throw new AppError(400, "INVALID_REQUEST", "Booking ID is invalid.");
+  }
+  response.json({ checkout: await startCheckout(request.auth!.userId, id) });
 });
 
 customerBookingsRouter.get("/bookings", requireAuth, async (request, response) => {

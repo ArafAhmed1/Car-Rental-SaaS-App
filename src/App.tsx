@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { healthResponseSchema } from "../shared/health.js";
 import { AuthPage, DashboardPage } from "./auth/AuthPages.js";
+import { CheckoutPage } from "./payments/CheckoutPage.js";
 import {
   FleetManagementPage,
   OrganizationStorefrontPage,
@@ -20,6 +21,7 @@ function App() {
       <Route element={<AuthPage mode="register" />} path="/register" />
       <Route element={<DashboardPage />} path="/dashboard" />
       <Route element={<CustomerBookingsPage />} path="/customer/bookings" />
+      <Route element={<CheckoutPage />} path="/checkout/:bookingId" />
       <Route element={<FleetManagementPage />} path="/dashboard/:orgSlug/vehicles" />
       <Route element={<OrganizationStorefrontPage />} path="/rent/:orgSlug" />
       <Route element={<VehicleListingPage />} path="/rent/:orgSlug/cars" />
