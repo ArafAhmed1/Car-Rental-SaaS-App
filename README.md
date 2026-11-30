@@ -36,12 +36,11 @@ npm run build
 
 - React, TypeScript, Vite, and Tailwind CSS
 - Express API, shared Zod response schema, and Vercel function entry
-- PostgreSQL with Prisma, custom JWT-based authentication, and optional Google
-  OAuth/OIDC are planned for Phase 1
+- PostgreSQL with Prisma, email/password authentication using short-lived JWT
+  access tokens and rotating refresh sessions, plus optional Google OAuth/OIDC,
+  are planned for Phase 1
 - Payment workflows will use a clearly labelled local demo provider; no real
   card details are collected
 
 This is a non-commercial portfolio demonstration. A Vercel Hobby deployment
-is not intended for a commercial rental business. See [BUILD_SPEC.md](./BUILD_SPEC.md)
-for the product requirements and implementation phases. [COPILOT_INSTRUCTIONS.md](./COPILOT_INSTRUCTIONS.md)
-contains additional project guidance; it is not in Copilot's automatic instruction-file location.
+is not intended for a commercial rental business.
