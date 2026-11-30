@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.vercel/
+*.tsbuildinfo
+
+BUILD_SPEC.md
+START_WITH_COPILOT.md
+COPILOT_INSTRUCTIONS.md
+
