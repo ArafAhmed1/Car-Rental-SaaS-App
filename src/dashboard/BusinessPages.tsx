@@ -18,6 +18,7 @@ import {
 } from "../../shared/phase5.js";
 import { roleCan } from "../../shared/organization-permissions.js";
 import { fetchWithSession } from "../lib/api.js";
+import { useAuthSession } from "../auth/AuthContext.js";
 
 type Membership = AuthMeResponse["memberships"][number];
 type Overview = z.infer<typeof dashboardOverviewSchema>;
@@ -76,6 +77,8 @@ function BusinessLayout({
   title: string;
   children: ReactNode;
 }) {
+  const { account, signOut } = useAuthSession();
+  const navigate = useNavigate();
   const base = `/dashboard/${encodeURIComponent(orgSlug)}`;
   const nav: Array<[string, string]> = [
     ["Overview", base],
@@ -85,23 +88,33 @@ function BusinessLayout({
   }
   if (roleCan(membership.role, "manageVehicles")) nav.push(["Fleet", `${base}/vehicles`]);
   if (roleCan(membership.role, "manageStaff")) nav.push(["Staff", `${base}/staff`]);
+  async function handleSignOut() {
+    await signOut();
+    navigate("/", { replace: true });
+  }
   return (
-    <main className="min-h-screen bg-[#f5f7f4] px-5 py-8 text-[#202923] sm:px-8">
-      <div className="mx-auto max-w-7xl">
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <Link className="text-sm font-medium text-[#426e4f] hover:underline" to="/dashboard">← Workspaces</Link>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
-            <p className="mt-1 text-sm text-[#626c65]">{membership.name} · {membership.role.replaceAll("_", " ")}</p>
-          </div>
-          <Link className="rounded-xl border border-[#dce4dc] bg-white px-4 py-2.5 text-sm font-semibold text-[#286448]" to={`/rent/${encodeURIComponent(orgSlug)}`}>View storefront</Link>
-        </header>
-        <nav aria-label="Business dashboard" className="mt-6 flex gap-2 overflow-x-auto border-b border-[#dce4dc] pb-3">
-          {nav.map(([label, path]) => <NavLink className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-[#174f3b] text-white" : "text-[#526258] hover:bg-white"}`} end={label === "Overview"} key={label} to={path}>{label}</NavLink>)}
+    <div className="min-h-screen bg-[#f4f6f2] text-[#202923]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[270px] flex-col border-r border-[#e6ebe4] bg-white px-5 py-6 lg:flex">
+        <Link className="flex items-center gap-3 px-2" to="/"><span className="grid size-10 place-items-center rounded-[14px] bg-[#153f32] text-white"><svg aria-hidden="true" className="size-5 fill-none stroke-current" strokeWidth="1.8" viewBox="0 0 24 24"><path d="M3 13.5h18l-1.6-5a2 2 0 0 0-1.9-1.4H6.5a2 2 0 0 0-1.9 1.4L3 13.5ZM4.5 13.5v4m15-4v4M3 17.5h18" /></svg></span><span className="text-lg font-semibold tracking-tight">fleetflow<span className="text-[#5f9776]">.</span></span></Link>
+        <Link className="mt-9 rounded-2xl border border-[#e9ede7] bg-[#f8faf7] p-4 transition hover:border-[#bfd0c0]" to="/dashboard"><span className="block text-[10px] font-bold uppercase tracking-[.16em] text-[#758078]">Workspace</span><span className="mt-2 block truncate text-sm font-semibold">{membership.name}</span><span className="mt-1 block text-xs capitalize text-[#718078]">{membership.role.replaceAll("_", " ").toLowerCase()}</span></Link>
+        <nav aria-label="Business dashboard" className="mt-8 space-y-1">
+          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-[#89938c]">Manage</p>
+          {nav.map(([label, path], index) => <NavLink className={({ isActive }) => `group flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition ${isActive ? "bg-[#eaf2eb] text-[#194b35]" : "text-[#5e6b62] hover:bg-[#f5f7f4] hover:text-[#243b2d]"}`} end={label === "Overview"} key={label} to={path}><span aria-hidden="true" className={`grid size-7 place-items-center rounded-lg text-[11px] ${index === 0 ? "bg-white/80" : "bg-[#f1f4ef]"}`}>{["◫", "▤", "♙", "▦", "♧"][index % 5]}</span>{label}</NavLink>)}
         </nav>
-        {children}
+        <div className="mt-auto rounded-2xl bg-[#f4f7f2] p-4"><p className="text-xs font-semibold text-[#304337]">Your storefront is live</p><p className="mt-1 text-xs leading-5 text-[#718078]">Customers can browse your published vehicles.</p><Link className="mt-3 inline-flex text-xs font-bold text-[#286448] hover:underline" to={`/rent/${encodeURIComponent(orgSlug)}`}>Open storefront ↗</Link></div>
+        <div className="mt-4 flex items-center gap-3 border-t border-[#edf0ec] pt-4"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e8f0e8] text-sm font-bold text-[#24553b]">{account?.user.name.trim().slice(0, 1).toUpperCase() || "U"}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold">{account?.user.name ?? "Account"}</p><p className="truncate text-[10px] text-[#748078]">{account?.user.email ?? ""}</p></div><button aria-label="Sign out" className="rounded-lg p-2 text-xs font-semibold text-[#69766e] hover:bg-rose-50 hover:text-rose-700" onClick={() => void handleSignOut()} title="Sign out" type="button">↗</button></div>
+      </aside>
+      <div className="lg:pl-[270px]">
+        <header className="sticky top-0 z-20 border-b border-[#e6ebe4] bg-white/95 backdrop-blur-xl">
+          <div className="mx-auto flex min-h-[72px] max-w-[1500px] items-center justify-between gap-4 px-5 sm:px-8 xl:px-10">
+            <div className="flex min-w-0 items-center gap-4"><Link className="text-sm font-semibold tracking-tight lg:hidden" to="/">fleetflow<span className="text-[#5f9776]">.</span></Link><span className="hidden text-xs text-[#98a19a] lg:block">{membership.name} <span className="mx-2">/</span></span><h1 className="truncate text-sm font-semibold text-[#27382e] sm:text-base">{title}</h1></div>
+            <div className="flex items-center gap-2 sm:gap-3"><Link className="hidden rounded-xl border border-[#e0e7de] px-4 py-2.5 text-xs font-semibold text-[#3e5547] transition hover:bg-[#f6f8f5] sm:inline-flex" to={`/rent/${encodeURIComponent(orgSlug)}`}>View storefront ↗</Link><Link aria-label="Back to workspaces" className="grid size-9 place-items-center rounded-full bg-[#edf3ec] text-xs font-bold text-[#24553b] hover:bg-[#dfeadf]" to="/dashboard">{account?.user.name.trim().slice(0, 1).toUpperCase() || "U"}</Link><button aria-label="Sign out" className="rounded-lg px-2.5 py-2 text-xs font-semibold text-[#69766e] hover:bg-rose-50 hover:text-rose-700 lg:hidden" onClick={() => void handleSignOut()} type="button">Sign out</button></div>
+          </div>
+          <nav aria-label="Business dashboard" className="flex gap-1 overflow-x-auto border-t border-[#f0f2ef] px-4 py-2 lg:hidden">{nav.map(([label, path]) => <NavLink className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold ${isActive ? "bg-[#eaf2eb] text-[#194b35]" : "text-[#657169] hover:bg-[#f5f7f4]"}`} end={label === "Overview"} key={label} to={path}>{label}</NavLink>)}</nav>
+        </header>
+        <main className="mx-auto min-h-[calc(100vh-73px)] max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10 xl:px-10"><div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#668170]">Business workspace</p><h2 className="mt-2 text-2xl font-semibold tracking-[-.035em] text-[#24352b] sm:text-[30px]">{title}</h2><p className="mt-2 text-sm text-[#778179]">A clear view of your rental operations.</p></div><span className="rounded-full border border-[#e1e8df] bg-white px-3 py-1.5 text-[11px] font-semibold capitalize text-[#5a6b60]">{membership.role.replaceAll("_", " ").toLowerCase()}</span></div>{children}</main>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -113,10 +126,11 @@ function BusinessGuard({ children, title }: { children: (membership: Membership,
 }
 
 export function BusinessOverviewPage() {
-  return <BusinessGuard title="Business overview">{(membership) => <OverviewContent organizationId={membership.organizationId} />}</BusinessGuard>;
+  return <BusinessGuard title="Business overview">{(membership, orgSlug) => <OverviewContent membership={membership} orgSlug={orgSlug} />}</BusinessGuard>;
 }
 
-function OverviewContent({ organizationId }: { organizationId: string }) {
+function OverviewContent({ membership, orgSlug }: { membership: Membership; orgSlug: string }) {
+  const organizationId = membership.organizationId;
   const [overview, setOverview] = useState<Overview | null>(null);
   const [message, setMessage] = useState("Loading your business metrics…");
   useEffect(() => {
@@ -138,7 +152,14 @@ function OverviewContent({ organizationId }: { organizationId: string }) {
     ["Upcoming pickups", String(overview.upcomingPickupCount), "Confirmed pickups in the next seven days"],
     ...overview.demoRevenue.map((entry) => ["Demo revenue · " + entry.currency, new Intl.NumberFormat("en-BD", { style: "currency", currency: entry.currency }).format(entry.amountMinor / 100), "Recorded simulated payment successes"]),
   ];
-  return <section aria-label="Business metrics" className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cards.map(([label, value, description]) => <article className="rounded-2xl border border-[#e1e7df] bg-white p-5" key={label}><p className="text-sm font-medium text-[#626c65]">{label}</p><p className="mt-3 text-3xl font-semibold tracking-tight">{value}</p><p className="mt-2 text-xs text-[#626c65]">{description}</p></article>)}</section>;
+  const actions: Array<[string, string, string, string]> = [];
+  if (roleCan(membership.role, "manageBookings")) actions.push(["Review reservations", "See upcoming pickups and booking requests.", `/dashboard/${encodeURIComponent(orgSlug)}/bookings`, "Open bookings"]);
+  if (roleCan(membership.role, "manageVehicles")) actions.push(["Manage your fleet", "Update listings, rates, and vehicle details.", `/dashboard/${encodeURIComponent(orgSlug)}/vehicles`, "Open fleet"]);
+  actions.push(["View your storefront", "Check what customers see when they browse.", `/rent/${encodeURIComponent(orgSlug)}`, "Visit storefront"]);
+  return <>
+    <section aria-label="Business metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cards.map(([label, value, description], index) => <article className="group relative overflow-hidden rounded-2xl border border-[#e4e9e2] bg-white p-5 shadow-[0_8px_28px_-24px_rgba(26,53,35,.25)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-25px_rgba(26,53,35,.32)]" key={label}><div aria-hidden="true" className="absolute -right-5 -top-8 size-24 rounded-full bg-[#eff5ee] transition group-hover:scale-110" /><div className="relative"><div className="flex items-center justify-between gap-2"><p className="text-[11px] font-bold uppercase tracking-[.1em] text-[#718078]">{label}</p><span className="grid size-8 place-items-center rounded-xl bg-[#eff5ee] text-xs font-bold text-[#356547]">{String(index + 1).padStart(2, "0")}</span></div><p className="mt-5 text-[32px] font-semibold leading-none tracking-[-.045em] text-[#23372b]">{value}</p><p className="mt-3 text-xs leading-5 text-[#78837b]">{description}</p></div></article>)}</section>
+    <section className="mt-10"><div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#668170]">Keep things moving</p><h3 className="mt-1 text-lg font-semibold tracking-tight">Quick actions</h3></div><span className="text-xs text-[#89938c]">Based on your access</span></div><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{actions.map(([title, description, href, cta], index) => <Link className="group rounded-2xl border border-[#e4e9e2] bg-white p-5 transition hover:border-[#c7d8c7] hover:shadow-[0_14px_35px_-25px_rgba(26,53,35,.35)]" key={title} to={href}><span className="grid size-10 place-items-center rounded-xl bg-[#eff5ee] text-sm font-bold text-[#356547]">{["↗", "▦", "⌂"][index % 3]}</span><h4 className="mt-4 text-sm font-semibold text-[#293a2f]">{title}</h4><p className="mt-1 min-h-10 text-xs leading-5 text-[#78837b]">{description}</p><span className="mt-4 inline-flex text-xs font-bold text-[#286448] group-hover:gap-2">{cta} <span aria-hidden="true" className="ml-1">→</span></span></Link>)}</div></section>
+  </>;
 }
 
 type ManagedBooking = ReturnType<typeof organizationBookingListSchema.parse>["bookings"][number];

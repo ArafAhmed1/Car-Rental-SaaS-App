@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { healthResponseSchema } from "../shared/health.js";
 import { AuthPage, DashboardPage } from "./auth/AuthPages.js";
+import { AuthProvider } from "./auth/AuthContext.js";
+import { SiteFooter, SiteHeader } from "./components/SiteChrome.js";
 import { CheckoutPage } from "./payments/CheckoutPage.js";
 import {
   BusinessBookingsPage,
@@ -19,11 +19,10 @@ import {
   CustomerBookingDetailsPage,
 } from "./vehicles/VehiclePages.js";
 
-type ApiStatus = "checking" | "online" | "offline";
-
 function App() {
   return (
-    <Routes>
+    <AuthProvider>
+      <Routes>
       <Route element={<AuthPage mode="login" />} path="/login" />
       <Route element={<AuthPage mode="register" />} path="/register" />
       <Route element={<DashboardPage />} path="/dashboard" />
@@ -42,91 +41,16 @@ function App() {
         path="/rent/:orgSlug/cars/:vehicleId"
       />
       <Route element={<LandingPage />} path="*" />
-    </Routes>
+      </Routes>
+    </AuthProvider>
   );
 }
 
 function LandingPage() {
-  const [apiStatus, setApiStatus] = useState<ApiStatus>("checking");
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function checkApi() {
-      try {
-        const response = await fetch("/api/v1/health", {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(`Health request failed with status ${response.status}.`);
-        }
-
-        healthResponseSchema.parse(await response.json());
-        setApiStatus("online");
-      } catch (error) {
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        console.error("Could not connect to the FleetFlow API.", error);
-        setApiStatus("offline");
-      }
-    }
-
-    void checkApi();
-    return () => controller.abort();
-  }, []);
-
-  const statusText = {
-    checking: "Checking API",
-    online: "API connected",
-    offline: "API unavailable",
-  }[apiStatus];
-
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f5f7f4] text-[#202923]">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
-        <a className="flex items-center gap-3" href="/">
-          <span className="grid size-10 place-items-center rounded-xl bg-[#174f3b] text-white">
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth="1.8">
-              <path d="M3 13.5h18l-1.6-5a2 2 0 0 0-1.9-1.4H6.5a2 2 0 0 0-1.9 1.4L3 13.5Z" />
-              <path d="M4.5 13.5v4m15-4v4M3 17.5h18M7 17.5v1m10-1v1" />
-              <circle cx="7" cy="14.8" r=".7" />
-              <circle cx="17" cy="14.8" r=".7" />
-            </svg>
-          </span>
-          <span className="text-lg font-semibold tracking-tight">fleetflow</span>
-        </a>
-        <div className="flex items-center gap-3">
-          <div className="hidden items-center gap-2 rounded-full border border-[#dce4dc] bg-white/70 px-3 py-2 text-xs font-medium text-[#526258] sm:flex">
-            <span
-              aria-hidden="true"
-              className={`size-2 rounded-full ${
-                apiStatus === "online"
-                  ? "bg-emerald-500"
-                  : apiStatus === "offline"
-                    ? "bg-rose-500"
-                    : "animate-pulse bg-amber-400"
-              }`}
-            />
-            <span aria-live="polite">{statusText}</span>
-          </div>
-          <Link
-            className="rounded-xl px-3 py-2 text-sm font-medium text-[#526258] hover:bg-white"
-            to="/login"
-          >
-            Sign in
-          </Link>
-          <Link
-            className="rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#103d2d]"
-            to="/register"
-          >
-            Get started
-          </Link>
-        </div>
-      </header>
-
+    <>
+      <SiteHeader />
+      <main className="min-h-screen overflow-hidden bg-[#f5f7f4] text-[#202923]">
       <section className="relative mx-auto grid w-full max-w-7xl gap-14 px-6 pb-20 pt-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:px-10 lg:pb-28 lg:pt-20">
         <div className="relative z-10">
           <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d6e4d9] bg-[#edf4ee] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#286448]">
@@ -219,11 +143,9 @@ function LandingPage() {
 
       <StorefrontDirectory />
 
-      <footer className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-7 text-xs text-[#626c65] sm:flex-row sm:items-center sm:justify-between lg:px-10">
-        <span>FleetFlow · A car-rental SaaS portfolio project</span>
-        <span>Demo payments only — no real transactions</span>
-      </footer>
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
 

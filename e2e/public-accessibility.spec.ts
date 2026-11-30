@@ -27,11 +27,11 @@ test("home page is keyboard discoverable, accessible, and fits a phone viewport"
 
   await expect(page.getByRole("heading", { level: 1, name: /run your fleet/i })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get started" })).toBeVisible();
-  await expect(page.getByText("Demo payments only — no real transactions")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create account" })).toBeVisible();
+  await expect(page.getByText("Demo payments only · no real transactions")).toBeVisible();
 
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "fleetflow" })).toBeFocused();
+  await expect(page.getByRole("banner").getByRole("link", { name: "fleetflow." })).toBeFocused();
 
   const dimensions = await page.evaluate(() => ({
     documentWidth: document.documentElement.scrollWidth,
@@ -56,4 +56,26 @@ test("login and registration expose labelled fields and clear validation", async
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Password")).toHaveAttribute("minlength", "12");
   await expectAccessible(page);
+});
+
+test("signed-in navigation replaces guest links and can sign out", async ({ page }) => {
+  await page.route("**/api/v1/auth/me", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      user: { id: "6c65c851-913e-42e3-976c-96d05c1e7274", name: "Riley Driver", email: "riley@example.com", emailVerifiedAt: null },
+      memberships: [],
+    }),
+  }));
+  await page.route("**/api/v1/auth/logout", (route) => route.fulfill({ status: 204 }));
+  await page.goto("/");
+
+  await expect(page.getByRole("link", { name: "My bookings" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Workspace", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Create account" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Open account menu" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create account" })).toBeVisible();
 });

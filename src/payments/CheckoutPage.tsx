@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { checkoutResponseSchema, mockPaymentResultSchema, type CheckoutResponse, type DemoPaymentOutcome, type MockPaymentResult } from "../../shared/payments.js";
 import { fetchWithSession } from "../lib/api.js";
+import { SiteLayout } from "../components/SiteChrome.js";
 
 async function responseMessage(response: Response): Promise<string> {
   try {
@@ -84,7 +85,7 @@ export function CheckoutPage() {
         : "";
 
   return (
-    <main className="min-h-screen bg-[#f5f7f4] px-5 py-10 text-[#202923] sm:px-8">
+    <SiteLayout><main className="bg-[#f5f7f4] px-5 py-10 text-[#202923] sm:px-8">
       <section className="mx-auto max-w-xl rounded-3xl border border-[#e1e7df] bg-white p-6 shadow-sm sm:p-9">
         <Link className="text-sm font-medium text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link>
         <p className="mt-7 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-bold tracking-wide text-amber-950">
@@ -126,6 +127,6 @@ export function CheckoutPage() {
         {message && <p aria-live="assertive" className="mt-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-800" role="alert">{message}</p>}
         {result && <Link className="mt-6 inline-flex rounded-xl bg-[#174f3b] px-4 py-3 text-sm font-semibold text-white" to="/customer/bookings">Return to your bookings</Link>}
       </section>
-    </main>
+    </main></SiteLayout>
   );
 }

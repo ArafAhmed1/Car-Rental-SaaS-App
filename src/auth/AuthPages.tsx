@@ -6,6 +6,8 @@ import {
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { fetchWithSession } from "../lib/api.js";
+import { useAuthSession } from "./AuthContext.js";
+import { SiteFooter, SiteHeader } from "../components/SiteChrome.js";
 import {
   apiErrorResponseSchema,
   authMeResponseSchema,
@@ -46,50 +48,43 @@ function AuthShell({
   const isRegister = mode === "register";
 
   return (
-    <main className="min-h-screen bg-[#f5f7f4] px-5 py-8 text-[#202923] sm:px-8">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <Link className="flex items-center gap-3" to="/">
-          <span className="grid size-10 place-items-center rounded-xl bg-[#174f3b] text-white">
-            <span aria-hidden="true" className="text-sm font-bold">F</span>
-          </span>
-          <span className="text-lg font-semibold tracking-tight">fleetflow</span>
-        </Link>
-        <Link className="text-sm font-medium text-[#39714e] hover:underline" to="/">
-          Back to home
-        </Link>
-      </header>
-
-      <section className="mx-auto mt-12 max-w-md rounded-3xl border border-[#e1e7df] bg-white p-6 shadow-[0_24px_70px_-44px_rgba(29,63,42,0.35)] sm:mt-16 sm:p-9">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
-          {isRegister ? "Get started" : "Welcome back"}
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-          {isRegister ? "Create your account" : "Sign in to FleetFlow"}
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-[#626c65]">
-          {isRegister
-            ? "Create an account to set up your rental workspace."
-            : "Manage your rental workspace from one place."}
-        </p>
-        {children}
-        <p className="mt-6 border-t border-[#edf0ec] pt-5 text-center text-sm text-[#626c65]">
-          {isRegister ? "Already have an account?" : "New to FleetFlow?"}{" "}
-          <Link
-            className="font-semibold text-[#286448] hover:underline"
-            to={isRegister ? "/login" : "/register"}
-            state={returnTo ? { returnTo } : undefined}
-          >
-            {isRegister ? "Sign in" : "Create an account"}
-          </Link>
-        </p>
-      </section>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="grid min-h-[calc(100vh-190px)] place-items-center bg-[radial-gradient(ellipse_at_top,_#edf4ee_0%,_#f5f7f4_44%,_#f5f7f4_100%)] px-5 py-12 text-[#202923] sm:px-8">
+        <section className="w-full max-w-[460px] rounded-[28px] border border-[#e1e8e0] bg-white p-6 shadow-[0_24px_75px_-46px_rgba(28,55,39,.35)] sm:p-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
+            {isRegister ? "Get started" : "Welcome back"}
+          </p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight">
+            {isRegister ? "Create your account" : "Sign in to FleetFlow"}
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-[#626c65]">
+            {isRegister
+              ? "Create an account to set up your rental workspace."
+              : "Manage your rental workspace from one place."}
+          </p>
+          {children}
+          <p className="mt-6 border-t border-[#edf0ec] pt-5 text-center text-sm text-[#626c65]">
+            {isRegister ? "Already have an account?" : "New to FleetFlow?"}{" "}
+            <Link
+              className="font-semibold text-[#286448] hover:underline"
+              to={isRegister ? "/login" : "/register"}
+              state={returnTo ? { returnTo } : undefined}
+            >
+              {isRegister ? "Sign in" : "Create an account"}
+            </Link>
+          </p>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { setAccount: setSessionAccount } = useAuthSession();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [googleEnabled, setGoogleEnabled] = useState(false);
@@ -169,7 +164,8 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         throw new Error(await errorMessage(response));
       }
 
-      authMeResponseSchema.parse(await response.json());
+      const session = authMeResponseSchema.parse(await response.json());
+      setSessionAccount(session);
       navigate(returnTo ?? "/dashboard", { replace: true });
     } catch (error) {
       setMessage(
@@ -286,6 +282,7 @@ interface OrganizationDetails {
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const { setAccount: setSessionAccount } = useAuthSession();
   const [account, setAccount] = useState<AuthMeResponse | null>(null);
   const [selectedOrganization, setSelectedOrganization] =
     useState<OrganizationDetails | null>(null);
@@ -310,6 +307,7 @@ export function DashboardPage() {
       .then((session) => {
         if (active && session) {
           setAccount(session);
+          setSessionAccount(session);
         }
       })
       .catch((error: unknown) => {
@@ -328,7 +326,7 @@ export function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, [navigate, setSessionAccount]);
 
   async function openOrganization(organizationId: string) {
     setMessage("");
@@ -380,7 +378,9 @@ export function DashboardPage() {
       setOrganizationName("");
       const sessionResponse = await fetchWithSession("/api/v1/auth/me");
       if (sessionResponse.ok) {
-        setAccount(authMeResponseSchema.parse(await sessionResponse.json()));
+        const session = authMeResponseSchema.parse(await sessionResponse.json());
+        setAccount(session);
+        setSessionAccount(session);
       }
     } catch (error) {
       setMessage(
@@ -393,63 +393,23 @@ export function DashboardPage() {
     }
   }
 
-  async function logout() {
-    try {
-      const response = await fetch("/api/v1/auth/logout", { method: "POST" });
-      if (!response.ok) {
-        throw new Error(await errorMessage(response));
-      }
-      navigate("/login", { replace: true });
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Could not sign out.",
-      );
-    }
-  }
-
   if (busy) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">
-        Loading your workspace…
-      </main>
+      <><SiteHeader /><main className="grid min-h-[70vh] place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">Loading your workspace…</main><SiteFooter /></>
     );
   }
 
   if (!account) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] px-5 text-[#202923]">
-        <section className="w-full max-w-md rounded-2xl border border-[#e1e7df] bg-white p-6">
-          <h1 className="text-xl font-semibold">Workspace unavailable</h1>
-          <p aria-live="polite" className="mt-2 text-sm leading-6 text-[#626c65]">
-            {message || "Your account could not be loaded."}
-          </p>
-          <Link
-            className="mt-5 inline-flex rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white"
-            to="/login"
-          >
-            Return to sign in
-          </Link>
-        </section>
-      </main>
+      <><SiteHeader /><main className="grid min-h-[70vh] place-items-center bg-[#f5f7f4] px-5 text-[#202923]"><section className="w-full max-w-md rounded-2xl border border-[#e1e7df] bg-white p-6"><h1 className="text-xl font-semibold">Workspace unavailable</h1><p aria-live="polite" className="mt-2 text-sm leading-6 text-[#626c65]">{message || "Your account could not be loaded."}</p><Link className="mt-5 inline-flex rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white" to="/login">Return to sign in</Link></section></main><SiteFooter /></>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f7f4] px-5 py-8 text-[#202923] sm:px-8">
-      <div className="mx-auto max-w-5xl">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <Link className="text-lg font-semibold tracking-tight" to="/">
-            fleetflow
-          </Link>
-          <button
-            className="rounded-xl border border-[#dce4dc] bg-white px-4 py-2 text-sm font-semibold text-[#526258] hover:bg-[#f8faf7]"
-            onClick={() => void logout()}
-            type="button"
-          >
-            Sign out
-          </button>
-        </header>
-
+    <>
+    <SiteHeader />
+    <main className="min-h-[70vh] bg-[#f5f7f4] px-5 py-8 text-[#202923] sm:px-8">
+      <div className="mx-auto max-w-6xl">
         <section className="mt-12">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
             Your workspace
@@ -470,7 +430,7 @@ export function DashboardPage() {
           </p>
         )}
 
-        <section className="mt-8 grid gap-5 md:grid-cols-[1.2fr_.8fr]">
+        <section className="mt-8 grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
           <div className="rounded-2xl border border-[#e1e7df] bg-white p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Rental businesses</h2>
@@ -580,5 +540,7 @@ export function DashboardPage() {
         )}
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

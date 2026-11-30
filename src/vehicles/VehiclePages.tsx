@@ -34,6 +34,7 @@ import { roleCan } from "../../shared/organization-permissions.js";
 import { quoteResponseSchema } from "../../shared/bookings.js";
 import { customerBookingResponseSchema } from "../../shared/phase5.js";
 import { fetchWithSession } from "../lib/api.js";
+import { SiteFooter, SiteHeader, SiteLayout } from "../components/SiteChrome.js";
 
 type PublicOrganization = {
   id: string;
@@ -258,49 +259,18 @@ function PublicShell({
   organization: PublicOrganization;
   children: ReactNode;
 }) {
-  const location = useLocation();
-  const returnTo = `${location.pathname}${location.search}`;
   return (
-    <main className="min-h-screen bg-[#f5f7f4] text-[#202923]">
-      <header className="border-b border-[#e1e7df] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 lg:px-10">
-          <Link className="min-w-0" to={`/rent/${encodeURIComponent(organization.slug)}`}>
-            <span className="block truncate text-lg font-semibold">
-              {organization.name}
-            </span>
-            <span className="mt-0.5 block text-xs text-[#626c65]">
-              {organization.address ?? "Rental fleet"}
-            </span>
-          </Link>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <nav aria-label="Account" className="flex items-center gap-2 sm:gap-3">
-              <Link className="rounded-lg px-2 py-2 text-xs font-semibold text-[#526258] hover:bg-[#f5f7f4] sm:px-3 sm:text-sm" to="/customer/bookings">My bookings</Link>
-              <Link className="rounded-lg px-2 py-2 text-xs font-semibold text-[#286448] hover:bg-[#f5f7f4] sm:px-3 sm:text-sm" state={{ returnTo }} to="/login">Sign in</Link>
-              <Link className="rounded-lg border border-[#dce4dc] px-2 py-2 text-xs font-semibold text-[#286448] hover:bg-[#f5f7f4] sm:px-3 sm:text-sm" state={{ returnTo }} to="/register">Register</Link>
-            </nav>
-            <Link
-              className="rounded-xl bg-[#174f3b] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#103d2d] sm:px-4 sm:text-sm"
-              to={`/rent/${encodeURIComponent(organization.slug)}/cars`}
-            >
-              Browse cars
-            </Link>
-          </div>
-        </div>
-      </header>
-      {children}
-    </main>
+    <>
+      <SiteHeader organization={organization} />
+      <main className="min-h-[70vh] bg-[#f5f7f4] text-[#202923]">{children}</main>
+      <SiteFooter />
+    </>
   );
 }
 
 function LoadError({ message }: { message: string }) {
   return (
-    <div className="mx-auto max-w-3xl px-6 py-24 text-center">
-      <h1 className="text-2xl font-semibold">This page is unavailable</h1>
-      <p className="mt-3 text-sm text-[#626c65]">{message}</p>
-      <Link className="mt-6 inline-flex font-semibold text-[#286448]" to="/">
-        Return home
-      </Link>
-    </div>
+    <><SiteHeader /><main className="grid min-h-[70vh] place-items-center bg-[#f5f7f4] px-5 text-center text-[#202923]"><div className="max-w-xl"><span className="text-xs font-semibold uppercase tracking-[.15em] text-[#426e4f]">Page not found</span><h1 className="mt-3 text-3xl font-semibold">This page is unavailable</h1><p className="mt-3 text-sm text-[#626c65]">{message}</p><Link className="mt-6 inline-flex rounded-xl bg-[#153f32] px-5 py-3 font-semibold text-white" to="/">Return home</Link></div></main><SiteFooter /></>
   );
 }
 
@@ -415,7 +385,7 @@ export function OrganizationStorefrontPage() {
         )}
       </section>
       <p className="mx-auto max-w-7xl px-6 pb-8 text-xs text-[#626c65] lg:px-10">
-        {organization.phone ? `Contact ${organization.phone} for questions.` : "Vehicle availability and booking are coming in Phase 3."}
+        {organization.phone ? `Contact ${organization.phone} for questions.` : "Choose a vehicle to check its availability and reserve your dates."}
       </p>
     </PublicShell>
   );
@@ -571,7 +541,7 @@ export function VehicleListingPage() {
             </h1>
           </div>
           <p className="text-sm text-[#626c65]">
-            Availability dates and booking will arrive in Phase 3.
+            Select your dates to check availability and get an instant quote.
           </p>
         </div>
 
@@ -1023,7 +993,8 @@ export function CustomerBookingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f7f4] px-6 py-10 text-[#202923]">
+    <SiteLayout>
+    <main className="bg-[#f5f7f4] px-5 py-12 text-[#202923] sm:px-8">
       <div className="mx-auto max-w-4xl">
         <header className="flex items-center justify-between gap-4"><Link className="text-sm text-[#426e4f] hover:underline" to="/">← FleetFlow</Link><Link className="text-sm font-semibold text-[#286448] hover:underline" to="/dashboard">Business workspace</Link></header>
         <h1 className="mt-5 text-3xl font-semibold">Your bookings</h1>
@@ -1050,6 +1021,7 @@ export function CustomerBookingsPage() {
         </div>
       </div>
     </main>
+    </SiteLayout>
   );
 }
 
@@ -1078,10 +1050,10 @@ export function CustomerBookingDetailsPage() {
     return () => controller.abort();
   }, [bookingId, navigate]);
 
-  if (!booking) return <main className="min-h-screen bg-[#f5f7f4] px-6 py-12 text-[#202923]"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link><p aria-live="polite" className="mt-5 rounded-xl border border-[#e1e7df] bg-white p-5 text-sm text-[#5f6b61]" role="status">{message}</p></div></main>;
+  if (!booking) return <SiteLayout><main className="bg-[#f5f7f4] px-5 py-12 text-[#202923] sm:px-8"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link><p aria-live="polite" className="mt-5 rounded-xl border border-[#e1e7df] bg-white p-5 text-sm text-[#5f6b61]" role="status">{message}</p></div></main></SiteLayout>;
 
   const money = (amountMinor: number, currency: string) => new Intl.NumberFormat("en-BD", { style: "currency", currency }).format(amountMinor / 100);
-  return <main className="min-h-screen bg-[#f5f7f4] px-6 py-12 text-[#202923]"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link><section className="mt-5 rounded-2xl border border-[#e1e7df] bg-white p-6 sm:p-8"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-[#426e4f]">{booking.organization.name}</p><h1 className="mt-2 text-2xl font-semibold">{booking.vehicle.year} {booking.vehicle.make} {booking.vehicle.model}</h1><Link className="mt-2 inline-flex text-sm font-medium text-[#426e4f] hover:underline" to={`/rent/${encodeURIComponent(booking.organization.slug)}/cars/${encodeURIComponent(booking.vehicle.id)}`}>View vehicle</Link></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-semibold">{booking.status.replaceAll("_", " ")}</span></div><dl className="mt-7 grid gap-4 border-y border-[#edf0ec] py-5 sm:grid-cols-2"><div><dt className="text-xs text-[#626c65]">Pickup</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.startAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#626c65]">Return</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.endAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#626c65]">Billable days</dt><dd className="mt-1 text-sm font-medium">{booking.billableDays}</dd></div><div><dt className="text-xs text-[#626c65]">Daily rate</dt><dd className="mt-1 text-sm font-medium">{money(booking.dailyRateMinor, booking.currency)}</dd></div></dl><dl className="mt-5 space-y-2 text-sm"><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Subtotal</dt><dd>{money(booking.subtotalMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Discount</dt><dd>−{money(booking.discountMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Tax</dt><dd>{money(booking.taxMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3 border-t border-[#edf0ec] pt-3 text-base font-semibold"><dt>Total</dt><dd>{money(booking.totalMinor, booking.currency)}</dd></div></dl><div className="mt-6"><h2 className="font-semibold">Payment</h2>{booking.payments.length ? <ul className="mt-2 space-y-2 text-sm text-[#526258]">{booking.payments.map((payment, index) => <li className="flex justify-between gap-3" key={`${payment.createdAt}-${index}`}><span>{payment.status.replaceAll("_", " ")}</span><span>{money(payment.amountMinor, payment.currency)}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#626c65]">No payment record is available.</p>}</div>{booking.holdExpiresAt && <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Payment hold expires {new Date(booking.holdExpiresAt).toLocaleString()}.</p>}{booking.review && <p className="mt-5 rounded-lg bg-[#f5f7f4] p-3 text-sm text-[#526258]">Your review: {"★".repeat(booking.review.rating)}{booking.review.comment ? ` · ${booking.review.comment}` : ""}</p>}</section></div></main>;
+  return <SiteLayout><main className="bg-[#f5f7f4] px-5 py-12 text-[#202923] sm:px-8"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link><section className="mt-5 rounded-2xl border border-[#e1e7df] bg-white p-6 sm:p-8"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-[#426e4f]">{booking.organization.name}</p><h1 className="mt-2 text-2xl font-semibold">{booking.vehicle.year} {booking.vehicle.make} {booking.vehicle.model}</h1><Link className="mt-2 inline-flex text-sm font-medium text-[#426e4f] hover:underline" to={`/rent/${encodeURIComponent(booking.organization.slug)}/cars/${encodeURIComponent(booking.vehicle.id)}`}>View vehicle</Link></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-semibold">{booking.status.replaceAll("_", " ")}</span></div><dl className="mt-7 grid gap-4 border-y border-[#edf0ec] py-5 sm:grid-cols-2"><div><dt className="text-xs text-[#626c65]">Pickup</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.startAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#626c65]">Return</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.endAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#626c65]">Billable days</dt><dd className="mt-1 text-sm font-medium">{booking.billableDays}</dd></div><div><dt className="text-xs text-[#626c65]">Daily rate</dt><dd className="mt-1 text-sm font-medium">{money(booking.dailyRateMinor, booking.currency)}</dd></div></dl><dl className="mt-5 space-y-2 text-sm"><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Subtotal</dt><dd>{money(booking.subtotalMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Discount</dt><dd>−{money(booking.discountMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Tax</dt><dd>{money(booking.taxMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3 border-t border-[#edf0ec] pt-3 text-base font-semibold"><dt>Total</dt><dd>{money(booking.totalMinor, booking.currency)}</dd></div></dl><div className="mt-6"><h2 className="font-semibold">Payment</h2>{booking.payments.length ? <ul className="mt-2 space-y-2 text-sm text-[#526258]">{booking.payments.map((payment, index) => <li className="flex justify-between gap-3" key={`${payment.createdAt}-${index}`}><span>{payment.status.replaceAll("_", " ")}</span><span>{money(payment.amountMinor, payment.currency)}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#626c65]">No payment record is available.</p>}</div>{booking.holdExpiresAt && <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Payment hold expires {new Date(booking.holdExpiresAt).toLocaleString()}.</p>}{booking.review && <p className="mt-5 rounded-lg bg-[#f5f7f4] p-3 text-sm text-[#526258]">Your review: {"★".repeat(booking.review.rating)}{booking.review.comment ? ` · ${booking.review.comment}` : ""}</p>}</section></div></main></SiteLayout>;
 }
 
 interface VehicleForm {
