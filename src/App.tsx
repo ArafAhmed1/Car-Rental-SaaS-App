@@ -1,4 +1,5 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { Route, Routes } from "react-router-dom";
 import { AuthPage, DashboardPage } from "./auth/AuthPages.js";
 import { AuthProvider } from "./auth/AuthContext.js";
 import { SiteFooter, SiteHeader } from "./components/SiteChrome.js";
@@ -47,135 +48,126 @@ function App() {
 }
 
 function LandingPage() {
+  const [destination, setDestination] = useState("");
+  const [appliedDestination, setAppliedDestination] = useState("");
+
+  function searchFleets(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAppliedDestination(destination.trim());
+    document.getElementById("rental-companies")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+
   return (
     <>
       <SiteHeader />
-      <main className="min-h-screen overflow-hidden bg-[#f5f7f4] text-[#202923]">
-      <section className="relative mx-auto grid w-full max-w-7xl gap-14 px-6 pb-20 pt-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:px-10 lg:pb-28 lg:pt-20">
-        <div className="relative z-10">
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d6e4d9] bg-[#edf4ee] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#286448]">
-            <span className="size-1.5 rounded-full bg-[#37825a]" />
-            Rental operations, in sync
-          </p>
-          <h1 className="max-w-2xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] sm:text-6xl lg:text-[4.5rem]">
-            Run your fleet.
-            <br />
-            <span className="font-serif font-normal italic text-[#41815e]">
-              Not around it.
-            </span>
-          </h1>
-          <p className="mt-7 max-w-xl text-base leading-7 text-[#5f6b61] sm:text-lg sm:leading-8">
-            A clearer way for independent rental teams to bring vehicles,
-            bookings, and day-to-day operations together.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#5f6b61]">
-            <span className="flex items-center gap-2">
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 fill-none stroke-[#41815e]" strokeWidth="1.8">
-                <path d="m4 10 4 4 8-8" />
-              </svg>
-              One home for your fleet
-            </span>
-            <span className="hidden size-1 rounded-full bg-[#b8c2b9] sm:block" />
-            <span>Built for rental teams</span>
-          </div>
-          <Link
-            className="mt-9 inline-flex rounded-xl bg-[#174f3b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#103d2d]"
-            to="/register"
-          >
-            Create your rental workspace
-          </Link>
-          <a
-            className="ml-3 mt-9 inline-flex rounded-xl border border-[#dce4dc] bg-white px-5 py-3 text-sm font-semibold text-[#286448] transition hover:bg-[#f8faf7]"
-            href="#rental-companies"
-          >
-            Explore rental fleets
-          </a>
-        </div>
-
-        <div className="relative mx-auto w-full max-w-[500px]">
-          <div aria-hidden="true" className="absolute -right-14 -top-20 size-72 rounded-full bg-[#e2ece3] blur-3xl" />
-          <div className="relative overflow-hidden rounded-[1.75rem] border border-[#e1e7df] bg-white p-3 shadow-[0_28px_90px_-40px_rgba(29,63,42,0.28)]">
-            <div className="rounded-[1.2rem] bg-[#f8faf7] p-5 sm:p-7">
-              <div className="flex items-center justify-between border-b border-[#e9eee8] pb-5">
-                <div>
-                  <p className="text-xs font-medium text-[#626c65]">Workspace preview</p>
-                  <h2 className="mt-1 text-base font-semibold">Your rental business</h2>
-                </div>
-                <span className="rounded-full bg-[#e8f2e9] px-2.5 py-1 text-[11px] font-medium text-[#39714e]">
-                  Getting started
+      <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-[#202923]">
+        <section className="mx-auto max-w-[1440px] px-4 pt-5 sm:px-7 lg:px-10 lg:pt-8">
+          <div className="relative isolate flex min-h-[490px] overflow-hidden rounded-[30px] bg-[#14231d] sm:min-h-[550px] sm:rounded-[38px] lg:min-h-[590px]">
+            <img
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 -z-20 size-full object-cover object-center"
+              fetchPriority="high"
+              src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2200&q=85"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,22,17,.88)_0%,rgba(10,22,17,.68)_42%,rgba(10,22,17,.06)_100%),linear-gradient(0deg,rgba(10,22,17,.36),transparent_44%)]"
+            />
+            <div className="flex w-full flex-col justify-center px-6 py-12 sm:px-10 lg:px-16">
+              <p className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[.17em] text-white/90 backdrop-blur">
+                <span className="size-1.5 rounded-full bg-[#c4f06b]" />
+                Your next drive starts here
+              </p>
+              <h1 className="mt-6 max-w-2xl text-5xl font-semibold leading-[1.02] tracking-[-.055em] text-white sm:text-6xl lg:text-[4.5rem]">
+                Find your
+                <br />
+                <span className="font-serif font-normal italic text-[#c4f06b]">
+                  kind of drive.
+                </span>
+              </h1>
+              <p className="mt-5 max-w-lg text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
+                The right car makes the whole trip. Explore local rental fleets,
+                compare your options, and book with confidence.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-medium text-white/80 sm:text-sm">
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-[#c4f06b] text-[11px] text-[#1a3022]">✓</span>
+                  Straightforward daily pricing
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-[#c4f06b] text-[11px] text-[#1a3022]">✓</span>
+                  Instant availability checks
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-3 py-5">
-                <PreviewCard label="Vehicles" value="Fleet" icon="01" />
-                <PreviewCard label="Reservations" value="Bookings" icon="02" />
-                <PreviewCard label="Availability" value="Schedule" icon="03" />
-                <PreviewCard label="Performance" value="Overview" icon="04" />
-              </div>
-              <div className="rounded-xl border border-dashed border-[#d7e1d7] bg-white px-4 py-4">
-                <div className="flex items-start gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#edf4ee] text-[#39714e]">
-                    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 fill-none stroke-current" strokeWidth="1.5">
-                      <path d="M10 3v14M3 10h14" />
-                    </svg>
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium">Your workspace starts here</p>
-                    <p className="mt-1 text-xs leading-5 text-[#626c65]">
-                      Manage your fleet, share a storefront, and handle bookings
-                      in one workspace.
-                    </p>
-                  </div>
-                </div>
-              </div>
+            </div>
+            <div className="absolute bottom-5 right-5 hidden max-w-[220px] rounded-2xl border border-white/20 bg-[#14231d]/55 px-4 py-3 text-white shadow-xl backdrop-blur-md sm:block lg:bottom-8 lg:right-8">
+              <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-white/65">Make room for</p>
+              <p className="mt-1 text-sm font-semibold">wherever the road goes.</p>
             </div>
           </div>
-          <div aria-hidden="true" className="absolute -bottom-5 -left-7 -z-10 size-28 rounded-full border border-[#dce7dc]" />
-        </div>
-      </section>
 
-      <section className="border-y border-[#e4e9e3] bg-white/55">
-        <div className="mx-auto grid max-w-7xl gap-8 px-6 py-8 sm:grid-cols-3 sm:gap-6 lg:px-10">
-          <Feature title="A clearer overview" description="Keep vehicles, reservations, and customer activity together." />
-          <Feature title="Made for your business" description="A dedicated workspace for each independent rental team." />
-          <Feature title="A connected rental flow" description="Help customers find a vehicle, request dates, and manage reservations." />
-        </div>
-      </section>
+          <form
+            className="relative z-10 mx-auto -mt-7 grid max-w-5xl gap-3 rounded-2xl border border-[#e7eae4] bg-white p-3 shadow-[0_24px_70px_-38px_rgba(22,40,28,.32)] sm:grid-cols-[1fr_auto] sm:items-end sm:gap-4 sm:rounded-[22px] sm:p-4"
+            onSubmit={searchFleets}
+          >
+            <label className="block min-w-0 px-2 py-1 sm:px-3">
+              <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.12em] text-[#718078]">
+                <svg aria-hidden="true" className="size-4 fill-none stroke-[#39714e]" strokeWidth="1.7" viewBox="0 0 20 20">
+                  <path d="M16 8.3c0 4.3-6 9-6 9s-6-4.7-6-9a6 6 0 1 1 12 0Z" />
+                  <circle cx="10" cy="8" r="2" />
+                </svg>
+                Pickup location
+              </span>
+              <input
+                aria-label="Search rental fleets by pickup location"
+                className="mt-1.5 w-full border-0 bg-transparent p-0 text-sm font-semibold text-[#24352b] outline-none placeholder:font-normal placeholder:text-[#9aa39c] focus:ring-0"
+                onChange={(event) => setDestination(event.target.value)}
+                placeholder="City, neighborhood, or rental company"
+                value={destination}
+              />
+            </label>
+            <button
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#c4f06b] px-6 text-sm font-bold text-[#1e3426] transition hover:bg-[#b6e65a] focus-visible:outline-[#244b35] sm:min-w-44"
+              type="submit"
+            >
+              Explore cars
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </section>
 
-      <StorefrontDirectory />
+        <section className="mx-auto max-w-[1440px] px-5 pb-3 pt-16 sm:px-8 lg:px-12">
+          <div className="grid gap-5 rounded-2xl border border-[#e8ebe5] bg-white px-5 py-5 sm:grid-cols-3 sm:px-7">
+            <Feature title="Find your fit" description="Browse local cars by style, seats, and price." />
+            <Feature title="Know before you go" description="See availability and your full quote up front." />
+            <Feature title="Book in a few steps" description="Reserve your dates and manage your trip online." />
+          </div>
+        </section>
 
+        <StorefrontDirectory
+          destination={appliedDestination}
+          onClearSearch={() => {
+            setAppliedDestination("");
+            setDestination("");
+          }}
+        />
       </main>
       <SiteFooter />
     </>
   );
 }
 
-function PreviewCard({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon: string;
-}) {
-  return (
-    <div className="rounded-xl border border-[#e9eee8] bg-white p-3.5">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] text-[#626c65]">{label}</span>
-        <span className="text-[10px] font-medium tracking-wide text-[#626c65]">{icon}</span>
-      </div>
-      <p className="mt-3 text-sm font-semibold text-[#35433a]">{value}</p>
-    </div>
-  );
-}
-
 function Feature({ title, description }: { title: string; description: string }) {
   return (
-    <div className="flex gap-3">
-      <span aria-hidden="true" className="mt-1 size-2 shrink-0 rounded-full bg-[#5c936f]" />
+    <div className="flex gap-3.5">
+      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-[#edf4e9] text-sm font-bold text-[#39714e]">✓</span>
       <div>
-        <h2 className="text-sm font-semibold text-[#35433a]">{title}</h2>
-        <p className="mt-1.5 max-w-sm text-sm leading-6 text-[#626c65]">{description}</p>
+        <h2 className="text-sm font-semibold text-[#293a2f]">{title}</h2>
+        <p className="mt-1 text-xs leading-5 text-[#718078]">{description}</p>
       </div>
     </div>
   );

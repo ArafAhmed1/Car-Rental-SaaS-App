@@ -150,6 +150,7 @@ export const publicOrganizationSchema = z.object({
 export const publicOrganizationListResponseSchema = z.object({
   organizations: z.array(publicOrganizationSchema.extend({
     vehicleCount: z.number().int(),
+    coverImageUrl: vehicleImageUrlSchema.nullable(),
   })),
 });
 

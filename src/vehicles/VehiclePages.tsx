@@ -123,37 +123,49 @@ function VehicleCard({
 }) {
   const title = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   return (
-    <article className="overflow-hidden rounded-2xl border border-[#e1e7df] bg-white">
-      <VehiclePhoto
-        alt={vehicle.images[0]?.altText ?? title}
-        className="h-52 w-full object-cover"
-        src={vehicle.images[0]?.imageUrl}
-      />
+    <article className="group overflow-hidden rounded-[24px] border border-[#e5e9e2] bg-white shadow-[0_12px_42px_-32px_rgba(27,48,34,.3)] transition duration-300 hover:-translate-y-1 hover:border-[#c8d6c6] hover:shadow-[0_24px_56px_-32px_rgba(27,48,34,.34)]">
+      <div className="relative overflow-hidden bg-[#e8eee7]">
+        <VehiclePhoto
+          alt={vehicle.images[0]?.altText ?? title}
+          className="h-56 w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+          src={vehicle.images[0]?.imageUrl}
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101d17]/25 to-transparent" />
+        <span className="absolute left-4 top-4 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[#315d3e] backdrop-blur">
+          {readable(vehicle.category)}
+        </span>
+        <Link
+          aria-label={`View ${title}`}
+          className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-lg text-[#23372b] shadow-md transition group-hover:bg-[#c4f06b]"
+          to={`/rent/${encodeURIComponent(slug)}/cars/${encodeURIComponent(vehicle.id)}`}
+        >
+          <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-[#5f6b61]">
-              {readable(vehicle.category)} · {vehicle.seats} seats
-            </p>
-            <h3 className="mt-1 text-lg font-semibold">{title}</h3>
+            <p className="text-[11px] font-medium text-[#718078]">{vehicle.year} model</p>
+            <h3 className="mt-1 text-xl font-semibold tracking-[-.03em] text-[#24352b]">{vehicle.make} {vehicle.model}</h3>
           </div>
-          <span className="rounded-full bg-[#edf4ee] px-2.5 py-1 text-xs font-medium text-[#39714e]">
-            {readable(vehicle.transmission)}
-          </span>
         </div>
-        <p className="mt-3 text-sm text-[#626c65]">{vehicle.pickupLocation}</p>
-        <div className="mt-5 flex items-end justify-between gap-3">
-          <p className="text-sm text-[#626c65]">
-            <span className="text-lg font-semibold text-[#202923]">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#edf0ec] pb-4 text-xs font-medium text-[#66746b]">
+          <span className="inline-flex items-center gap-1.5"><span aria-hidden="true">♙</span>{vehicle.seats} seats</span>
+          <span className="inline-flex items-center gap-1.5"><span aria-hidden="true">⚙</span>{readable(vehicle.transmission)}</span>
+          <span className="inline-flex min-w-0 items-center gap-1.5 truncate"><span aria-hidden="true">⌖</span>{vehicle.pickupLocation}</span>
+        </div>
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <p className="text-xs text-[#718078]">
+            <span className="text-xl font-bold tracking-[-.03em] text-[#20372a]">
               {priceLabel(vehicle.dailyRateMinor, vehicle.currency)}
             </span>{" "}
-            / day
+            <span className="whitespace-nowrap">/ day</span>
           </p>
           <Link
-            className="rounded-xl bg-[#174f3b] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#103d2d]"
+            className="rounded-xl border border-[#dce4dc] px-3.5 py-2.5 text-xs font-bold text-[#286448] transition group-hover:border-[#174f3b] group-hover:bg-[#174f3b] group-hover:text-white"
             to={`/rent/${encodeURIComponent(slug)}/cars/${encodeURIComponent(vehicle.id)}`}
           >
-            View car
+            View details
           </Link>
         </div>
       </div>
@@ -161,7 +173,13 @@ function VehicleCard({
   );
 }
 
-export function StorefrontDirectory() {
+export function StorefrontDirectory({
+  destination,
+  onClearSearch,
+}: {
+  destination: string;
+  onClearSearch: () => void;
+}) {
   const [organizations, setOrganizations] = useState<
     ReturnType<typeof publicOrganizationListResponseSchema.parse>["organizations"]
   >([]);
@@ -196,26 +214,46 @@ export function StorefrontDirectory() {
     return () => controller.abort();
   }, []);
 
+  const normalizedDestination = destination.trim().toLocaleLowerCase();
+  const visibleOrganizations = normalizedDestination
+    ? organizations.filter((organization) =>
+        [organization.name, organization.address, organization.description]
+          .some((value) => value?.toLocaleLowerCase().includes(normalizedDestination)),
+      )
+    : organizations;
+
   return (
     <section
-      className="mx-auto max-w-7xl px-6 py-14 lg:px-10"
+      className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20"
       id="rental-companies"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
-            Explore the fleet
+          <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#52735c]">
+            Hand-picked local partners
           </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
-            Rental companies to discover
+          <h2 className="mt-2 text-3xl font-semibold tracking-[-.04em] text-[#23372b] sm:text-4xl">
+            Your next car is out there.
           </h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#718078]">
+            Compare local fleets and find the ride that fits your plans.
+          </p>
         </div>
+        {destination && !busy && (
+          <button
+            className="rounded-full border border-[#dce4dc] bg-white px-4 py-2 text-xs font-semibold text-[#526258] transition hover:border-[#9dbca5] hover:text-[#24553b]"
+            onClick={onClearSearch}
+            type="button"
+          >
+            Clear “{destination}” search
+          </button>
+        )}
       </div>
       {busy ? (
-        <div aria-label="Loading rental companies" className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div aria-label="Loading rental companies" className="mt-8 grid gap-5 md:grid-cols-2">
           {[1, 2].map((item) => (
             <div
-              className="h-36 animate-pulse rounded-2xl bg-[#e8eee7]"
+              className="h-[340px] animate-pulse rounded-[26px] bg-[#e8eee7]"
               key={item}
             />
           ))}
@@ -225,25 +263,51 @@ export function StorefrontDirectory() {
           {message}
         </p>
       ) : organizations.length === 0 ? (
-        <p className="mt-6 text-sm text-[#626c65]">
+        <p className="mt-8 rounded-2xl border border-dashed border-[#d5ded3] bg-white p-8 text-sm text-[#626c65]">
           No public rental fleets are listed yet.
         </p>
+      ) : visibleOrganizations.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-dashed border-[#d5ded3] bg-white p-8">
+          <h3 className="font-semibold text-[#293a2f]">No fleets found near “{destination}”</h3>
+          <p className="mt-2 text-sm text-[#718078]">Try another city or browse all available rental partners.</p>
+          <button
+            className="mt-4 text-sm font-semibold text-[#286448] hover:underline"
+            onClick={onClearSearch}
+            type="button"
+          >
+            Show all fleets
+          </button>
+        </div>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {organizations.map((organization) => (
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {visibleOrganizations.map((organization) => (
             <Link
-              className="rounded-2xl border border-[#e1e7df] bg-white p-5 transition hover:border-[#9dbca5] hover:shadow-sm"
+              className="group overflow-hidden rounded-[26px] border border-[#e5e9e2] bg-white shadow-[0_12px_42px_-32px_rgba(27,48,34,.3)] transition duration-300 hover:-translate-y-1 hover:border-[#c8d6c6] hover:shadow-[0_24px_56px_-32px_rgba(27,48,34,.34)]"
               key={organization.id}
               to={`/rent/${encodeURIComponent(organization.slug)}`}
             >
-              <p className="text-xs font-medium text-[#426e4f]">
-                {organization.vehicleCount} vehicle
-                {organization.vehicleCount === 1 ? "" : "s"} available
-              </p>
-              <h3 className="mt-2 text-lg font-semibold">{organization.name}</h3>
-              <p className="mt-2 text-sm leading-6 text-[#626c65]">
-                {organization.description ?? organization.address ?? "Explore this rental fleet."}
-              </p>
+              <div className="relative h-52 overflow-hidden bg-[#e8eee7] sm:h-60">
+                <VehiclePhoto
+                  alt={`${organization.name} rental fleet`}
+                  className="size-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                  src={organization.coverImageUrl ?? undefined}
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101d17]/75 via-transparent to-[#101d17]/10" />
+                <span className="absolute left-4 top-4 rounded-full border border-white/30 bg-[#17261e]/55 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-white backdrop-blur">
+                  {organization.vehicleCount} cars available
+                </span>
+                <span aria-hidden="true" className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-lg text-[#23372b] shadow-md transition group-hover:bg-[#c4f06b]">↗</span>
+                <div className="absolute bottom-4 left-5 text-white">
+                  <p className="text-[11px] font-medium text-white/75">{organization.address ?? "Local rental fleet"}</p>
+                  <h3 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">{organization.name}</h3>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-3 px-5 py-4">
+                <p className="line-clamp-2 text-sm leading-6 text-[#718078]">
+                  {organization.description ?? "Explore this rental fleet and find a car for your plans."}
+                </p>
+                <span className="shrink-0 text-xs font-bold text-[#286448] group-hover:underline">View fleet</span>
+              </div>
             </Link>
           ))}
         </div>
@@ -340,36 +404,52 @@ export function OrganizationStorefrontPage() {
 
   return (
     <PublicShell organization={organization}>
-      <section className="mx-auto max-w-7xl px-6 py-14 lg:px-10 lg:py-20">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
-          Welcome to {organization.name}
-        </p>
-        <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
-          Find a car for the road ahead.
-        </h1>
-        <p className="mt-5 max-w-2xl text-base leading-7 text-[#5f6b61]">
-          {organization.description ?? "Browse the vehicles in this rental fleet and compare the details."}
-        </p>
-        <Link
-          className="mt-7 inline-flex rounded-xl bg-[#174f3b] px-5 py-3 text-sm font-semibold text-white hover:bg-[#103d2d]"
-          to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
-        >
-          Explore available cars
-        </Link>
+      <section className="mx-auto max-w-[1440px] px-4 pt-5 sm:px-7 lg:px-10 lg:pt-8">
+        <div className="relative isolate flex min-h-[350px] items-end overflow-hidden rounded-[30px] bg-[#14231d] sm:min-h-[410px] sm:rounded-[36px]">
+          <VehiclePhoto
+            alt=""
+            className="absolute inset-0 -z-20 size-full object-cover"
+            src={vehicles[0]?.images[0]?.imageUrl}
+          />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#101d17]/90 via-[#101d17]/50 to-transparent" />
+          <div className="max-w-3xl px-6 py-9 text-white sm:px-10 sm:py-12 lg:px-14">
+            <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#d2ef9b]">
+              {organization.address ?? "Local rental partner"}
+            </p>
+            <h1 className="mt-3 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">
+              Meet {organization.name}.
+            </h1>
+            <p className="mt-4 max-w-xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
+              {organization.description ?? "Find a comfortable, reliable ride for wherever you’re headed."}
+            </p>
+            <Link
+              className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#c4f06b] px-5 text-sm font-bold text-[#1e3426] transition hover:bg-[#b6e65a]"
+              to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
+            >
+              Explore available cars
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          {vehicles.length > 0 && (
+            <span className="absolute right-6 top-6 rounded-full border border-white/25 bg-[#14231d]/45 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur sm:right-8 sm:top-8">
+              {vehicles.length} featured vehicles
+            </span>
+          )}
+        </div>
       </section>
-      <section className="mx-auto max-w-7xl px-6 pb-16 lg:px-10">
+      <section className="mx-auto max-w-[1440px] px-5 pb-16 pt-12 sm:px-8 lg:px-12">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
-              Available now
+            <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#52735c]">
+              Made for your next trip
             </p>
-            <h2 className="mt-1 text-2xl font-semibold">Featured vehicles</h2>
+            <h2 className="mt-2 text-3xl font-semibold tracking-[-.04em] text-[#23372b]">Find your ride.</h2>
           </div>
           <Link
-            className="text-sm font-semibold text-[#286448] hover:underline"
+            className="rounded-full border border-[#dce4dc] bg-white px-4 py-2.5 text-xs font-bold text-[#286448] transition hover:border-[#9dbca5]"
             to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
           >
-            View all cars
+            Browse all cars <span aria-hidden="true">→</span>
           </Link>
         </div>
         {vehicles.length > 0 ? (

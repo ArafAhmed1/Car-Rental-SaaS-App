@@ -306,13 +306,26 @@ export async function listPublicOrganizations() {
     select: {
       ...organizationSelect,
       _count: { select: { vehicles: { where: { status: "AVAILABLE" } } } },
+      vehicles: {
+        where: { status: "AVAILABLE" },
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        take: 1,
+        select: {
+          images: {
+            orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+            take: 1,
+            select: { imageUrl: true },
+          },
+        },
+      },
     },
     orderBy: { name: "asc" },
   });
   return {
-    organizations: organizations.map(({ _count, ...organization }) => ({
+    organizations: organizations.map(({ _count, vehicles, ...organization }) => ({
       ...toPublicOrganization(organization),
       vehicleCount: _count.vehicles,
+      coverImageUrl: vehicles[0]?.images[0]?.imageUrl ?? null,
     })),
   };
 }
