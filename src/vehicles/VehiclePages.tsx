@@ -95,7 +95,7 @@ function VehiclePhoto({
     return (
       <div
         aria-label={alt}
-        className={`${className} grid place-items-center bg-[#eaf0e9] text-sm font-medium text-[#5f6b61]`}
+        className={`${className} grid place-items-center bg-[#ffedd5] text-sm font-medium text-[#64748b]`}
         role="img"
       >
         FleetFlow vehicle
@@ -123,20 +123,20 @@ function VehicleCard({
 }) {
   const title = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   return (
-    <article className="group overflow-hidden rounded-[24px] border border-[#e5e9e2] bg-white shadow-[0_12px_42px_-32px_rgba(27,48,34,.3)] transition duration-300 hover:-translate-y-1 hover:border-[#c8d6c6] hover:shadow-[0_24px_56px_-32px_rgba(27,48,34,.34)]">
-      <div className="relative overflow-hidden bg-[#e8eee7]">
+    <article className="group overflow-hidden rounded-[24px] border border-[#e2e8f0] bg-white shadow-[0_12px_42px_-32px_rgba(15,23,42,.3)] transition duration-300 hover:-translate-y-1 hover:border-[#f97316] hover:shadow-[0_24px_56px_-32px_rgba(15,23,42,.34)]">
+      <div className="relative overflow-hidden bg-[#ffedd5]">
         <VehiclePhoto
           alt={vehicle.images[0]?.altText ?? title}
           className="h-56 w-full object-cover transition duration-700 group-hover:scale-[1.04]"
           src={vehicle.images[0]?.imageUrl}
         />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101d17]/25 to-transparent" />
-        <span className="absolute left-4 top-4 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[#315d3e] backdrop-blur">
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#111827]/25 to-transparent" />
+        <span className="absolute left-4 top-4 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[#c2410c] backdrop-blur">
           {readable(vehicle.category)}
         </span>
         <Link
           aria-label={`View ${title}`}
-          className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-lg text-[#23372b] shadow-md transition group-hover:bg-[#c4f06b]"
+          className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-lg text-[#1f2937] shadow-md transition group-hover:bg-[#f97316]"
           to={`/rent/${encodeURIComponent(slug)}/cars/${encodeURIComponent(vehicle.id)}`}
         >
           <span aria-hidden="true">↗</span>
@@ -145,24 +145,24 @@ function VehicleCard({
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium text-[#718078]">{vehicle.year} model</p>
-            <h3 className="mt-1 text-xl font-semibold tracking-[-.03em] text-[#24352b]">{vehicle.make} {vehicle.model}</h3>
+            <p className="text-[11px] font-medium text-[#64748b]">{vehicle.year} model</p>
+            <h3 className="mt-1 text-xl font-semibold tracking-[-.03em] text-[#1f2937]">{vehicle.make} {vehicle.model}</h3>
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#edf0ec] pb-4 text-xs font-medium text-[#66746b]">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#e2e8f0] pb-4 text-xs font-medium text-[#64748b]">
           <span className="inline-flex items-center gap-1.5"><span aria-hidden="true">♙</span>{vehicle.seats} seats</span>
           <span className="inline-flex items-center gap-1.5"><span aria-hidden="true">⚙</span>{readable(vehicle.transmission)}</span>
           <span className="inline-flex min-w-0 items-center gap-1.5 truncate"><span aria-hidden="true">⌖</span>{vehicle.pickupLocation}</span>
         </div>
         <div className="mt-4 flex items-end justify-between gap-3">
-          <p className="text-xs text-[#718078]">
-            <span className="text-xl font-bold tracking-[-.03em] text-[#20372a]">
+          <p className="text-xs text-[#64748b]">
+            <span className="text-xl font-bold tracking-[-.03em] text-[#1f2937]">
               {priceLabel(vehicle.dailyRateMinor, vehicle.currency)}
             </span>{" "}
             <span className="whitespace-nowrap">/ day</span>
           </p>
           <Link
-            className="rounded-xl border border-[#dce4dc] px-3.5 py-2.5 text-xs font-bold text-[#286448] transition group-hover:border-[#174f3b] group-hover:bg-[#174f3b] group-hover:text-white"
+            className="rounded-xl border border-[#e2e8f0] px-3.5 py-2.5 text-xs font-bold text-[#c2410c] transition group-hover:border-[#111827] group-hover:bg-[#1f2937] group-hover:text-white"
             to={`/rent/${encodeURIComponent(slug)}/cars/${encodeURIComponent(vehicle.id)}`}
           >
             View details
@@ -229,19 +229,19 @@ export function StorefrontDirectory({
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#52735c]">
+          <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#64748b]">
             Hand-picked local partners
           </p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-[-.04em] text-[#23372b] sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-semibold tracking-[-.04em] text-[#1f2937] sm:text-4xl">
             Your next car is out there.
           </h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#718078]">
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#64748b]">
             Compare local fleets and find the ride that fits your plans.
           </p>
         </div>
         {destination && !busy && (
           <button
-            className="rounded-full border border-[#dce4dc] bg-white px-4 py-2 text-xs font-semibold text-[#526258] transition hover:border-[#9dbca5] hover:text-[#24553b]"
+            className="rounded-full border border-[#e2e8f0] bg-white px-4 py-2 text-xs font-semibold text-[#64748b] transition hover:border-[#f97316] hover:text-[#c2410c]"
             onClick={onClearSearch}
             type="button"
           >
@@ -253,7 +253,7 @@ export function StorefrontDirectory({
         <div aria-label="Loading rental companies" className="mt-8 grid gap-5 md:grid-cols-2">
           {[1, 2].map((item) => (
             <div
-              className="h-[340px] animate-pulse rounded-[26px] bg-[#e8eee7]"
+              className="h-[340px] animate-pulse rounded-[26px] bg-[#ffedd5]"
               key={item}
             />
           ))}
@@ -263,15 +263,15 @@ export function StorefrontDirectory({
           {message}
         </p>
       ) : organizations.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-[#d5ded3] bg-white p-8 text-sm text-[#626c65]">
+        <p className="mt-8 rounded-2xl border border-dashed border-[#f97316] bg-white p-8 text-sm text-[#64748b]">
           No public rental fleets are listed yet.
         </p>
       ) : visibleOrganizations.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-[#d5ded3] bg-white p-8">
-          <h3 className="font-semibold text-[#293a2f]">No fleets found near “{destination}”</h3>
-          <p className="mt-2 text-sm text-[#718078]">Try another city or browse all available rental partners.</p>
+        <div className="mt-8 rounded-2xl border border-dashed border-[#f97316] bg-white p-8">
+          <h3 className="font-semibold text-[#1f2937]">No fleets found near “{destination}”</h3>
+          <p className="mt-2 text-sm text-[#64748b]">Try another city or browse all available rental partners.</p>
           <button
-            className="mt-4 text-sm font-semibold text-[#286448] hover:underline"
+            className="mt-4 text-sm font-semibold text-[#c2410c] hover:underline"
             onClick={onClearSearch}
             type="button"
           >
@@ -282,31 +282,31 @@ export function StorefrontDirectory({
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {visibleOrganizations.map((organization) => (
             <Link
-              className="group overflow-hidden rounded-[26px] border border-[#e5e9e2] bg-white shadow-[0_12px_42px_-32px_rgba(27,48,34,.3)] transition duration-300 hover:-translate-y-1 hover:border-[#c8d6c6] hover:shadow-[0_24px_56px_-32px_rgba(27,48,34,.34)]"
+              className="group overflow-hidden rounded-[26px] border border-[#e2e8f0] bg-white shadow-[0_12px_42px_-32px_rgba(15,23,42,.3)] transition duration-300 hover:-translate-y-1 hover:border-[#f97316] hover:shadow-[0_24px_56px_-32px_rgba(15,23,42,.34)]"
               key={organization.id}
               to={`/rent/${encodeURIComponent(organization.slug)}`}
             >
-              <div className="relative h-52 overflow-hidden bg-[#e8eee7] sm:h-60">
+              <div className="relative h-52 overflow-hidden bg-[#ffedd5] sm:h-60">
                 <VehiclePhoto
                   alt={`${organization.name} rental fleet`}
                   className="size-full object-cover transition duration-700 group-hover:scale-[1.04]"
                   src={organization.coverImageUrl ?? undefined}
                 />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101d17]/75 via-transparent to-[#101d17]/10" />
-                <span className="absolute left-4 top-4 rounded-full border border-white/30 bg-[#17261e]/55 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-white backdrop-blur">
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#111827]/75 via-transparent to-[#111827]/10" />
+                <span className="absolute left-4 top-4 rounded-full border border-white/30 bg-[#111827]/55 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-white backdrop-blur">
                   {organization.vehicleCount} cars available
                 </span>
-                <span aria-hidden="true" className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-lg text-[#23372b] shadow-md transition group-hover:bg-[#c4f06b]">↗</span>
+                <span aria-hidden="true" className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-lg text-[#1f2937] shadow-md transition group-hover:bg-[#f97316]">↗</span>
                 <div className="absolute bottom-4 left-5 text-white">
                   <p className="text-[11px] font-medium text-white/75">{organization.address ?? "Local rental fleet"}</p>
                   <h3 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">{organization.name}</h3>
                 </div>
               </div>
               <div className="flex items-center justify-between gap-3 px-5 py-4">
-                <p className="line-clamp-2 text-sm leading-6 text-[#718078]">
+                <p className="line-clamp-2 text-sm leading-6 text-[#64748b]">
                   {organization.description ?? "Explore this rental fleet and find a car for your plans."}
                 </p>
-                <span className="shrink-0 text-xs font-bold text-[#286448] group-hover:underline">View fleet</span>
+                <span className="shrink-0 text-xs font-bold text-[#c2410c] group-hover:underline">View fleet</span>
               </div>
             </Link>
           ))}
@@ -390,13 +390,13 @@ export function FeaturedVehicleDiscovery() {
       <div className="mx-auto max-w-[1480px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#748b47]">
+            <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#f97316]">
               A good place to start
             </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-.055em] text-[#1d2b22] sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-semibold tracking-[-.055em] text-[#1f2937] sm:text-4xl">
               Find a ride that fits.
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[#747b72]">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#64748b]">
               Explore available cars from local rental teams and compare the
               details before you book.
             </p>
@@ -411,8 +411,8 @@ export function FeaturedVehicleDiscovery() {
                 aria-pressed={activeCategory === "ALL"}
                 className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-bold transition ${
                   activeCategory === "ALL"
-                    ? "bg-[#1a3427] text-white"
-                    : "border border-[#e5e6dd] bg-[#fafaf7] text-[#5d675d] hover:bg-[#eff2e7]"
+                    ? "bg-[#111827] text-white"
+                    : "border border-[#e2e8f0] bg-[#f8fafc] text-[#64748b] hover:bg-[#ffedd5]"
                 }`}
                 onClick={() => setActiveCategory("ALL")}
                 type="button"
@@ -424,8 +424,8 @@ export function FeaturedVehicleDiscovery() {
                   aria-pressed={activeCategory === category}
                   className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-bold transition ${
                     activeCategory === category
-                      ? "bg-[#1a3427] text-white"
-                      : "border border-[#e5e6dd] bg-[#fafaf7] text-[#5d675d] hover:bg-[#eff2e7]"
+                      ? "bg-[#111827] text-white"
+                      : "border border-[#e2e8f0] bg-[#f8fafc] text-[#64748b] hover:bg-[#ffedd5]"
                   }`}
                   key={category}
                   onClick={() => setActiveCategory(category)}
@@ -445,7 +445,7 @@ export function FeaturedVehicleDiscovery() {
           >
             {[1, 2, 3].map((item) => (
               <div
-                className="h-[370px] animate-pulse rounded-[24px] bg-[#f0f1eb]"
+                className="h-[370px] animate-pulse rounded-[24px] bg-[#f8fafc]"
                 key={item}
               />
             ))}
@@ -455,7 +455,7 @@ export function FeaturedVehicleDiscovery() {
             {message}
           </p>
         ) : vehicles.length === 0 ? (
-          <p className="mt-8 rounded-[24px] border border-dashed border-[#d9ddd0] bg-[#fafaf7] p-8 text-sm text-[#697267]">
+          <p className="mt-8 rounded-[24px] border border-dashed border-[#f97316] bg-[#f8fafc] p-8 text-sm text-[#64748b]">
             No vehicles are available to feature yet. Browse the rental
             partners below to see their fleets.
           </p>
@@ -466,7 +466,7 @@ export function FeaturedVehicleDiscovery() {
                 <VehicleCard key={vehicle.id} slug={slug} vehicle={vehicle} />
               ))}
             </div>
-            <p className="mt-5 text-xs text-[#8a8e83]">
+            <p className="mt-5 text-xs text-[#64748b]">
               Rates and availability are confirmed for your selected dates
               before you reserve.
             </p>
@@ -487,7 +487,7 @@ function PublicShell({
   return (
     <>
       <SiteHeader organization={organization} />
-      <main className="min-h-[70vh] bg-[#f5f7f4] text-[#202923]">{children}</main>
+      <main className="min-h-[70vh] bg-[#f3f4f6] text-[#1f2937]">{children}</main>
       <SiteFooter />
     </>
   );
@@ -495,7 +495,7 @@ function PublicShell({
 
 function LoadError({ message }: { message: string }) {
   return (
-    <><SiteHeader /><main className="grid min-h-[70vh] place-items-center bg-[#f5f7f4] px-5 text-center text-[#202923]"><div className="max-w-xl"><span className="text-xs font-semibold uppercase tracking-[.15em] text-[#426e4f]">Page not found</span><h1 className="mt-3 text-3xl font-semibold">This page is unavailable</h1><p className="mt-3 text-sm text-[#626c65]">{message}</p><Link className="mt-6 inline-flex rounded-xl bg-[#153f32] px-5 py-3 font-semibold text-white" to="/">Return home</Link></div></main><SiteFooter /></>
+    <><SiteHeader /><main className="grid min-h-[70vh] place-items-center bg-[#f3f4f6] px-5 text-center text-[#1f2937]"><div className="max-w-xl"><span className="text-xs font-semibold uppercase tracking-[.15em] text-[#c2410c]">Page not found</span><h1 className="mt-3 text-3xl font-semibold">This page is unavailable</h1><p className="mt-3 text-sm text-[#64748b]">{message}</p><Link className="mt-6 inline-flex rounded-xl bg-[#111827] px-5 py-3 font-semibold text-white" to="/">Return home</Link></div></main><SiteFooter /></>
   );
 }
 
@@ -554,7 +554,7 @@ export function OrganizationStorefrontPage() {
 
   if (busy) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">
+      <main className="grid min-h-screen place-items-center bg-[#f3f4f6] text-sm text-[#64748b]">
         Loading rental fleet…
       </main>
     );
@@ -566,15 +566,15 @@ export function OrganizationStorefrontPage() {
   return (
     <PublicShell organization={organization}>
       <section className="mx-auto max-w-[1440px] px-4 pt-5 sm:px-7 lg:px-10 lg:pt-8">
-        <div className="relative isolate flex min-h-[350px] items-end overflow-hidden rounded-[30px] bg-[#14231d] sm:min-h-[410px] sm:rounded-[36px]">
+        <div className="relative isolate flex min-h-[350px] items-end overflow-hidden rounded-[30px] bg-[#111827] sm:min-h-[410px] sm:rounded-[36px]">
           <VehiclePhoto
             alt=""
             className="absolute inset-0 -z-20 size-full object-cover"
             src={vehicles[0]?.images[0]?.imageUrl}
           />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#101d17]/90 via-[#101d17]/50 to-transparent" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#111827]/90 via-[#111827]/50 to-transparent" />
           <div className="max-w-3xl px-6 py-9 text-white sm:px-10 sm:py-12 lg:px-14">
-            <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#d2ef9b]">
+            <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#f97316]">
               {organization.address ?? "Local rental partner"}
             </p>
             <h1 className="mt-3 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">
@@ -584,7 +584,7 @@ export function OrganizationStorefrontPage() {
               {organization.description ?? "Find a comfortable, reliable ride for wherever you’re headed."}
             </p>
             <Link
-              className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#c4f06b] px-5 text-sm font-bold text-[#1e3426] transition hover:bg-[#b6e65a]"
+              className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#f97316] px-5 text-sm font-bold text-[#111827] transition hover:bg-[#f97316]"
               to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
             >
               Explore available cars
@@ -592,7 +592,7 @@ export function OrganizationStorefrontPage() {
             </Link>
           </div>
           {vehicles.length > 0 && (
-            <span className="absolute right-6 top-6 rounded-full border border-white/25 bg-[#14231d]/45 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur sm:right-8 sm:top-8">
+            <span className="absolute right-6 top-6 rounded-full border border-white/25 bg-[#111827]/45 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur sm:right-8 sm:top-8">
               {vehicles.length} featured vehicles
             </span>
           )}
@@ -601,13 +601,13 @@ export function OrganizationStorefrontPage() {
       <section className="mx-auto max-w-[1440px] px-5 pb-16 pt-12 sm:px-8 lg:px-12">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#52735c]">
+            <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#64748b]">
               Made for your next trip
             </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-.04em] text-[#23372b]">Find your ride.</h2>
+            <h2 className="mt-2 text-3xl font-semibold tracking-[-.04em] text-[#1f2937]">Find your ride.</h2>
           </div>
           <Link
-            className="rounded-full border border-[#dce4dc] bg-white px-4 py-2.5 text-xs font-bold text-[#286448] transition hover:border-[#9dbca5]"
+            className="rounded-full border border-[#e2e8f0] bg-white px-4 py-2.5 text-xs font-bold text-[#c2410c] transition hover:border-[#f97316]"
             to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
           >
             Browse all cars <span aria-hidden="true">→</span>
@@ -620,12 +620,12 @@ export function OrganizationStorefrontPage() {
             ))}
           </div>
         ) : (
-          <p className="rounded-2xl border border-dashed border-[#cfd9cf] bg-white p-8 text-sm text-[#626c65]">
+          <p className="rounded-2xl border border-dashed border-[#e2e8f0] bg-white p-8 text-sm text-[#64748b]">
             This company has not listed available vehicles yet.
           </p>
         )}
       </section>
-      <p className="mx-auto max-w-7xl px-6 pb-8 text-xs text-[#626c65] lg:px-10">
+      <p className="mx-auto max-w-7xl px-6 pb-8 text-xs text-[#64748b] lg:px-10">
         {organization.phone ? `Contact ${organization.phone} for questions.` : "Choose a vehicle to check its availability and reserve your dates."}
       </p>
     </PublicShell>
@@ -769,39 +769,39 @@ export function VehicleListingPage() {
       }
     >
       <section className="mx-auto max-w-[1480px] px-4 py-10 sm:px-7 lg:px-10 lg:py-14">
-        <Link className="inline-flex rounded-full border border-[#e2e3da] bg-white px-4 py-2 text-xs font-bold text-[#4c6540] transition hover:border-[#c6d39e]" to={`/rent/${encodeURIComponent(orgSlug)}`}>
+        <Link className="inline-flex rounded-full border border-[#e2e8f0] bg-white px-4 py-2 text-xs font-bold text-[#64748b] transition hover:border-[#f97316]" to={`/rent/${encodeURIComponent(orgSlug)}`}>
           ← {organization?.name ?? "Rental company"}
         </Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#748b47]">
+            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#f97316]">
               Fleet inventory
             </p>
-            <h1 className="mt-2 text-4xl font-semibold tracking-[-.055em] text-[#1d2b22]">
+            <h1 className="mt-2 text-4xl font-semibold tracking-[-.055em] text-[#1f2937]">
               Available cars
             </h1>
           </div>
-          <p className="max-w-md text-sm leading-6 text-[#747b72]">
+          <p className="max-w-md text-sm leading-6 text-[#64748b]">
             Select your dates to check availability and get an instant quote.
           </p>
         </div>
 
         <form
-          className="mt-7 grid gap-3 rounded-[26px] border border-[#e4e3d9] bg-white p-4 shadow-[0_20px_55px_-44px_rgba(27,40,29,.28)] sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
+          className="mt-7 grid gap-3 rounded-[26px] border border-[#e2e8f0] bg-white p-4 shadow-[0_20px_55px_-44px_rgba(15,23,42,.28)] sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
           onSubmit={applyFilters}
         >
-          <label className="text-xs font-medium text-[#526258]">
+          <label className="text-xs font-medium text-[#64748b]">
             Search make, model, or location
             <input
-              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
+              className="mt-1.5 w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-3 text-sm text-[#1f2937] outline-none focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
               onChange={(event) => setFilters({ ...filters, search: event.target.value })}
               value={filters.search}
             />
           </label>
-          <label className="text-xs font-medium text-[#526258]">
+          <label className="text-xs font-medium text-[#64748b]">
             Category
             <select
-              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
+              className="mt-1.5 w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-3 text-sm text-[#1f2937] outline-none focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
               onChange={(event) => setFilters({ ...filters, category: event.target.value })}
               value={filters.category}
             >
@@ -811,18 +811,18 @@ export function VehicleListingPage() {
               ))}
             </select>
           </label>
-          <label className="text-xs font-medium text-[#526258]">
+          <label className="text-xs font-medium text-[#64748b]">
             Pickup location
             <input
-              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
+              className="mt-1.5 w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-3 text-sm text-[#1f2937] outline-none focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
               onChange={(event) => setFilters({ ...filters, location: event.target.value })}
               value={filters.location}
             />
           </label>
-          <label className="text-xs font-medium text-[#526258]">
+          <label className="text-xs font-medium text-[#64748b]">
             Transmission
             <select
-              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
+              className="mt-1.5 w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-3 text-sm text-[#1f2937] outline-none focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
               onChange={(event) => setFilters({ ...filters, transmission: event.target.value })}
               value={filters.transmission}
             >
@@ -832,10 +832,10 @@ export function VehicleListingPage() {
               ))}
             </select>
           </label>
-          <label className="text-xs font-medium text-[#526258]">
+          <label className="text-xs font-medium text-[#64748b]">
             Seats
             <select
-              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
+              className="mt-1.5 w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-3 text-sm text-[#1f2937] outline-none focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
               onChange={(event) => setFilters({ ...filters, seats: event.target.value })}
               value={filters.seats}
             >
@@ -845,30 +845,30 @@ export function VehicleListingPage() {
               ))}
             </select>
           </label>
-          <label className="text-xs font-medium text-[#526258]">
+          <label className="text-xs font-medium text-[#64748b]">
             Minimum price / day ({organization?.currency ?? "BDT"})
             <input
-              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
+              className="mt-1.5 w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-3 text-sm text-[#1f2937] outline-none focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
               min="0"
               onChange={(event) => setFilters({ ...filters, minPrice: event.target.value })}
               type="number"
               value={filters.minPrice}
             />
           </label>
-          <label className="text-xs font-medium text-[#526258]">
+          <label className="text-xs font-medium text-[#64748b]">
             Maximum price / day ({organization?.currency ?? "BDT"})
             <input
-              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
+              className="mt-1.5 w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-3 text-sm text-[#1f2937] outline-none focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
               min="0"
               onChange={(event) => setFilters({ ...filters, maxPrice: event.target.value })}
               type="number"
               value={filters.maxPrice}
             />
           </label>
-          <label className="text-xs font-medium text-[#526258]">
+          <label className="text-xs font-medium text-[#64748b]">
             Sort by
             <select
-              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
+              className="mt-1.5 w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-3 text-sm text-[#1f2937] outline-none focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
               onChange={(event) => setFilters({
                 ...filters,
                 sort: event.target.value as ListingFilters["sort"],
@@ -881,7 +881,7 @@ export function VehicleListingPage() {
             </select>
           </label>
           <button
-            className="rounded-2xl bg-[#1a3427] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#2b4a32] sm:col-span-2 lg:col-span-4"
+            className="rounded-2xl bg-[#111827] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#1f2937] sm:col-span-2 lg:col-span-4"
             type="submit"
           >
             Apply filters
@@ -896,19 +896,19 @@ export function VehicleListingPage() {
         {busy ? (
           <div aria-label="Loading cars" className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((item) => (
-              <div className="h-80 animate-pulse rounded-2xl bg-[#e8eee7]" key={item} />
+              <div className="h-80 animate-pulse rounded-2xl bg-[#ffedd5]" key={item} />
             ))}
           </div>
         ) : vehicles.length === 0 ? (
-          <div className="mt-7 rounded-2xl border border-dashed border-[#cfd9cf] bg-white p-10 text-center">
+          <div className="mt-7 rounded-2xl border border-dashed border-[#e2e8f0] bg-white p-10 text-center">
             <h2 className="font-semibold">No cars match those filters</h2>
-            <p className="mt-2 text-sm text-[#626c65]">
+            <p className="mt-2 text-sm text-[#64748b]">
               Try removing a filter or broadening your search.
             </p>
           </div>
         ) : (
           <>
-            <p className="mt-7 text-sm text-[#626c65]">
+            <p className="mt-7 text-sm text-[#64748b]">
               {total} available vehicle{total === 1 ? "" : "s"}
             </p>
             <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -918,18 +918,18 @@ export function VehicleListingPage() {
             </div>
             <nav aria-label="Vehicle pages" className="mt-8 flex justify-center gap-3">
               <button
-                className="rounded-xl border border-[#dce4dc] bg-white px-4 py-2 text-sm disabled:opacity-50"
+                className="rounded-xl border border-[#e2e8f0] bg-white px-4 py-2 text-sm disabled:opacity-50"
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
                 type="button"
               >
                 Previous
               </button>
-              <span className="self-center text-sm text-[#626c65]">
+              <span className="self-center text-sm text-[#64748b]">
                 Page {page}{totalPages > 0 ? ` of ${totalPages}` : ""}
               </span>
               <button
-                className="rounded-xl border border-[#dce4dc] bg-white px-4 py-2 text-sm disabled:opacity-50"
+                className="rounded-xl border border-[#e2e8f0] bg-white px-4 py-2 text-sm disabled:opacity-50"
                 disabled={page >= totalPages}
                 onClick={() => setPage((current) => current + 1)}
                 type="button"
@@ -1010,7 +1010,7 @@ export function VehicleDetailPage() {
 
   if (busy) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">
+      <main className="grid min-h-screen place-items-center bg-[#f3f4f6] text-sm text-[#64748b]">
         Loading vehicle…
       </main>
     );
@@ -1072,7 +1072,7 @@ export function VehicleDetailPage() {
     <PublicShell organization={organization}>
       <section className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
         <Link
-          className="text-sm font-medium text-[#426e4f] hover:underline"
+          className="text-sm font-medium text-[#c2410c] hover:underline"
           to={`/rent/${encodeURIComponent(orgSlug)}/cars`}
         >
           ← Back to available cars
@@ -1091,7 +1091,7 @@ export function VehicleDetailPage() {
                     aria-label={`Show vehicle image ${index + 1}`}
                     aria-pressed={index === imageIndex}
                     className={`overflow-hidden rounded-lg border-2 ${
-                      index === imageIndex ? "border-[#43805a]" : "border-transparent"
+                      index === imageIndex ? "border-[#c2410c]" : "border-transparent"
                     }`}
                     key={image.id}
                     onClick={() => setImageIndex(index)}
@@ -1107,11 +1107,11 @@ export function VehicleDetailPage() {
               </div>
             )}
             <div className="mt-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#c2410c]">
                 Vehicle details
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
-              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#5f6b61]">
+              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#64748b]">
                 {vehicle.description || "Contact the rental company for more information about this vehicle."}
               </p>
               <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -1123,7 +1123,7 @@ export function VehicleDetailPage() {
                   ["Pickup", vehicle.pickupLocation],
                 ].map(([label, value]) => (
                   <div className="rounded-xl bg-white p-3" key={label}>
-                    <dt className="text-xs text-[#626c65]">{label}</dt>
+                    <dt className="text-xs text-[#64748b]">{label}</dt>
                     <dd className="mt-1 text-sm font-medium">{value}</dd>
                   </div>
                 ))}
@@ -1134,7 +1134,7 @@ export function VehicleDetailPage() {
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {vehicle.features.map((feature) => (
                       <li
-                        className="rounded-full border border-[#dce4dc] bg-white px-3 py-1.5 text-xs text-[#526258]"
+                        className="rounded-full border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs text-[#64748b]"
                         key={feature}
                       >
                         {feature}
@@ -1145,28 +1145,28 @@ export function VehicleDetailPage() {
               )}
             </div>
           </div>
-          <aside className="h-fit rounded-2xl border border-[#e1e7df] bg-white p-6 lg:sticky lg:top-6">
-            <p className="text-sm text-[#626c65]">Daily rate</p>
+          <aside className="h-fit rounded-2xl border border-[#e2e8f0] bg-white p-6 lg:sticky lg:top-6">
+            <p className="text-sm text-[#64748b]">Daily rate</p>
             <p className="mt-1 text-3xl font-semibold">
               {priceLabel(vehicle.dailyRateMinor, vehicle.currency)}
-              <span className="ml-1 text-sm font-normal text-[#626c65]">/ day</span>
+              <span className="ml-1 text-sm font-normal text-[#64748b]">/ day</span>
             </p>
-            <div className="mt-6 rounded-xl bg-[#f5f7f4] p-4">
+            <div className="mt-6 rounded-xl bg-[#f3f4f6] p-4">
               <h2 className="font-semibold">Booking dates</h2>
               <form className="mt-3 space-y-3" onSubmit={(event) => void requestQuote(event)}>
-                <label className="block text-xs font-medium text-[#526258]">Pickup<input required className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setStartAt(event.target.value)} type="datetime-local" value={startAt} /></label>
-                <label className="block text-xs font-medium text-[#526258]">Return<input required className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setEndAt(event.target.value)} type="datetime-local" value={endAt} /></label>
-                <p className="text-xs leading-5 text-[#626c65]">Billable days are rounded up to full 24-hour periods, with a one-day minimum. No extra fees are added.</p>
-                <button className="w-full rounded-xl bg-[#174f3b] px-4 py-3 text-sm font-semibold text-white" type="submit">Check availability & quote</button>
+                <label className="block text-xs font-medium text-[#64748b]">Pickup<input required className="mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-sm" onChange={(event) => setStartAt(event.target.value)} type="datetime-local" value={startAt} /></label>
+                <label className="block text-xs font-medium text-[#64748b]">Return<input required className="mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-sm" onChange={(event) => setEndAt(event.target.value)} type="datetime-local" value={endAt} /></label>
+                <p className="text-xs leading-5 text-[#64748b]">Billable days are rounded up to full 24-hour periods, with a one-day minimum. No extra fees are added.</p>
+                <button className="w-full rounded-xl bg-[#111827] px-4 py-3 text-sm font-semibold text-white" type="submit">Check availability & quote</button>
               </form>
-              {quote && <div className="mt-4 rounded-xl border border-[#dce4dc] bg-white p-4 text-sm">
+              {quote && <div className="mt-4 rounded-xl border border-[#e2e8f0] bg-white p-4 text-sm">
                 <p className="font-semibold">{quote.available === false ? "Unavailable for these dates" : "Available for these dates"}</p>
-                <dl className="mt-3 space-y-2 text-[#5f6b61]"><div className="flex justify-between"><dt>{quote.billableDays} billable days × {priceLabel(quote.dailyRateMinor, quote.currency)}</dt><dd>{priceLabel(quote.subtotalMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Discount</dt><dd>{priceLabel(quote.discountMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Tax</dt><dd>{priceLabel(quote.taxMinor, quote.currency)}</dd></div><div className="flex justify-between border-t pt-2 font-semibold text-[#202923]"><dt>Total</dt><dd>{priceLabel(quote.totalMinor, quote.currency)}</dd></div></dl>
-                {quote.available && <button className="mt-4 w-full rounded-xl border border-[#174f3b] px-4 py-3 text-sm font-semibold text-[#174f3b] disabled:opacity-60" disabled={bookingBusy} onClick={() => void reserveVehicle()} type="button">{bookingBusy ? "Reserving…" : "Reserve with 10-minute hold"}</button>}
+                <dl className="mt-3 space-y-2 text-[#64748b]"><div className="flex justify-between"><dt>{quote.billableDays} billable days × {priceLabel(quote.dailyRateMinor, quote.currency)}</dt><dd>{priceLabel(quote.subtotalMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Discount</dt><dd>{priceLabel(quote.discountMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Tax</dt><dd>{priceLabel(quote.taxMinor, quote.currency)}</dd></div><div className="flex justify-between border-t pt-2 font-semibold text-[#1f2937]"><dt>Total</dt><dd>{priceLabel(quote.totalMinor, quote.currency)}</dd></div></dl>
+                {quote.available && <button className="mt-4 w-full rounded-xl border border-[#111827] px-4 py-3 text-sm font-semibold text-[#111827] disabled:opacity-60" disabled={bookingBusy} onClick={() => void reserveVehicle()} type="button">{bookingBusy ? "Reserving…" : "Reserve with 10-minute hold"}</button>}
               </div>}
               {message && <p aria-live="polite" className="mt-3 text-sm text-rose-700">{message}</p>}
             </div>
-            <p className="mt-5 text-xs leading-5 text-[#626c65]">
+            <p className="mt-5 text-xs leading-5 text-[#64748b]">
               Pickup: {vehicle.pickupLocation}. Contact {organization.name} for
               current vehicle details.
             </p>
@@ -1235,12 +1235,12 @@ export function CustomerBookingsPage() {
 
   return (
     <SiteLayout>
-    <main className="bg-[#f5f7f4] px-5 py-12 text-[#202923] sm:px-8">
+    <main className="bg-[#f3f4f6] px-5 py-12 text-[#1f2937] sm:px-8">
       <div className="mx-auto max-w-4xl">
-        <header className="flex items-center justify-between gap-4"><Link className="text-sm text-[#426e4f] hover:underline" to="/">← FleetFlow</Link><Link className="text-sm font-semibold text-[#286448] hover:underline" to="/dashboard">Business workspace</Link></header>
+        <header className="flex items-center justify-between gap-4"><Link className="text-sm text-[#c2410c] hover:underline" to="/">← FleetFlow</Link><Link className="text-sm font-semibold text-[#c2410c] hover:underline" to="/dashboard">Business workspace</Link></header>
         <h1 className="mt-5 text-3xl font-semibold">Your bookings</h1>
-        <p className="mt-2 text-sm text-[#626c65]">View your reservations, cancel eligible bookings, and review completed rentals.</p>
-        {message && <p aria-live="polite" className="mt-6 rounded-xl bg-white p-5 text-sm text-[#5f6b61]" role="status">{message}</p>}
+        <p className="mt-2 text-sm text-[#64748b]">View your reservations, cancel eligible bookings, and review completed rentals.</p>
+        {message && <p aria-live="polite" className="mt-6 rounded-xl bg-white p-5 text-sm text-[#64748b]" role="status">{message}</p>}
         <div className="mt-6 space-y-3">
           {bookings.map((booking) => {
             const vehicle = booking.vehicle as { make: string; model: string; year: number };
@@ -1250,12 +1250,12 @@ export function CustomerBookingsPage() {
             const checkoutAvailable = booking.status === "PENDING_PAYMENT" && payments.some((payment) => payment.status === "INITIATED" || payment.status === "PENDING");
             const canCancel = (booking.status === "PENDING_PAYMENT" || booking.status === "CONFIRMED") && new Date(String(booking.startAt)) > new Date();
             return (
-              <article className="rounded-xl border border-[#e1e7df] bg-white p-5" key={String(booking.id)}>
-                <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">{vehicle.year} {vehicle.make} {vehicle.model}</h2><p className="mt-1 text-sm text-[#626c65]">{organization.name}</p></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-medium">{String(booking.status).replaceAll("_", " ")}</span></div>
-                <p className="mt-4 text-sm text-[#526258]">{new Date(String(booking.startAt)).toLocaleString()} → {new Date(String(booking.endAt)).toLocaleString()}</p>
+              <article className="rounded-xl border border-[#e2e8f0] bg-white p-5" key={String(booking.id)}>
+                <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">{vehicle.year} {vehicle.make} {vehicle.model}</h2><p className="mt-1 text-sm text-[#64748b]">{organization.name}</p></div><span className="rounded-full bg-[#ffedd5] px-3 py-1 text-xs font-medium">{String(booking.status).replaceAll("_", " ")}</span></div>
+                <p className="mt-4 text-sm text-[#64748b]">{new Date(String(booking.startAt)).toLocaleString()} → {new Date(String(booking.endAt)).toLocaleString()}</p>
                 <p className="mt-2 text-sm font-semibold">{priceLabel(Number(booking.totalMinor), String(booking.currency))} · {String(booking.billableDays)} billable days</p>
-                <div className="mt-4 flex flex-wrap gap-2"><Link className="inline-flex rounded-lg border border-[#dce4dc] px-4 py-2.5 text-sm font-semibold text-[#286448]" to={`/customer/bookings/${String(booking.id)}`}>Booking details</Link>{checkoutAvailable && <Link className="inline-flex rounded-lg bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white" to={`/checkout/${String(booking.id)}`}>Continue to demo checkout</Link>}{canCancel && <button className="rounded-lg border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700" disabled={busyId === booking.id} onClick={() => void performBookingAction(String(booking.id), "cancel")} type="button">{busyId === booking.id ? "Updating…" : "Cancel booking"}</button>}</div>
-                {review ? <p className="mt-4 rounded-lg bg-[#f5f7f4] p-3 text-sm text-[#526258]">Your review: {"★".repeat(review.rating)}{review.comment ? ` · ${review.comment}` : ""}</p> : booking.status === "COMPLETED" ? <form className="mt-5 grid gap-3 border-t border-[#edf0ec] pt-4 sm:grid-cols-[140px_1fr_auto] sm:items-end" onSubmit={(event) => { event.preventDefault(); void performBookingAction(String(booking.id), "review"); }}><label className="text-sm font-medium">Rating<select className="mt-1 block w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2" onChange={(event) => setRatings((current) => ({ ...current, [String(booking.id)]: Number(event.target.value) }))} value={ratings[String(booking.id)] ?? 5}>{[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} / 5</option>)}</select></label><label className="text-sm font-medium">Review (optional)<input className="mt-1 block w-full rounded-lg border border-[#dce4dc] px-3 py-2" maxLength={1000} onChange={(event) => setComments((current) => ({ ...current, [String(booking.id)]: event.target.value }))} value={comments[String(booking.id)] ?? ""} /></label><button className="rounded-lg bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white" disabled={busyId === booking.id} type="submit">Submit review</button></form> : null}
+                <div className="mt-4 flex flex-wrap gap-2"><Link className="inline-flex rounded-lg border border-[#e2e8f0] px-4 py-2.5 text-sm font-semibold text-[#c2410c]" to={`/customer/bookings/${String(booking.id)}`}>Booking details</Link>{checkoutAvailable && <Link className="inline-flex rounded-lg bg-[#111827] px-4 py-2.5 text-sm font-semibold text-white" to={`/checkout/${String(booking.id)}`}>Continue to demo checkout</Link>}{canCancel && <button className="rounded-lg border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700" disabled={busyId === booking.id} onClick={() => void performBookingAction(String(booking.id), "cancel")} type="button">{busyId === booking.id ? "Updating…" : "Cancel booking"}</button>}</div>
+                {review ? <p className="mt-4 rounded-lg bg-[#f3f4f6] p-3 text-sm text-[#64748b]">Your review: {"★".repeat(review.rating)}{review.comment ? ` · ${review.comment}` : ""}</p> : booking.status === "COMPLETED" ? <form className="mt-5 grid gap-3 border-t border-[#e2e8f0] pt-4 sm:grid-cols-[140px_1fr_auto] sm:items-end" onSubmit={(event) => { event.preventDefault(); void performBookingAction(String(booking.id), "review"); }}><label className="text-sm font-medium">Rating<select className="mt-1 block w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2" onChange={(event) => setRatings((current) => ({ ...current, [String(booking.id)]: Number(event.target.value) }))} value={ratings[String(booking.id)] ?? 5}>{[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} / 5</option>)}</select></label><label className="text-sm font-medium">Review (optional)<input className="mt-1 block w-full rounded-lg border border-[#e2e8f0] px-3 py-2" maxLength={1000} onChange={(event) => setComments((current) => ({ ...current, [String(booking.id)]: event.target.value }))} value={comments[String(booking.id)] ?? ""} /></label><button className="rounded-lg bg-[#111827] px-4 py-2.5 text-sm font-semibold text-white" disabled={busyId === booking.id} type="submit">Submit review</button></form> : null}
               </article>
             );
           })}
@@ -1291,10 +1291,10 @@ export function CustomerBookingDetailsPage() {
     return () => controller.abort();
   }, [bookingId, navigate]);
 
-  if (!booking) return <SiteLayout><main className="bg-[#f5f7f4] px-5 py-12 text-[#202923] sm:px-8"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link><p aria-live="polite" className="mt-5 rounded-xl border border-[#e1e7df] bg-white p-5 text-sm text-[#5f6b61]" role="status">{message}</p></div></main></SiteLayout>;
+  if (!booking) return <SiteLayout><main className="bg-[#f3f4f6] px-5 py-12 text-[#1f2937] sm:px-8"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#c2410c] hover:underline" to="/customer/bookings">← Your bookings</Link><p aria-live="polite" className="mt-5 rounded-xl border border-[#e2e8f0] bg-white p-5 text-sm text-[#64748b]" role="status">{message}</p></div></main></SiteLayout>;
 
   const money = (amountMinor: number, currency: string) => new Intl.NumberFormat("en-BD", { style: "currency", currency }).format(amountMinor / 100);
-  return <SiteLayout><main className="bg-[#f5f7f4] px-5 py-12 text-[#202923] sm:px-8"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#426e4f] hover:underline" to="/customer/bookings">← Your bookings</Link><section className="mt-5 rounded-2xl border border-[#e1e7df] bg-white p-6 sm:p-8"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-[#426e4f]">{booking.organization.name}</p><h1 className="mt-2 text-2xl font-semibold">{booking.vehicle.year} {booking.vehicle.make} {booking.vehicle.model}</h1><Link className="mt-2 inline-flex text-sm font-medium text-[#426e4f] hover:underline" to={`/rent/${encodeURIComponent(booking.organization.slug)}/cars/${encodeURIComponent(booking.vehicle.id)}`}>View vehicle</Link></div><span className="rounded-full bg-[#edf4ee] px-3 py-1 text-xs font-semibold">{booking.status.replaceAll("_", " ")}</span></div><dl className="mt-7 grid gap-4 border-y border-[#edf0ec] py-5 sm:grid-cols-2"><div><dt className="text-xs text-[#626c65]">Pickup</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.startAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#626c65]">Return</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.endAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#626c65]">Billable days</dt><dd className="mt-1 text-sm font-medium">{booking.billableDays}</dd></div><div><dt className="text-xs text-[#626c65]">Daily rate</dt><dd className="mt-1 text-sm font-medium">{money(booking.dailyRateMinor, booking.currency)}</dd></div></dl><dl className="mt-5 space-y-2 text-sm"><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Subtotal</dt><dd>{money(booking.subtotalMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Discount</dt><dd>−{money(booking.discountMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#626c65]">Tax</dt><dd>{money(booking.taxMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3 border-t border-[#edf0ec] pt-3 text-base font-semibold"><dt>Total</dt><dd>{money(booking.totalMinor, booking.currency)}</dd></div></dl><div className="mt-6"><h2 className="font-semibold">Payment</h2>{booking.payments.length ? <ul className="mt-2 space-y-2 text-sm text-[#526258]">{booking.payments.map((payment, index) => <li className="flex justify-between gap-3" key={`${payment.createdAt}-${index}`}><span>{payment.status.replaceAll("_", " ")}</span><span>{money(payment.amountMinor, payment.currency)}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#626c65]">No payment record is available.</p>}</div>{booking.holdExpiresAt && <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Payment hold expires {new Date(booking.holdExpiresAt).toLocaleString()}.</p>}{booking.review && <p className="mt-5 rounded-lg bg-[#f5f7f4] p-3 text-sm text-[#526258]">Your review: {"★".repeat(booking.review.rating)}{booking.review.comment ? ` · ${booking.review.comment}` : ""}</p>}</section></div></main></SiteLayout>;
+  return <SiteLayout><main className="bg-[#f3f4f6] px-5 py-12 text-[#1f2937] sm:px-8"><div className="mx-auto max-w-3xl"><Link className="text-sm font-semibold text-[#c2410c] hover:underline" to="/customer/bookings">← Your bookings</Link><section className="mt-5 rounded-2xl border border-[#e2e8f0] bg-white p-6 sm:p-8"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-[#c2410c]">{booking.organization.name}</p><h1 className="mt-2 text-2xl font-semibold">{booking.vehicle.year} {booking.vehicle.make} {booking.vehicle.model}</h1><Link className="mt-2 inline-flex text-sm font-medium text-[#c2410c] hover:underline" to={`/rent/${encodeURIComponent(booking.organization.slug)}/cars/${encodeURIComponent(booking.vehicle.id)}`}>View vehicle</Link></div><span className="rounded-full bg-[#ffedd5] px-3 py-1 text-xs font-semibold">{booking.status.replaceAll("_", " ")}</span></div><dl className="mt-7 grid gap-4 border-y border-[#e2e8f0] py-5 sm:grid-cols-2"><div><dt className="text-xs text-[#64748b]">Pickup</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.startAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#64748b]">Return</dt><dd className="mt-1 text-sm font-medium">{new Date(booking.endAt).toLocaleString()}</dd></div><div><dt className="text-xs text-[#64748b]">Billable days</dt><dd className="mt-1 text-sm font-medium">{booking.billableDays}</dd></div><div><dt className="text-xs text-[#64748b]">Daily rate</dt><dd className="mt-1 text-sm font-medium">{money(booking.dailyRateMinor, booking.currency)}</dd></div></dl><dl className="mt-5 space-y-2 text-sm"><div className="flex justify-between gap-3"><dt className="text-[#64748b]">Subtotal</dt><dd>{money(booking.subtotalMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#64748b]">Discount</dt><dd>−{money(booking.discountMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3"><dt className="text-[#64748b]">Tax</dt><dd>{money(booking.taxMinor, booking.currency)}</dd></div><div className="flex justify-between gap-3 border-t border-[#e2e8f0] pt-3 text-base font-semibold"><dt>Total</dt><dd>{money(booking.totalMinor, booking.currency)}</dd></div></dl><div className="mt-6"><h2 className="font-semibold">Payment</h2>{booking.payments.length ? <ul className="mt-2 space-y-2 text-sm text-[#64748b]">{booking.payments.map((payment, index) => <li className="flex justify-between gap-3" key={`${payment.createdAt}-${index}`}><span>{payment.status.replaceAll("_", " ")}</span><span>{money(payment.amountMinor, payment.currency)}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#64748b]">No payment record is available.</p>}</div>{booking.holdExpiresAt && <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Payment hold expires {new Date(booking.holdExpiresAt).toLocaleString()}.</p>}{booking.review && <p className="mt-5 rounded-lg bg-[#f3f4f6] p-3 text-sm text-[#64748b]">Your review: {"★".repeat(booking.review.rating)}{booking.review.comment ? ` · ${booking.review.comment}` : ""}</p>}</section></div></main></SiteLayout>;
 }
 
 interface VehicleForm {
@@ -1541,29 +1541,29 @@ export function FleetManagementPage() {
 
   if (busy) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">
+      <main className="grid min-h-screen place-items-center bg-[#f3f4f6] text-sm text-[#64748b]">
         Loading fleet…
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f7f4] px-5 py-8 text-[#202923] sm:px-8">
+    <main className="min-h-screen bg-[#f3f4f6] px-5 py-8 text-[#1f2937] sm:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <Link className="text-sm font-medium text-[#426e4f] hover:underline" to="/dashboard">
+            <Link className="text-sm font-medium text-[#c2410c] hover:underline" to="/dashboard">
               ← Workspaces
             </Link>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">
               {membership?.name ?? "Fleet management"}
             </h1>
-            <p className="mt-1 text-sm text-[#626c65]">
+            <p className="mt-1 text-sm text-[#64748b]">
               Manage vehicle details and the cars shown in your public storefront.
             </p>
           </div>
           <Link
-            className="rounded-xl border border-[#dce4dc] bg-white px-4 py-2.5 text-sm font-semibold text-[#286448]"
+            className="rounded-xl border border-[#e2e8f0] bg-white px-4 py-2.5 text-sm font-semibold text-[#c2410c]"
             to={"/rent/" + encodeURIComponent(orgSlug)}
           >
             View storefront
@@ -1571,11 +1571,11 @@ export function FleetManagementPage() {
         </header>
 
         {membership && (
-          <nav aria-label="Business dashboard" className="mt-6 flex flex-wrap gap-2 border-b border-[#dce4dc] pb-3">
+          <nav aria-label="Business dashboard" className="mt-6 flex flex-wrap gap-2 border-b border-[#e2e8f0] pb-3">
             {businessNav.map(([label, path]) => (
               <Link
                 aria-current={label === "Fleet" ? "page" : undefined}
-                className={label === "Fleet" ? "rounded-lg bg-[#174f3b] px-3 py-2 text-sm font-medium text-white" : "rounded-lg px-3 py-2 text-sm font-medium text-[#526258] hover:bg-white"}
+                className={label === "Fleet" ? "rounded-lg bg-[#111827] px-3 py-2 text-sm font-medium text-white" : "rounded-lg px-3 py-2 text-sm font-medium text-[#64748b] hover:bg-white"}
                 key={label}
                 to={path ?? "/dashboard"}
               >
@@ -1592,23 +1592,23 @@ export function FleetManagementPage() {
         )}
 
         {!membership || !roleCan(membership.role, "manageVehicles") ? (
-          <section className="mt-8 rounded-2xl border border-[#e1e7df] bg-white p-6">
-            <p className="text-sm text-[#626c65]">
+          <section className="mt-8 rounded-2xl border border-[#e2e8f0] bg-white p-6">
+            <p className="text-sm text-[#64748b]">
               Sign in with an organization account that has fleet-management access.
             </p>
           </section>
         ) : (
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_390px]">
-            <section className="rounded-2xl border border-[#e1e7df] bg-white p-5 sm:p-6">
+            <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold">Vehicles</h2>
-                  <p className="mt-1 text-sm text-[#626c65]">
+                  <p className="mt-1 text-sm text-[#64748b]">
                     {fleetTotal} vehicle{fleetTotal === 1 ? "" : "s"} in this fleet
                   </p>
                 </div>
                 <button
-                  className="rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#103d2d]"
+                  className="rounded-xl bg-[#111827] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1f2937]"
                   onClick={resetForm}
                   type="button"
                 >
@@ -1616,9 +1616,9 @@ export function FleetManagementPage() {
                 </button>
               </div>
               {vehicles.length === 0 ? (
-                <div className="mt-6 rounded-xl border border-dashed border-[#cfd9cf] p-8 text-center">
+                <div className="mt-6 rounded-xl border border-dashed border-[#e2e8f0] p-8 text-center">
                   <h3 className="font-semibold">Your fleet is ready for its first car</h3>
-                  <p className="mt-2 text-sm text-[#626c65]">
+                  <p className="mt-2 text-sm text-[#64748b]">
                     Add a vehicle and publish it when you are ready for customers to see it.
                   </p>
                 </div>
@@ -1626,7 +1626,7 @@ export function FleetManagementPage() {
                 <div className="mt-5 space-y-3">
                   {vehicles.map((vehicle) => (
                     <article
-                      className="flex flex-col gap-4 rounded-xl border border-[#e9eee8] p-4 sm:flex-row sm:items-center"
+                      className="flex flex-col gap-4 rounded-xl border border-[#e2e8f0] p-4 sm:flex-row sm:items-center"
                       key={vehicle.id}
                     >
                       <VehiclePhoto
@@ -1639,18 +1639,18 @@ export function FleetManagementPage() {
                           <h3 className="font-semibold">
                             {vehicle.year} {vehicle.make} {vehicle.model}
                           </h3>
-                          <span className="rounded-full bg-[#edf4ee] px-2.5 py-1 text-xs text-[#39714e]">
+                          <span className="rounded-full bg-[#ffedd5] px-2.5 py-1 text-xs text-[#c2410c]">
                             {readable(vehicle.status)}
                           </span>
                         </div>
-                        <p className="mt-1 text-sm text-[#626c65]">
+                        <p className="mt-1 text-sm text-[#64748b]">
                           {readable(vehicle.category)} · {vehicle.pickupLocation} ·{" "}
                           {priceLabel(vehicle.dailyRateMinor, vehicle.currency)} / day
                         </p>
                       </div>
                       <div className="flex shrink-0 gap-2">
                         <button
-                          className="rounded-lg border border-[#dce4dc] px-3 py-2 text-sm font-medium"
+                          className="rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm font-medium"
                           onClick={() => {
                             setEditingId(vehicle.id);
                             setForm(vehicleFormFromVehicle(vehicle));
@@ -1660,7 +1660,7 @@ export function FleetManagementPage() {
                           Edit
                         </button>
                         <button
-                          className="rounded-lg border border-[#dce4dc] px-3 py-2 text-sm font-medium"
+                          className="rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm font-medium"
                           onClick={() => void changeArchiveState(vehicle)}
                           type="button"
                         >
@@ -1677,18 +1677,18 @@ export function FleetManagementPage() {
                   className="mt-5 flex items-center justify-center gap-3"
                 >
                   <button
-                    className="rounded-lg border border-[#dce4dc] px-3 py-2 text-sm disabled:opacity-50"
+                    className="rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm disabled:opacity-50"
                     disabled={fleetPage <= 1}
                     onClick={() => void changeFleetPage(fleetPage - 1)}
                     type="button"
                   >
                     Previous
                   </button>
-                  <span className="text-sm text-[#626c65]">
+                  <span className="text-sm text-[#64748b]">
                     Page {fleetPage} of {fleetTotalPages}
                   </span>
                   <button
-                    className="rounded-lg border border-[#dce4dc] px-3 py-2 text-sm disabled:opacity-50"
+                    className="rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm disabled:opacity-50"
                     disabled={fleetPage >= fleetTotalPages}
                     onClick={() => void changeFleetPage(fleetPage + 1)}
                     type="button"
@@ -1699,19 +1699,19 @@ export function FleetManagementPage() {
               )}
             </section>
 
-            <section className="rounded-2xl border border-[#e1e7df] bg-white p-5 sm:p-6">
+            <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold">
                     {editingId ? "Edit vehicle" : "Add a vehicle"}
                   </h2>
-                  <p className="mt-1 text-xs leading-5 text-[#626c65]">
+                  <p className="mt-1 text-xs leading-5 text-[#64748b]">
                     Draft vehicles stay private. Set status to Available to publish.
                   </p>
                 </div>
                 {editingId && (
                   <button
-                    className="text-sm font-medium text-[#426e4f] hover:underline"
+                    className="text-sm font-medium text-[#c2410c] hover:underline"
                     onClick={resetForm}
                     type="button"
                   >
@@ -1721,75 +1721,75 @@ export function FleetManagementPage() {
               </div>
               <form className="mt-5 space-y-3" onSubmit={saveVehicle}>
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="text-xs font-medium text-[#526258]">
+                  <label className="text-xs font-medium text-[#64748b]">
                     Make
-                    <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, make: event.target.value })} required value={form.make} />
+                    <input className="mt-1 w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, make: event.target.value })} required value={form.make} />
                   </label>
-                  <label className="text-xs font-medium text-[#526258]">
+                  <label className="text-xs font-medium text-[#64748b]">
                     Model
-                    <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, model: event.target.value })} required value={form.model} />
+                    <input className="mt-1 w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, model: event.target.value })} required value={form.model} />
                   </label>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="text-xs font-medium text-[#526258]">
+                  <label className="text-xs font-medium text-[#64748b]">
                     Year
-                    <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" max={new Date().getFullYear() + 2} min="1950" onChange={(event) => setForm({ ...form, year: event.target.value })} required type="number" value={form.year} />
+                    <input className="mt-1 w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm" max={new Date().getFullYear() + 2} min="1950" onChange={(event) => setForm({ ...form, year: event.target.value })} required type="number" value={form.year} />
                   </label>
-                  <label className="text-xs font-medium text-[#526258]">
+                  <label className="text-xs font-medium text-[#64748b]">
                     Seats
-                    <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" max="15" min="1" onChange={(event) => setForm({ ...form, seats: event.target.value })} required type="number" value={form.seats} />
+                    <input className="mt-1 w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm" max="15" min="1" onChange={(event) => setForm({ ...form, seats: event.target.value })} required type="number" value={form.seats} />
                   </label>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="text-xs font-medium text-[#526258]">
+                  <label className="text-xs font-medium text-[#64748b]">
                     Category
-                    <select className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, category: event.target.value })} value={form.category}>
+                    <select className="mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, category: event.target.value })} value={form.category}>
                       {vehicleCategorySchema.options.map((value) => <option key={value} value={value}>{readable(value)}</option>)}
                     </select>
                   </label>
-                  <label className="text-xs font-medium text-[#526258]">
+                  <label className="text-xs font-medium text-[#64748b]">
                     Status
-                    <select className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, status: event.target.value })} value={form.status}>
+                    <select className="mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, status: event.target.value })} value={form.status}>
                       {vehicleStatusSchema.options.map((value) => <option key={value} value={value}>{readable(value)}</option>)}
                     </select>
                   </label>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="text-xs font-medium text-[#526258]">
+                  <label className="text-xs font-medium text-[#64748b]">
                     Transmission
-                    <select className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, transmission: event.target.value })} value={form.transmission}>
+                    <select className="mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, transmission: event.target.value })} value={form.transmission}>
                       {vehicleTransmissionSchema.options.map((value) => <option key={value} value={value}>{readable(value)}</option>)}
                     </select>
                   </label>
-                  <label className="text-xs font-medium text-[#526258]">
+                  <label className="text-xs font-medium text-[#64748b]">
                     Fuel
-                    <select className="mt-1 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, fuelType: event.target.value })} value={form.fuelType}>
+                    <select className="mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, fuelType: event.target.value })} value={form.fuelType}>
                       {vehicleFuelTypeSchema.options.map((value) => <option key={value} value={value}>{readable(value)}</option>)}
                     </select>
                   </label>
                 </div>
-                <label className="block text-xs font-medium text-[#526258]">
+                <label className="block text-xs font-medium text-[#64748b]">
                   Daily price (BDT)
-                  <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" min="0.01" onChange={(event) => setForm({ ...form, dailyPrice: event.target.value })} required step="0.01" type="number" value={form.dailyPrice} />
+                  <input className="mt-1 w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm" min="0.01" onChange={(event) => setForm({ ...form, dailyPrice: event.target.value })} required step="0.01" type="number" value={form.dailyPrice} />
                 </label>
-                <label className="block text-xs font-medium text-[#526258]">
+                <label className="block text-xs font-medium text-[#64748b]">
                   Pickup location
-                  <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, pickupLocation: event.target.value })} required value={form.pickupLocation} />
+                  <input className="mt-1 w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, pickupLocation: event.target.value })} required value={form.pickupLocation} />
                 </label>
-                <label className="block text-xs font-medium text-[#526258]">
+                <label className="block text-xs font-medium text-[#64748b]">
                   Description
-                  <textarea className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, description: event.target.value })} rows={3} value={form.description} />
+                  <textarea className="mt-1 w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, description: event.target.value })} rows={3} value={form.description} />
                 </label>
-                <label className="block text-xs font-medium text-[#526258]">
+                <label className="block text-xs font-medium text-[#64748b]">
                   Features (comma separated)
-                  <input className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, features: event.target.value })} value={form.features} />
+                  <input className="mt-1 w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, features: event.target.value })} value={form.features} />
                 </label>
-                <label className="block text-xs font-medium text-[#526258]">
+                <label className="block text-xs font-medium text-[#64748b]">
                   Image URLs (one HTTP(S) URL per line)
-                  <textarea className="mt-1 w-full rounded-lg border border-[#dce4dc] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, images: event.target.value })} rows={3} value={form.images} />
+                  <textarea className="mt-1 w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm" onChange={(event) => setForm({ ...form, images: event.target.value })} rows={3} value={form.images} />
                 </label>
                 <button
-                  className="w-full rounded-xl bg-[#174f3b] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
+                  className="w-full rounded-xl bg-[#111827] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
                   disabled={saving}
                   type="submit"
                 >

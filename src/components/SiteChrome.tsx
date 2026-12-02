@@ -18,8 +18,8 @@ function Brand({ to = "/", light = false }: { to?: string; light?: boolean }) {
       <span
         className={`grid size-10 place-items-center rounded-[15px] transition ${
           light
-            ? "bg-[#d5f270] text-[#17271f] group-hover:bg-white"
-            : "bg-[#183b2c] text-white group-hover:bg-[#25533e]"
+            ? "bg-[#f97316] text-[#111827] group-hover:bg-white"
+            : "bg-[#111827] text-white group-hover:bg-[#1f2937]"
         }`}
       >
         <svg
@@ -36,10 +36,10 @@ function Brand({ to = "/", light = false }: { to?: string; light?: boolean }) {
       </span>
       <span
         className={`text-[19px] font-bold tracking-[-0.06em] ${
-          light ? "text-white" : "text-[#1b2b22]"
+          light ? "text-white" : "text-[#1f2937]"
         }`}
       >
-        fleetflow<span className="text-[#82a83b]">.</span>
+        fleetflow<span className="text-[#f97316]">.</span>
       </span>
     </Link>
   );
@@ -77,7 +77,7 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
   }
 
   const navLinkClass =
-    "rounded-full px-4 py-2.5 text-[13px] font-semibold text-[#566258] transition hover:bg-[#f1f3ed] hover:text-[#17271f]";
+    "rounded-full px-4 py-2.5 text-[13px] font-semibold text-[#64748b] transition hover:bg-[#f8fafc] hover:text-[#111827]";
 
   return (
     <header className="site-header sticky top-0 z-40">
@@ -86,14 +86,14 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
           <div className="flex min-w-0 items-center gap-5 xl:gap-8">
             <Brand to={brandHref} />
             {organization && (
-              <div className="hidden min-w-0 border-l border-[#e7e9e2] pl-5 md:block">
+              <div className="hidden min-w-0 border-l border-[#e2e8f0] pl-5 md:block">
                 <Link
-                  className="block max-w-48 truncate text-sm font-bold text-[#26352a] hover:text-[#45652d]"
+                  className="block max-w-48 truncate text-sm font-bold text-[#1f2937] hover:text-[#c2410c]"
                   to={brandHref}
                 >
                   {organization.name}
                 </Link>
-                <p className="mt-0.5 max-w-48 truncate text-[11px] text-[#80877e]">
+                <p className="mt-0.5 max-w-48 truncate text-[11px] text-[#64748b]">
                   {organization.address ?? "Rental fleet"}
                 </p>
               </div>
@@ -102,7 +102,7 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
 
           <nav
             aria-label="Main navigation"
-            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-[#f7f8f4] p-1 lg:flex"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-[#f8fafc] p-1 lg:flex"
           >
             <Link className={navLinkClass} to={exploreHref}>
               {organization ? "Browse cars" : "Explore fleets"}
@@ -118,18 +118,18 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
             {loading ? (
               <div
                 aria-label="Checking account"
-                className="h-10 w-24 animate-pulse rounded-full bg-[#f0f1ec]"
+                className="h-10 w-24 animate-pulse rounded-full bg-[#f8fafc]"
               />
             ) : account ? (
               <>
                 <Link
-                  className="hidden rounded-full px-3 py-2 text-[13px] font-semibold text-[#566258] transition hover:bg-[#f1f3ed] sm:inline-flex"
+                  className="hidden rounded-full px-3 py-2 text-[13px] font-semibold text-[#64748b] transition hover:bg-[#f8fafc] sm:inline-flex"
                   to="/customer/bookings"
                 >
                   My bookings
                 </Link>
                 <Link
-                  className="hidden rounded-full bg-[#1a3427] px-4 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#2b4a32] sm:inline-flex"
+                  className="hidden rounded-full bg-[#111827] px-4 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#1f2937] sm:inline-flex"
                   to={workspaceHref}
                 >
                   Workspace
@@ -137,31 +137,31 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
                 <button
                   aria-expanded={accountMenuOpen}
                   aria-label="Open account menu"
-                  className="hidden size-10 items-center justify-center rounded-full bg-[#e8eddd] text-sm font-bold text-[#263b2b] ring-1 ring-[#d9e0cd] transition hover:bg-[#dbe5cc] sm:inline-flex"
+                  className="hidden size-10 items-center justify-center rounded-full bg-[#ffedd5] text-sm font-bold text-[#1f2937] ring-1 ring-[#f97316] transition hover:bg-[#f97316] sm:inline-flex"
                   onClick={() => setAccountMenuOpen((open) => !open)}
                   type="button"
                 >
                   {account.user.name.trim().slice(0, 1).toUpperCase()}
                 </button>
                 {accountMenuOpen && (
-                  <div className="absolute right-0 top-12 z-50 w-64 rounded-[20px] border border-[#e5e7df] bg-white p-2 shadow-[0_24px_70px_-30px_rgba(20,35,25,.35)]">
-                    <div className="border-b border-[#eff0eb] px-3 py-3">
-                      <p className="truncate text-sm font-bold text-[#243129]">
+                  <div className="absolute right-0 top-12 z-50 w-64 rounded-[20px] border border-[#e2e8f0] bg-white p-2 shadow-[0_24px_70px_-30px_rgba(15,23,42,.35)]">
+                    <div className="border-b border-[#e2e8f0] px-3 py-3">
+                      <p className="truncate text-sm font-bold text-[#1f2937]">
                         {account.user.name}
                       </p>
-                      <p className="mt-1 truncate text-xs text-[#798178]">
+                      <p className="mt-1 truncate text-xs text-[#64748b]">
                         {account.user.email}
                       </p>
                     </div>
                     <Link
-                      className="mt-1 flex rounded-xl px-3 py-2.5 text-sm font-medium text-[#465248] hover:bg-[#f5f6f1]"
+                      className="mt-1 flex rounded-xl px-3 py-2.5 text-sm font-medium text-[#64748b] hover:bg-[#f8fafc]"
                       onClick={closeMenus}
                       to="/customer/bookings"
                     >
                       My bookings
                     </Link>
                     <Link
-                      className="flex rounded-xl px-3 py-2.5 text-sm font-medium text-[#465248] hover:bg-[#f5f6f1]"
+                      className="flex rounded-xl px-3 py-2.5 text-sm font-medium text-[#64748b] hover:bg-[#f8fafc]"
                       onClick={closeMenus}
                       to={workspaceHref}
                     >
@@ -185,14 +185,14 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
             ) : (
               <>
                 <Link
-                  className="hidden rounded-full px-3 py-2 text-[13px] font-semibold text-[#47544a] transition hover:bg-[#f1f3ed] sm:inline-flex"
+                  className="hidden rounded-full px-3 py-2 text-[13px] font-semibold text-[#64748b] transition hover:bg-[#f8fafc] sm:inline-flex"
                   state={{ returnTo }}
                   to="/login"
                 >
                   Sign in
                 </Link>
                 <Link
-                  className="rounded-full bg-[#1a3427] px-3.5 py-2.5 text-[12px] font-bold text-white transition hover:bg-[#2b4a32] sm:px-4 sm:text-[13px]"
+                  className="rounded-full bg-[#f97316] px-3.5 py-2.5 text-[12px] font-bold text-[#111827] transition hover:bg-[#fb923c] sm:px-4 sm:text-[13px]"
                   state={{ returnTo }}
                   to="/register"
                 >
@@ -205,7 +205,7 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
               aria-controls="mobile-navigation"
               aria-expanded={menuOpen}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className="grid size-10 place-items-center rounded-full border border-[#e5e7df] text-[#243129] transition hover:bg-[#f4f5ef] lg:hidden"
+              className="grid size-10 place-items-center rounded-full border border-[#e2e8f0] text-[#1f2937] transition hover:bg-[#f8fafc] lg:hidden"
               onClick={() => setMenuOpen((open) => !open)}
               type="button"
             >
@@ -224,23 +224,23 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
           {menuOpen && (
             <nav
               aria-label="Mobile navigation"
-              className="absolute inset-x-0 top-[calc(100%+10px)] z-50 rounded-[22px] border border-[#e5e7df] bg-white p-2 shadow-[0_24px_70px_-30px_rgba(20,35,25,.35)] lg:hidden"
+              className="absolute inset-x-0 top-[calc(100%+10px)] z-50 rounded-[22px] border border-[#e2e8f0] bg-white p-2 shadow-[0_24px_70px_-30px_rgba(15,23,42,.35)] lg:hidden"
               id="mobile-navigation"
             >
-              <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} to={exploreHref}>
+              <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#1f2937] hover:bg-[#f8fafc]" onClick={closeMenus} to={exploreHref}>
                 {organization ? "Browse cars" : "Explore fleets"}
               </Link>
               {!organization && (
-                <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} to="/register">
+                <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#1f2937] hover:bg-[#f8fafc]" onClick={closeMenus} to="/register">
                   For rental teams
                 </Link>
               )}
               {account ? (
                 <>
-                  <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} to="/customer/bookings">
+                  <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#1f2937] hover:bg-[#f8fafc]" onClick={closeMenus} to="/customer/bookings">
                     My bookings
                   </Link>
-                  <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} to={workspaceHref}>
+                  <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#1f2937] hover:bg-[#f8fafc]" onClick={closeMenus} to={workspaceHref}>
                     Workspace
                   </Link>
                   <button className="flex w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={() => void handleSignOut()} type="button">
@@ -248,7 +248,7 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
                   </button>
                 </>
               ) : (
-                <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} state={{ returnTo }} to="/login">
+                <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#1f2937] hover:bg-[#f8fafc]" onClick={closeMenus} state={{ returnTo }} to="/login">
                   Sign in
                 </Link>
               )}
@@ -277,7 +277,7 @@ export function SiteFooter() {
           </div>
           <div className="flex flex-col items-start gap-3 lg:items-end">
             <Link
-              className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#d5f270] px-5 text-sm font-bold text-[#17271f] transition hover:bg-white"
+              className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#f97316] px-5 text-sm font-bold text-[#111827] transition hover:bg-white"
               to="/#rental-companies"
             >
               Explore local fleets <span aria-hidden="true">↗</span>

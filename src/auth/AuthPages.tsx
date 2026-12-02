@@ -50,22 +50,22 @@ function AuthShell({
   return (
     <>
       <SiteHeader />
-      <main className="bg-[#f4f3ed] px-3 py-5 text-[#202923] sm:px-6 sm:py-8">
-        <div className="mx-auto grid max-w-[1280px] overflow-hidden rounded-[30px] border border-[#e5e5dc] bg-white shadow-[0_30px_90px_-56px_rgba(24,38,28,.32)] sm:rounded-[38px] lg:min-h-[650px] lg:grid-cols-[1.05fr_.95fr]">
-          <aside className="relative hidden min-h-[620px] overflow-hidden bg-[#172820] p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
+      <main className="bg-[#f3f4f6] px-3 py-5 text-[#1f2937] sm:px-6 sm:py-8">
+        <div className="mx-auto grid max-w-[1280px] overflow-hidden rounded-[30px] border border-[#e2e8f0] bg-white shadow-[0_30px_90px_-56px_rgba(15,23,42,.32)] sm:rounded-[38px] lg:min-h-[650px] lg:grid-cols-[1.05fr_.95fr]">
+          <aside className="relative hidden min-h-[620px] overflow-hidden bg-[#111827] p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
             <img
               alt=""
               aria-hidden="true"
               className="absolute inset-0 size-full object-cover opacity-65"
               src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=85"
             />
-            <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,27,19,.25)_0%,rgba(13,27,19,.3)_35%,rgba(13,27,19,.94)_100%)]" />
+            <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,18,32,.25)_0%,rgba(11,18,32,.3)_35%,rgba(11,18,32,.94)_100%)]" />
             <div className="relative z-10 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-black/15 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.17em] text-white/85 backdrop-blur">
-              <span className="size-1.5 rounded-full bg-[#d5f270]" />
+              <span className="size-1.5 rounded-full bg-[#f97316]" />
               FleetFlow · Rental, reimagined
             </div>
             <div className="relative z-10 max-w-xl">
-              <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#d5f270]">
+              <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#f97316]">
                 {isRegister ? "Your next chapter" : "Welcome back"}
               </p>
               <h2 className="mt-4 text-5xl font-semibold leading-[1.02] tracking-[-.06em] xl:text-6xl">
@@ -85,22 +85,22 @@ function AuthShell({
           </aside>
           <section className="flex items-center px-6 py-10 sm:px-12 sm:py-14 lg:px-14 xl:px-16">
             <div className="mx-auto w-full max-w-[430px]">
-              <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#61783f]">
+              <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#c2410c]">
                 {isRegister ? "Get started" : "Your account"}
               </p>
-              <h1 className="mt-3 text-[2rem] font-semibold leading-tight tracking-[-.055em] text-[#1d2b22] sm:text-[2.5rem]">
+              <h1 className="mt-3 text-[2rem] font-semibold leading-tight tracking-[-.055em] text-[#1f2937] sm:text-[2.5rem]">
                 {isRegister ? "Create your account" : "Welcome back."}
               </h1>
-              <p className="mt-3 text-sm leading-6 text-[#70786e]">
+              <p className="mt-3 text-sm leading-6 text-[#64748b]">
                 {isRegister
                   ? "One account to bring your rental workspace online."
                   : "Sign in to manage your bookings and rental workspace."}
               </p>
               {children}
-              <p className="mt-7 border-t border-[#ecece4] pt-5 text-center text-sm text-[#747b72]">
+              <p className="mt-7 border-t border-[#e2e8f0] pt-5 text-center text-sm text-[#64748b]">
                 {isRegister ? "Already have an account?" : "New to FleetFlow?"}{" "}
                 <Link
-                  className="font-bold text-[#3f592c] hover:underline"
+                  className="font-bold text-[#c2410c] hover:underline"
                   to={isRegister ? "/login" : "/register"}
                   state={returnTo ? { returnTo } : undefined}
                 >
@@ -216,11 +216,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     <AuthShell mode={mode} returnTo={returnTo}>
       <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
         {isRegister && (
-          <label className="block text-sm font-medium text-[#35433a]">
+          <label className="block text-sm font-medium text-[#1f2937]">
             Your name
             <input
               autoComplete="name"
-              className="mt-2 w-full rounded-2xl border border-[#dfe2d8] bg-[#fbfbf8] px-4 py-3.5 outline-none transition placeholder:text-[#a3a89f] focus:border-[#7d9d43] focus:ring-4 focus:ring-[#a6c45e]/15"
+              className="mt-2 w-full rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3.5 outline-none transition placeholder:text-[#64748b] focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
               maxLength={100}
               minLength={2}
               name="name"
@@ -228,28 +228,28 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             />
           </label>
         )}
-        <label className="block text-sm font-medium text-[#35433a]">
+        <label className="block text-sm font-medium text-[#1f2937]">
           Email
           <input
             autoComplete="email"
-            className="mt-2 w-full rounded-2xl border border-[#dfe2d8] bg-[#fbfbf8] px-4 py-3.5 outline-none transition placeholder:text-[#a3a89f] focus:border-[#7d9d43] focus:ring-4 focus:ring-[#a6c45e]/15"
+            className="mt-2 w-full rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3.5 outline-none transition placeholder:text-[#64748b] focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
             name="email"
             required
             type="email"
           />
         </label>
-        <label className="block text-sm font-medium text-[#35433a]">
+        <label className="block text-sm font-medium text-[#1f2937]">
           Password
           <input
             autoComplete={isRegister ? "new-password" : "current-password"}
-            className="mt-2 w-full rounded-2xl border border-[#dfe2d8] bg-[#fbfbf8] px-4 py-3.5 outline-none transition placeholder:text-[#a3a89f] focus:border-[#7d9d43] focus:ring-4 focus:ring-[#a6c45e]/15"
+            className="mt-2 w-full rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3.5 outline-none transition placeholder:text-[#64748b] focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
             minLength={isRegister ? 12 : 1}
             name="password"
             required
             type="password"
           />
           {isRegister && (
-            <span className="mt-1.5 block text-xs text-[#626c65]">
+            <span className="mt-1.5 block text-xs text-[#64748b]">
               Use at least 12 characters.
             </span>
           )}
@@ -264,7 +264,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           </p>
         )}
         <button
-          className="w-full rounded-2xl bg-[#1a3427] px-4 py-3.5 font-bold text-white transition hover:bg-[#2b4a32] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-2xl bg-[#f97316] px-4 py-3.5 font-bold text-[#111827] transition hover:bg-[#fb923c] disabled:cursor-not-allowed disabled:opacity-60"
           disabled={busy}
           type="submit"
         >
@@ -274,13 +274,13 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
       {googleEnabled && (
         <>
-          <div className="my-5 flex items-center gap-3 text-xs text-[#626c65]">
-            <span className="h-px flex-1 bg-[#edf0ec]" />
+          <div className="my-5 flex items-center gap-3 text-xs text-[#64748b]">
+            <span className="h-px flex-1 bg-[#e2e8f0]" />
             OR
-            <span className="h-px flex-1 bg-[#edf0ec]" />
+            <span className="h-px flex-1 bg-[#e2e8f0]" />
           </div>
           <a
-            className="flex w-full items-center justify-center rounded-2xl border border-[#dfe2d8] bg-white px-4 py-3.5 text-sm font-semibold text-[#35433a] transition hover:bg-[#f8f9f4]"
+            className="flex w-full items-center justify-center rounded-2xl border border-[#e2e8f0] bg-white px-4 py-3.5 text-sm font-semibold text-[#1f2937] transition hover:bg-[#f8fafc]"
             href="/api/v1/auth/oauth/google"
           >
             Continue with Google
@@ -430,33 +430,33 @@ export function DashboardPage() {
 
   if (busy) {
     return (
-      <><SiteHeader /><main className="grid min-h-[70vh] place-items-center bg-[#f5f7f4] text-sm text-[#626c65]">Loading your workspace…</main><SiteFooter /></>
+      <><SiteHeader /><main className="grid min-h-[70vh] place-items-center bg-[#f3f4f6] text-sm text-[#64748b]">Loading your workspace…</main><SiteFooter /></>
     );
   }
 
   if (!account) {
     return (
-      <><SiteHeader /><main className="grid min-h-[70vh] place-items-center bg-[#f5f7f4] px-5 text-[#202923]"><section className="w-full max-w-md rounded-2xl border border-[#e1e7df] bg-white p-6"><h1 className="text-xl font-semibold">Workspace unavailable</h1><p aria-live="polite" className="mt-2 text-sm leading-6 text-[#626c65]">{message || "Your account could not be loaded."}</p><Link className="mt-5 inline-flex rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white" to="/login">Return to sign in</Link></section></main><SiteFooter /></>
+      <><SiteHeader /><main className="grid min-h-[70vh] place-items-center bg-[#f3f4f6] px-5 text-[#1f2937]"><section className="w-full max-w-md rounded-2xl border border-[#e2e8f0] bg-white p-6"><h1 className="text-xl font-semibold">Workspace unavailable</h1><p aria-live="polite" className="mt-2 text-sm leading-6 text-[#64748b]">{message || "Your account could not be loaded."}</p><Link className="mt-5 inline-flex rounded-xl bg-[#111827] px-4 py-2.5 text-sm font-semibold text-white" to="/login">Return to sign in</Link></section></main><SiteFooter /></>
     );
   }
 
   return (
     <>
     <SiteHeader />
-    <main className="min-h-[70vh] bg-[#f4f3ed] px-4 py-8 text-[#202923] sm:px-8 sm:py-12">
+    <main className="min-h-[70vh] bg-[#f3f4f6] px-4 py-8 text-[#1f2937] sm:px-8 sm:py-12">
       <div className="mx-auto max-w-6xl">
-        <section className="relative mt-3 overflow-hidden rounded-[30px] bg-[#172820] px-6 py-8 text-white sm:px-10 sm:py-10">
+        <section className="relative mt-3 overflow-hidden rounded-[30px] bg-[#111827] px-6 py-8 text-white sm:px-10 sm:py-10">
           <div aria-hidden="true" className="absolute -right-12 -top-24 size-72 rounded-full border border-white/10" />
           <div aria-hidden="true" className="absolute -right-2 -top-14 size-52 rounded-full border border-white/10" />
           <div className="relative flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#d5f270]">Your workspace</p>
+              <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#f97316]">Your workspace</p>
               <h1 className="mt-3 text-3xl font-semibold tracking-[-.05em] sm:text-4xl">Welcome, {account.user.name}</h1>
               <p className="mt-2 text-sm text-white/60">{account.user.email}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[.06] px-5 py-4">
               <p className="text-[9px] font-bold uppercase tracking-[.16em] text-white/45">Your teams</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight text-[#d5f270]">
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-[#f97316]">
                 {account.memberships.length.toString().padStart(2, "0")}
               </p>
             </div>
@@ -474,10 +474,10 @@ export function DashboardPage() {
         )}
 
         <section className="mt-6 grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
-          <div className="rounded-[28px] border border-[#e4e3d9] bg-white p-6 shadow-[0_18px_50px_-40px_rgba(27,40,29,.28)] sm:p-7">
+          <div className="rounded-[28px] border border-[#e2e8f0] bg-white p-6 shadow-[0_18px_50px_-40px_rgba(15,23,42,.28)] sm:p-7">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-bold tracking-[-.025em]">Rental businesses</h2>
-              <span className="rounded-full bg-[#eff2e7] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#526c37]">
+              <span className="rounded-full bg-[#ffedd5] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#c2410c]">
                 {account.memberships.length} workspace
                 {account.memberships.length === 1 ? "" : "s"}
               </span>
@@ -488,7 +488,7 @@ export function DashboardPage() {
                 {account.memberships.map((membership) => (
                   <li key={membership.organizationId}>
                     <button
-                      className="flex w-full items-center justify-between rounded-2xl border border-[#e9e9e1] px-4 py-4 text-left transition hover:border-[#c5d29e] hover:bg-[#fbfcf8]"
+                      className="flex w-full items-center justify-between rounded-2xl border border-[#e2e8f0] px-4 py-4 text-left transition hover:border-[#f97316] hover:bg-[#f8fafc]"
                       onClick={() =>
                         void openOrganization(membership.organizationId)
                       }
@@ -496,11 +496,11 @@ export function DashboardPage() {
                     >
                       <span>
                         <span className="block font-medium">{membership.name}</span>
-                        <span className="mt-1 block text-xs text-[#626c65]">
+                        <span className="mt-1 block text-xs text-[#64748b]">
                           /{membership.slug}
                         </span>
                       </span>
-                      <span className="rounded-full bg-[#f0f3ef] px-2.5 py-1 text-xs text-[#647268]">
+                      <span className="rounded-full bg-[#f8fafc] px-2.5 py-1 text-xs text-[#64748b]">
                         {membership.role.replaceAll("_", " ").toLowerCase()}
                       </span>
                     </button>
@@ -508,25 +508,25 @@ export function DashboardPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-4 text-sm leading-6 text-[#626c65]">
+              <p className="mt-4 text-sm leading-6 text-[#64748b]">
                 Set up your first rental business to get started. Your account
                 will become its owner.
               </p>
             )}
           </div>
 
-          <div className="rounded-[28px] border border-[#e4e3d9] bg-white p-6 shadow-[0_18px_50px_-40px_rgba(27,40,29,.28)] sm:p-7">
-            <p className="text-[9px] font-bold uppercase tracking-[.18em] text-[#748b47]">For rental teams</p>
+          <div className="rounded-[28px] border border-[#e2e8f0] bg-white p-6 shadow-[0_18px_50px_-40px_rgba(15,23,42,.28)] sm:p-7">
+            <p className="text-[9px] font-bold uppercase tracking-[.18em] text-[#f97316]">For rental teams</p>
             <h2 className="mt-2 text-lg font-bold tracking-[-.025em]">Create a workspace</h2>
-            <p className="mt-2 text-sm leading-6 text-[#626c65]">
+            <p className="mt-2 text-sm leading-6 text-[#64748b]">
               Manage reservations, customers, fleet activity, and your public
               storefront.
             </p>
             <form className="mt-5 space-y-3" onSubmit={createOrganization}>
-              <label className="block text-sm font-medium text-[#35433a]">
+              <label className="block text-sm font-medium text-[#1f2937]">
                 Business name
                 <input
-                  className="mt-2 w-full rounded-2xl border border-[#dfe2d8] bg-[#fbfbf8] px-4 py-3.5 outline-none focus:border-[#7d9d43] focus:ring-4 focus:ring-[#a6c45e]/15"
+                  className="mt-2 w-full rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3.5 outline-none focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/15"
                   maxLength={120}
                   minLength={2}
                   onChange={(event) => setOrganizationName(event.target.value)}
@@ -535,7 +535,7 @@ export function DashboardPage() {
                 />
               </label>
               <button
-                className="w-full rounded-2xl bg-[#1a3427] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#2b4a32] disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-2xl bg-[#f97316] px-4 py-3.5 text-sm font-bold text-[#111827] transition hover:bg-[#fb923c] disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={savingOrganization}
                 type="submit"
               >
@@ -546,35 +546,35 @@ export function DashboardPage() {
         </section>
 
         {selectedOrganization && (
-          <section className="mt-5 rounded-2xl border border-[#d6e4d9] bg-[#edf4ee] p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#39714e]">
+          <section className="mt-5 rounded-2xl border border-[#f97316] bg-[#ffedd5] p-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#c2410c]">
               {selectedOrganization.role.replaceAll("_", " ")}
             </p>
             <h2 className="mt-2 text-xl font-semibold">
               {selectedOrganization.name}
             </h2>
-            <p className="mt-1 text-sm text-[#65736a]">
+            <p className="mt-1 text-sm text-[#64748b]">
               Workspace URL: /rent/{selectedOrganization.slug}
             </p>
-            <p className="mt-4 text-sm leading-6 text-[#65736a]">
+            <p className="mt-4 text-sm leading-6 text-[#64748b]">
               Your organization access was verified by the API. Manage the
               vehicles shown in your public storefront.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link
-                className="rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#103d2d]"
+                className="rounded-xl bg-[#111827] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1f2937]"
                 to={`/dashboard/${encodeURIComponent(selectedOrganization.slug)}`}
               >
                 Open business dashboard
               </Link>
               <Link
-                className="rounded-xl border border-[#c7d7c9] bg-white px-4 py-2.5 text-sm font-semibold text-[#286448]"
+                className="rounded-xl border border-[#f97316] bg-white px-4 py-2.5 text-sm font-semibold text-[#c2410c]"
                 to={`/dashboard/${encodeURIComponent(selectedOrganization.slug)}/vehicles`}
               >
                 Manage fleet
               </Link>
               <Link
-                className="rounded-xl border border-[#c7d7c9] bg-white px-4 py-2.5 text-sm font-semibold text-[#286448]"
+                className="rounded-xl border border-[#f97316] bg-white px-4 py-2.5 text-sm font-semibold text-[#c2410c]"
                 to={`/rent/${encodeURIComponent(selectedOrganization.slug)}`}
               >
                 View storefront

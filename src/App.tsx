@@ -64,9 +64,9 @@ function LandingPage() {
   return (
     <>
       <SiteHeader />
-      <main className="min-h-screen overflow-hidden bg-[#f4f3ed] text-[#1d2b22]">
+      <main className="min-h-screen overflow-hidden bg-[#f3f4f6] text-[#1f2937]">
         <section className="mx-auto max-w-[1480px] px-3 pt-4 sm:px-6 sm:pt-6">
-          <div className="relative isolate mb-12 flex min-h-[580px] overflow-hidden rounded-[30px] bg-[#14241b] sm:min-h-[650px] sm:rounded-[38px] lg:min-h-[690px]">
+          <div className="relative isolate mb-12 flex min-h-[580px] overflow-hidden rounded-[30px] bg-[#111827] sm:min-h-[650px] sm:rounded-[38px] lg:min-h-[690px]">
             <img
               alt=""
               aria-hidden="true"
@@ -76,17 +76,17 @@ function LandingPage() {
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,24,17,.91)_0%,rgba(11,24,17,.72)_40%,rgba(11,24,17,.12)_100%),linear-gradient(0deg,rgba(11,24,17,.54),transparent_60%)]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,17,28,.91)_0%,rgba(10,17,28,.72)_40%,rgba(10,17,28,.12)_100%),linear-gradient(0deg,rgba(10,17,28,.54),transparent_60%)]"
             />
             <div className="flex w-full flex-col justify-center px-6 pb-32 pt-14 sm:px-10 sm:pb-36 lg:px-16">
               <p className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/20 bg-black/15 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.19em] text-white/90 backdrop-blur-md sm:text-[11px]">
-                <span className="size-2 rounded-full bg-[#d5f270] shadow-[0_0_16px_rgba(213,242,112,.7)]" />
+                <span className="size-2 rounded-full bg-[#f97316] shadow-[0_0_16px_rgba(249,115,22,.7)]" />
                 Better journeys begin here
               </p>
               <h1 className="mt-7 max-w-3xl text-[2.4rem] font-semibold leading-[1.02] tracking-[-.07em] text-white sm:text-7xl sm:leading-[.99] lg:text-[6.25rem]">
                 Take the scenic
                 <br />
-                route <span className="font-serif font-normal italic tracking-[-.065em] text-[#d5f270]">
+                route <span className="font-serif font-normal italic tracking-[-.065em] text-[#f97316]">
                   this time.
                 </span>
               </h1>
@@ -96,16 +96,16 @@ function LandingPage() {
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-semibold text-white/80 sm:text-sm">
                 <span className="inline-flex items-center gap-2">
-                  <span aria-hidden="true" className="text-[#d5f270]">✳</span>
+                  <span aria-hidden="true" className="text-[#f97316]">✳</span>
                   Clear daily rates
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <span aria-hidden="true" className="text-[#d5f270]">✳</span>
+                  <span aria-hidden="true" className="text-[#f97316]">✳</span>
                   Book with confidence
                 </span>
               </div>
             </div>
-            <div className="absolute bottom-24 right-8 hidden max-w-[225px] rounded-[20px] border border-white/20 bg-[#14231d]/55 px-4 py-3.5 text-white shadow-xl backdrop-blur-md sm:block lg:bottom-28 lg:right-10">
+            <div className="absolute bottom-24 right-8 hidden max-w-[225px] rounded-[20px] border border-white/20 bg-[#111827]/55 px-4 py-3.5 text-white shadow-xl backdrop-blur-md sm:block lg:bottom-28 lg:right-10">
               <p className="text-[9px] font-bold uppercase tracking-[.18em] text-white/55">A little more freedom</p>
               <p className="mt-1.5 text-sm font-semibold">Your plans. Your pace. Your ride.</p>
             </div>
@@ -115,17 +115,17 @@ function LandingPage() {
               onSubmit={searchFleets}
             >
               <label className="flex min-w-0 items-center gap-3 px-3 py-2 sm:px-5">
-                <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-[#eef2e6] text-[#425b31]">
+                <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-[#ffedd5] text-[#c2410c]">
                   <svg className="size-5 fill-none stroke-current" strokeWidth="1.7" viewBox="0 0 20 20">
                     <path d="M16 8.3c0 4.3-6 9-6 9s-6-4.7-6-9a6 6 0 1 1 12 0Z" />
                     <circle cx="10" cy="8" r="2" />
                   </svg>
                 </span>
                 <span className="block min-w-0 flex-1">
-                  <span className="block text-[10px] font-bold uppercase tracking-[.15em] text-[#737b70]">Pickup location</span>
+                  <span className="block text-[10px] font-bold uppercase tracking-[.15em] text-[#64748b]">Pickup location</span>
                   <input
                     aria-label="Search rental fleets by pickup location"
-                    className="mt-1 w-full border-0 bg-transparent p-0 text-sm font-semibold text-[#24352b] outline-none placeholder:font-normal placeholder:text-[#9aa39c] focus:ring-0"
+                    className="mt-1 w-full border-0 bg-transparent p-0 text-sm font-semibold text-[#1f2937] outline-none placeholder:font-normal placeholder:text-[#64748b] focus:ring-0"
                     onChange={(event) => setDestination(event.target.value)}
                     placeholder="City, neighborhood, or rental company"
                     value={destination}
@@ -133,7 +133,7 @@ function LandingPage() {
                 </span>
               </label>
               <button
-                className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[17px] bg-[#1a3427] px-6 text-sm font-bold text-white transition hover:bg-[#2b4a32] focus-visible:outline-[#8eae46] sm:min-w-48"
+                className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[17px] bg-[#f97316] px-6 text-sm font-bold text-[#111827] transition hover:bg-[#fb923c] focus-visible:outline-[#f97316] sm:min-w-48"
                 type="submit"
               >
                 Find a car <span aria-hidden="true">↗</span>
@@ -143,7 +143,7 @@ function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-[1480px] px-5 pb-3 pt-8 sm:px-8 lg:px-12">
-          <div className="grid gap-6 rounded-[28px] border border-[#e7e7dd] bg-white px-5 py-6 sm:grid-cols-3 sm:px-8 sm:py-7">
+          <div className="grid gap-6 rounded-[28px] border border-[#e2e8f0] bg-white px-5 py-6 sm:grid-cols-3 sm:px-8 sm:py-7">
             <Feature title="Browse local fleets" description="Explore vehicles listed by rental teams in your area." />
             <Feature title="Check your dates" description="Get an availability check and price for your trip." />
             <Feature title="Manage your booking" description="Keep reservations and trip details together." />
@@ -189,16 +189,16 @@ function HowItWorksSection() {
   ];
 
   return (
-    <section className="bg-[#e9ede2] py-16 sm:py-20">
+    <section className="bg-[#ffedd5] py-16 sm:py-20">
       <div className="mx-auto max-w-[1480px] px-5 sm:px-8 lg:px-12">
         <div className="max-w-2xl">
-          <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#748b47]">
+          <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#f97316]">
             Simple from the start
           </p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-[-.055em] text-[#1d2b22] sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-semibold tracking-[-.055em] text-[#1f2937] sm:text-4xl">
             Your next trip, in three steps.
           </h2>
-          <p className="mt-3 text-sm leading-6 text-[#687267]">
+          <p className="mt-3 text-sm leading-6 text-[#64748b]">
             From finding a local car to managing your reservation, the important
             details stay clear.
           </p>
@@ -206,16 +206,16 @@ function HowItWorksSection() {
         <ol className="mt-9 grid gap-4 md:grid-cols-3">
           {steps.map((step) => (
             <li
-              className="rounded-[24px] border border-[#dfe3d6] bg-white p-6 sm:p-7"
+              className="rounded-[24px] border border-[#e2e8f0] bg-white p-6 sm:p-7"
               key={step.number}
             >
-              <span className="grid size-11 place-items-center rounded-full bg-[#1a3427] text-[11px] font-bold tracking-wide text-[#d5f270]">
+              <span className="grid size-11 place-items-center rounded-full bg-[#111827] text-[11px] font-bold tracking-wide text-[#f97316]">
                 {step.number}
               </span>
-              <h3 className="mt-6 text-lg font-bold tracking-[-.025em] text-[#25352a]">
+              <h3 className="mt-6 text-lg font-bold tracking-[-.025em] text-[#1f2937]">
                 {step.title}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-[#747b72]">
+              <p className="mt-2 text-sm leading-6 text-[#64748b]">
                 {step.description}
               </p>
             </li>
@@ -256,21 +256,21 @@ function RentalFaqSection() {
   ];
 
   return (
-    <section className="bg-[#f4f3ed] py-16 sm:py-20">
+    <section className="bg-[#f3f4f6] py-16 sm:py-20">
       <div className="mx-auto grid max-w-[1280px] gap-9 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-16 lg:px-12">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#748b47]">
+          <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#f97316]">
             Good to know
           </p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-[-.055em] text-[#1d2b22] sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-semibold tracking-[-.055em] text-[#1f2937] sm:text-4xl">
             A few helpful answers.
           </h2>
-          <p className="mt-3 max-w-sm text-sm leading-6 text-[#747b72]">
+          <p className="mt-3 max-w-sm text-sm leading-6 text-[#64748b]">
             The details on availability, reservations, and demo checkout—before
             you set off.
           </p>
           <Link
-            className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#3d572d] transition hover:gap-3"
+            className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#c2410c] transition hover:gap-3"
             to="/#rental-companies"
           >
             Browse rental fleets <span aria-hidden="true">→</span>
@@ -279,19 +279,19 @@ function RentalFaqSection() {
         <div className="space-y-3">
           {faqs.map((faq) => (
             <details
-              className="group rounded-[20px] border border-[#e3e3da] bg-white px-5 py-4 open:border-[#cbd5b7] sm:px-6"
+              className="group rounded-[20px] border border-[#e2e8f0] bg-white px-5 py-4 open:border-[#f97316] sm:px-6"
               key={faq.question}
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-left text-sm font-bold text-[#29382d] [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-left text-sm font-bold text-[#1f2937] [&::-webkit-details-marker]:hidden">
                 {faq.question}
                 <span
                   aria-hidden="true"
-                  className="grid size-8 shrink-0 place-items-center rounded-full bg-[#eff2e7] text-lg font-normal text-[#526c37] transition group-open:rotate-45"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-[#ffedd5] text-lg font-normal text-[#c2410c] transition group-open:rotate-45"
                 >
                   +
                 </span>
               </summary>
-              <p className="max-w-2xl pt-3 pr-10 text-sm leading-6 text-[#747b72]">
+              <p className="max-w-2xl pt-3 pr-10 text-sm leading-6 text-[#64748b]">
                 {faq.answer}
               </p>
             </details>
@@ -305,10 +305,10 @@ function RentalFaqSection() {
 function Feature({ title, description }: { title: string; description: string }) {
   return (
     <div className="flex gap-3.5">
-      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#eff2e7] text-[11px] font-bold tracking-wide text-[#526c37]">✳</span>
+      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#ffedd5] text-[11px] font-bold tracking-wide text-[#c2410c]">✳</span>
       <div>
-        <h2 className="text-sm font-bold tracking-[-.01em] text-[#293a2f]">{title}</h2>
-        <p className="mt-1.5 text-xs leading-5 text-[#718078]">{description}</p>
+        <h2 className="text-sm font-bold tracking-[-.01em] text-[#1f2937]">{title}</h2>
+        <p className="mt-1.5 text-xs leading-5 text-[#64748b]">{description}</p>
       </div>
     </div>
   );
