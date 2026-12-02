@@ -2,9 +2,11 @@ import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import * as oidc from "openid-client";
 import {
+  accountTypeSchema,
   authMeResponseSchema,
   loginRequestSchema,
   registerRequestSchema,
+  type AccountType,
 } from "../../../shared/auth.js";
 import {
   GOOGLE_STATE_COOKIE,
@@ -73,6 +75,7 @@ function responseForUser(user: Awaited<ReturnType<typeof getPublicUser>>) {
       name: user.name,
       email: user.email,
       emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
+      accountType: user.accountType,
     },
     memberships: user.memberships,
   });
@@ -157,16 +160,28 @@ authRouter.get("/me", requireAuth, async (request, response) => {
 authRouter.get(
   "/oauth/google",
   authRateLimit(),
-  async (_request, response) => {
+  async (request, response) => {
     if (!googleOAuthEnabled()) {
       throw new AppError(404, "OAUTH_UNAVAILABLE", "Google sign-in is unavailable.");
+    }
+
+    const parsedAccountType = accountTypeSchema.safeParse(
+      request.query.accountType ?? "CUSTOMER",
+    );
+    if (!parsedAccountType.success) {
+      throw new AppError(400, "INVALID_ACCOUNT_TYPE", "Account type is invalid.");
     }
 
     const state = createOAuthState();
     const nonce = oidc.randomNonce();
     const codeVerifier = oidc.randomPKCECodeVerifier();
 
-    await createOAuthStateRecord(hashOAuthState(state), nonce, codeVerifier);
+    await createOAuthStateRecord(
+      hashOAuthState(state),
+      nonce,
+      codeVerifier,
+      parsedAccountType.data,
+    );
     const authorizationUrl = await buildGoogleAuthorizationUrl(
       state,
       nonce,
@@ -185,9 +200,10 @@ function loginRedirect(error: string): string {
   return destination.href;
 }
 
-function dashboardRedirect(): string {
+function postAuthRedirect(accountType: AccountType): string {
   const appUrl = process.env.APP_URL ?? "http://localhost:5173";
-  return new URL("/dashboard", appUrl).href;
+  const path = accountType === "RENTAL_BUSINESS" ? "/dashboard" : "/";
+  return new URL(path, appUrl).href;
 }
 
 authRouter.get(
@@ -220,10 +236,11 @@ authRouter.get(
         transaction.nonce,
         transaction.codeVerifier,
       );
-      const result = await signInWithGoogle(identity);
+      const result = await signInWithGoogle(identity, transaction.accountType);
+      const user = await getPublicUser(result.userId);
 
       setAuthCookies(response, result.session.accessToken, result.session.refreshToken);
-      response.redirect(303, dashboardRedirect());
+      response.redirect(303, postAuthRedirect(user.accountType));
     } catch (error) {
       const errorName = error instanceof Error ? error.name : "UnknownError";
       console.error(`Google OAuth callback failed (${errorName}).`);

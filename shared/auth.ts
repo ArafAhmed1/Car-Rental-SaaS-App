@@ -1,9 +1,12 @@
 import { z } from "zod";
 
+export const accountTypeSchema = z.enum(["CUSTOMER", "RENTAL_BUSINESS"]);
+
 export const registerRequestSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
   password: z.string().min(12).max(128),
+  accountType: accountTypeSchema.default("CUSTOMER"),
 });
 
 export const loginRequestSchema = z.object({
@@ -20,6 +23,7 @@ export const publicUserSchema = z.object({
   name: z.string(),
   email: z.string().email(),
   emailVerifiedAt: z.string().datetime().nullable(),
+  accountType: accountTypeSchema,
 });
 
 export const organizationMembershipSchema = z.object({
@@ -64,3 +68,4 @@ export const apiErrorResponseSchema = z.object({
 });
 
 export type AuthMeResponse = z.infer<typeof authMeResponseSchema>;
+export type AccountType = z.infer<typeof accountTypeSchema>;

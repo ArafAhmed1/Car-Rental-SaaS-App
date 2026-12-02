@@ -12,6 +12,11 @@ enum PlatformRole {
   PLATFORM_ADMIN
 }
 
+enum AccountType {
+  CUSTOMER
+  RENTAL_BUSINESS
+}
+
 enum OrganizationRole {
   OWNER
   ADMIN
@@ -77,6 +82,7 @@ model User {
   emailVerifiedAt DateTime?            @map("email_verified_at") @db.Timestamptz(3)
   passwordHash    String?              @map("password_hash") @db.VarChar(255)
   platformRole    PlatformRole         @default(USER) @map("platform_role")
+  accountType     AccountType          @default(CUSTOMER) @map("account_type")
   createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   oauthAccounts   OAuthAccount[]
@@ -127,6 +133,7 @@ model OAuthState {
   stateHash    String   @unique @map("state_hash") @db.Char(64)
   nonce        String   @db.VarChar(128)
   codeVerifier String   @map("code_verifier") @db.VarChar(128)
+  accountType  AccountType @default(CUSTOMER) @map("account_type")
   expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 

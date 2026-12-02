@@ -9,6 +9,7 @@ import { fetchWithSession } from "../lib/api.js";
 import { useAuthSession } from "./AuthContext.js";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome.js";
 import {
+  type AccountType,
   apiErrorResponseSchema,
   authMeResponseSchema,
   authProvidersResponseSchema,
@@ -70,12 +71,12 @@ function AuthShell({
               </p>
               <h2 className="mt-4 text-5xl font-semibold leading-[1.02] tracking-[-.06em] xl:text-6xl">
                 {isRegister
-                  ? "Bring your rental business to life."
+                  ? "The right start for your journey."
                   : "Great journeys start with a fresh view."}
               </h2>
               <p className="mt-5 max-w-md text-sm leading-6 text-white/70">
                 {isRegister
-                  ? "Create your account and build a better experience for every driver."
+                  ? "Choose your starting point. You can use both customer and rental business features with one account."
                   : "Your bookings and rental workspace are right where you left them."}
               </p>
             </div>
@@ -93,7 +94,7 @@ function AuthShell({
               </h1>
               <p className="mt-3 text-sm leading-6 text-[#64748b]">
                 {isRegister
-                  ? "One account to bring your rental workspace online."
+                  ? "Choose whether you want to rent a car or run a rental business."
                   : "Sign in to manage your bookings and rental workspace."}
               </p>
               {children}
@@ -123,6 +124,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [accountType, setAccountType] = useState<AccountType>("CUSTOMER");
   const isRegister = mode === "register";
   const returnTo = safeAuthReturnPath(location.state);
 
@@ -172,7 +174,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     const email = formData.get("email");
     const password = formData.get("password");
     const input = isRegister
-      ? registerRequestSchema.safeParse({ name, email, password })
+      ? registerRequestSchema.safeParse({ name, email, password, accountType })
       : loginRequestSchema.safeParse({ email, password });
 
     if (!input.success) {
@@ -201,7 +203,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
       const session = authMeResponseSchema.parse(await response.json());
       setSessionAccount(session);
-      navigate(returnTo ?? "/dashboard", { replace: true });
+      const defaultPath =
+        session.user.accountType === "RENTAL_BUSINESS" ? "/dashboard" : "/";
+      navigate(returnTo ?? defaultPath, { replace: true });
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -215,6 +219,61 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   return (
     <AuthShell mode={mode} returnTo={returnTo}>
       <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
+        {isRegister && (
+          <fieldset className="space-y-2.5">
+            <legend className="mb-2 text-sm font-medium text-[#1f2937]">
+              How will you use FleetFlow?
+            </legend>
+            <label
+              className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition ${
+                accountType === "CUSTOMER"
+                  ? "border-[#f97316] bg-[#fff7ed]"
+                  : "border-[#e2e8f0] bg-white hover:bg-[#f8fafc]"
+              }`}
+            >
+              <input
+                checked={accountType === "CUSTOMER"}
+                className="mt-1 accent-[#f97316]"
+                name="accountType"
+                onChange={() => setAccountType("CUSTOMER")}
+                type="radio"
+                value="CUSTOMER"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-[#1f2937]">
+                  I want to rent a car
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-[#64748b]">
+                  Browse cars, check availability, and manage your bookings.
+                </span>
+              </span>
+            </label>
+            <label
+              className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition ${
+                accountType === "RENTAL_BUSINESS"
+                  ? "border-[#f97316] bg-[#fff7ed]"
+                  : "border-[#e2e8f0] bg-white hover:bg-[#f8fafc]"
+              }`}
+            >
+              <input
+                checked={accountType === "RENTAL_BUSINESS"}
+                className="mt-1 accent-[#f97316]"
+                name="accountType"
+                onChange={() => setAccountType("RENTAL_BUSINESS")}
+                type="radio"
+                value="RENTAL_BUSINESS"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-[#1f2937]">
+                  I run a rental business
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-[#64748b]">
+                  List vehicles and manage reservations, customers, and your team.
+                </span>
+              </span>
+            </label>
+          </fieldset>
+        )}
         {isRegister && (
           <label className="block text-sm font-medium text-[#1f2937]">
             Your name
@@ -281,7 +340,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           </div>
           <a
             className="flex w-full items-center justify-center rounded-2xl border border-[#e2e8f0] bg-white px-4 py-3.5 text-sm font-semibold text-[#1f2937] transition hover:bg-[#f8fafc]"
-            href="/api/v1/auth/oauth/google"
+            href={
+              isRegister
+                ? `/api/v1/auth/oauth/google?accountType=${accountType}`
+                : "/api/v1/auth/oauth/google"
+            }
           >
             Continue with Google
           </a>

@@ -59,7 +59,11 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
     ? `${brandHref}/cars`
     : "/#rental-companies";
   const businessHref = account ? workspaceHref : "/register";
-  const businessLabel = account ? "Business workspace" : "For rental teams";
+  const businessLabel = !account
+    ? "For rental teams"
+    : account.user.accountType === "RENTAL_BUSINESS"
+      ? "Business workspace"
+      : "Start a rental business";
 
   async function handleSignOut() {
     setSignOutError("");

@@ -1,6 +1,7 @@
 import argon2 from "argon2";
 import { randomUUID } from "node:crypto";
 import {
+  type AccountType,
   OAuthProvider,
   Prisma,
   type PrismaClient,
@@ -27,6 +28,7 @@ export interface PublicUser {
   name: string;
   email: string;
   emailVerifiedAt: Date | null;
+  accountType: AccountType;
   memberships: {
     organizationId: string;
     name: string;
@@ -42,6 +44,7 @@ interface LoginInput {
 
 interface RegisterInput extends LoginInput {
   name: string;
+  accountType: AccountType;
 }
 
 const refreshLifetimeMs = REFRESH_TOKEN_TTL_SECONDS * 1000;
@@ -76,6 +79,7 @@ export async function getPublicUser(userId: string): Promise<PublicUser> {
       name: true,
       email: true,
       emailVerifiedAt: true,
+      accountType: true,
       memberships: {
         orderBy: { createdAt: "asc" },
         select: {
@@ -96,6 +100,7 @@ export async function getPublicUser(userId: string): Promise<PublicUser> {
     name: user.name,
     email: user.email,
     emailVerifiedAt: user.emailVerifiedAt,
+    accountType: user.accountType,
     memberships: user.memberships.map((membership) => ({
       organizationId: membership.organizationId,
       name: membership.organization.name,
@@ -123,6 +128,7 @@ export async function registerUser(
           name: input.name.trim(),
           email,
           passwordHash,
+          accountType: input.accountType,
         },
       });
 
@@ -295,14 +301,20 @@ export async function revokeSessionFamily(rawToken: string): Promise<void> {
 
 export async function consumeOAuthState(
   stateHash: string,
-): Promise<{ nonce: string; codeVerifier: string } | null> {
+): Promise<{ nonce: string; codeVerifier: string; accountType: AccountType } | null> {
   const db = getPrismaClient();
   const now = new Date();
 
   return db.$transaction(async (transaction) => {
     const stored = await transaction.oAuthState.findUnique({
       where: { stateHash },
-      select: { id: true, nonce: true, codeVerifier: true, expiresAt: true },
+      select: {
+        id: true,
+        nonce: true,
+        codeVerifier: true,
+        accountType: true,
+        expiresAt: true,
+      },
     });
 
     if (!stored || stored.expiresAt <= now) {
@@ -317,13 +329,18 @@ export async function consumeOAuthState(
     });
 
     return deleted.count === 1
-      ? { nonce: stored.nonce, codeVerifier: stored.codeVerifier }
+      ? {
+          nonce: stored.nonce,
+          codeVerifier: stored.codeVerifier,
+          accountType: stored.accountType,
+        }
       : null;
   });
 }
 
 export async function signInWithGoogle(
   identity: GoogleIdentity,
+  accountType: AccountType,
 ): Promise<{ userId: string; session: IssuedSession }> {
   const db = getPrismaClient();
   const email = identity.email.trim().toLowerCase();
@@ -356,6 +373,7 @@ export async function signInWithGoogle(
             name: identity.name,
             email,
             emailVerifiedAt: new Date(),
+            accountType,
           },
         });
       } else {
@@ -385,6 +403,7 @@ export async function createOAuthStateRecord(
   stateHash: string,
   nonce: string,
   codeVerifier: string,
+  accountType: AccountType = "CUSTOMER",
 ): Promise<void> {
   const db = getPrismaClient();
   const now = new Date();
@@ -397,6 +416,7 @@ export async function createOAuthStateRecord(
         stateHash,
         nonce,
         codeVerifier,
+        accountType,
         expiresAt: new Date(now.getTime() + 10 * 60 * 1000),
       },
     });

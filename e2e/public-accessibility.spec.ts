@@ -1,5 +1,58 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { registerRequestSchema } from "../shared/auth.js";
+
+async function mockRegistration(page: Page) {
+  let registeredUser: {
+    name: string;
+    email: string;
+    accountType: "CUSTOMER" | "RENTAL_BUSINESS";
+  } | null = null;
+
+  await page.route("**/api/v1/auth/providers", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ google: false }),
+  }));
+  await page.route("**/api/v1/auth/refresh", (route) => route.fulfill({ status: 401 }));
+  await page.route("**/api/v1/auth/me", (route) => {
+    if (!registeredUser) return route.fulfill({ status: 401 });
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        user: {
+          id: "00000000-0000-4000-8000-000000000001",
+          ...registeredUser,
+          emailVerifiedAt: null,
+        },
+        memberships: [],
+      }),
+    });
+  });
+  await page.route("**/api/v1/auth/register", async (route) => {
+    const input = registerRequestSchema.parse(route.request().postDataJSON());
+    registeredUser = {
+      name: input.name,
+      email: input.email,
+      accountType: input.accountType,
+    };
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({
+        user: {
+          id: "00000000-0000-4000-8000-000000000001",
+          ...registeredUser,
+          emailVerifiedAt: null,
+        },
+        memberships: [],
+      }),
+    });
+  });
+
+  return () => registeredUser?.accountType ?? null;
+}
 
 async function expectAccessible(page: import("@playwright/test").Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -69,6 +122,37 @@ test("For rental teams sends signed-out visitors to account creation", async ({ 
   ).toHaveAttribute("href", "/register");
 });
 
+test("customer signup opens the car-rental experience", async ({ page }) => {
+  const registeredAccountType = await mockRegistration(page);
+  await page.goto("/register");
+
+  await expect(page.getByRole("radio", { name: /I want to rent a car/ })).toBeChecked();
+  await page.getByLabel("Your name").fill("Customer Example");
+  await page.getByLabel("Email").fill("customer@example.test");
+  await page.getByLabel("Password").fill("correct-horse-battery-staple");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(page).toHaveURL(/127\.0\.0\.1:5173\/$/);
+  await expect(page.getByRole("heading", { name: /Take the scenic/ })).toBeVisible();
+  expect(registeredAccountType()).toBe("CUSTOMER");
+});
+
+test("rental business signup saves its type and opens workspace setup", async ({ page }) => {
+  const registeredAccountType = await mockRegistration(page);
+  await page.goto("/register");
+
+  await page.getByRole("radio", { name: /I run a rental business/ }).check();
+  await page.getByLabel("Your name").fill("Rental Owner");
+  await page.getByLabel("Email").fill("owner@example.test");
+  await page.getByLabel("Password").fill("correct-horse-battery-staple");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("heading", { name: "Welcome, Rental Owner" })).toBeVisible();
+  await expect(page.getByLabel("Business name")).toBeVisible();
+  expect(registeredAccountType()).toBe("RENTAL_BUSINESS");
+});
+
 test("login and registration expose labelled fields and clear validation", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Sign in to FleetFlow" })).toBeVisible();
@@ -90,15 +174,15 @@ test("signed-in navigation replaces guest links and can sign out", async ({ page
     status: 200,
     contentType: "application/json",
     body: JSON.stringify({
-      user: { id: "6c65c851-913e-42e3-976c-96d05c1e7274", name: "Riley Driver", email: "riley@example.com", emailVerifiedAt: null },
+      user: { id: "6c65c851-913e-42e3-976c-96d05c1e7274", name: "Riley Driver", email: "riley@example.com", emailVerifiedAt: null, accountType: "RENTAL_BUSINESS" },
       memberships: [],
     }),
   }));
   await page.route("**/api/v1/auth/logout", (route) => route.fulfill({ status: 204 }));
   await page.goto("/");
 
-  await expect(page.getByRole("link", { name: "My bookings" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Workspace", exact: true })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "My bookings" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Workspace", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Create account" })).toHaveCount(0);
   const businessWorkspaceLink = page
