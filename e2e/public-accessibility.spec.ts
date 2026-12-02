@@ -60,6 +60,15 @@ test("Explore fleets scrolls to the rental company directory", async ({ page }) 
   await expect(directory).toBeInViewport();
 });
 
+test("For rental teams sends signed-out visitors to account creation", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "For rental teams" }),
+  ).toHaveAttribute("href", "/register");
+});
+
 test("login and registration expose labelled fields and clear validation", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Sign in to FleetFlow" })).toBeVisible();
@@ -92,6 +101,12 @@ test("signed-in navigation replaces guest links and can sign out", async ({ page
   await expect(page.getByRole("link", { name: "Workspace", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Create account" })).toHaveCount(0);
+  const businessWorkspaceLink = page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Business workspace" });
+  await expect(businessWorkspaceLink).toHaveAttribute("href", "/dashboard");
+  await businessWorkspaceLink.click();
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.getByRole("button", { name: "Open account menu" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();

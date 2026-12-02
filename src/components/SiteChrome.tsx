@@ -58,6 +58,8 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
   const exploreHref = organization
     ? `${brandHref}/cars`
     : "/#rental-companies";
+  const businessHref = account ? workspaceHref : "/register";
+  const businessLabel = account ? "Business workspace" : "For rental teams";
 
   async function handleSignOut() {
     setSignOutError("");
@@ -108,8 +110,8 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
               {organization ? "Browse cars" : "Explore fleets"}
             </Link>
             {!organization && (
-              <Link className={navLinkClass} to="/register">
-                For rental teams
+              <Link className={navLinkClass} to={businessHref}>
+                {businessLabel}
               </Link>
             )}
           </nav>
@@ -231,17 +233,14 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
                 {organization ? "Browse cars" : "Explore fleets"}
               </Link>
               {!organization && (
-                <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#1f2937] hover:bg-[#f8fafc]" onClick={closeMenus} to="/register">
-                  For rental teams
+                <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#1f2937] hover:bg-[#f8fafc]" onClick={closeMenus} to={businessHref}>
+                  {businessLabel}
                 </Link>
               )}
               {account ? (
                 <>
                   <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#1f2937] hover:bg-[#f8fafc]" onClick={closeMenus} to="/customer/bookings">
                     My bookings
-                  </Link>
-                  <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#1f2937] hover:bg-[#f8fafc]" onClick={closeMenus} to={workspaceHref}>
-                    Workspace
                   </Link>
                   <button className="flex w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={() => void handleSignOut()} type="button">
                     Sign out
