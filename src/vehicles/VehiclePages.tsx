@@ -316,6 +316,167 @@ export function StorefrontDirectory({
   );
 }
 
+type FeaturedVehicle = {
+  slug: string;
+  vehicle: VehicleResponse;
+};
+
+export function FeaturedVehicleDiscovery() {
+  const [vehicles, setVehicles] = useState<FeaturedVehicle[]>([]);
+  const [busy, setBusy] = useState(true);
+  const [message, setMessage] = useState("");
+  const [activeCategory, setActiveCategory] = useState("ALL");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/v1/public/organizations", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(await responseError(response));
+        }
+        return publicOrganizationListResponseSchema.parse(await response.json());
+      })
+      .then(async ({ organizations }) => {
+        const featuredOrganizations = organizations.slice(0, 4);
+        const results = await Promise.all(
+          featuredOrganizations.map(async (organization) => {
+            const response = await fetch(
+              `/api/v1/public/organizations/${encodeURIComponent(organization.slug)}/vehicles?pageSize=12&sort=price_asc`,
+              { signal: controller.signal },
+            );
+            if (!response.ok) {
+              throw new Error(await responseError(response));
+            }
+            const result = publicVehicleListResponseSchema.parse(
+              await response.json(),
+            );
+            return result.vehicles.map((vehicle) => ({
+              slug: organization.slug,
+              vehicle,
+            }));
+          }),
+        );
+        return results.flat().slice(0, 6);
+      })
+      .then(setVehicles)
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : "Featured vehicles could not be loaded.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setBusy(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const categories = Array.from(
+    new Set(vehicles.map(({ vehicle }) => vehicle.category)),
+  );
+  const visibleVehicles =
+    activeCategory === "ALL"
+      ? vehicles
+      : vehicles.filter(({ vehicle }) => vehicle.category === activeCategory);
+
+  return (
+    <section className="bg-white py-16 sm:py-20">
+      <div className="mx-auto max-w-[1480px] px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#748b47]">
+              A good place to start
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-[-.055em] text-[#1d2b22] sm:text-4xl">
+              Find a ride that fits.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#747b72]">
+              Explore available cars from local rental teams and compare the
+              details before you book.
+            </p>
+          </div>
+          {!busy && vehicles.length > 0 && (
+            <div
+              aria-label="Filter vehicles by category"
+              className="flex max-w-full gap-2 overflow-x-auto pb-1"
+              role="group"
+            >
+              <button
+                aria-pressed={activeCategory === "ALL"}
+                className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-bold transition ${
+                  activeCategory === "ALL"
+                    ? "bg-[#1a3427] text-white"
+                    : "border border-[#e5e6dd] bg-[#fafaf7] text-[#5d675d] hover:bg-[#eff2e7]"
+                }`}
+                onClick={() => setActiveCategory("ALL")}
+                type="button"
+              >
+                All cars
+              </button>
+              {categories.map((category) => (
+                <button
+                  aria-pressed={activeCategory === category}
+                  className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-bold transition ${
+                    activeCategory === category
+                      ? "bg-[#1a3427] text-white"
+                      : "border border-[#e5e6dd] bg-[#fafaf7] text-[#5d675d] hover:bg-[#eff2e7]"
+                  }`}
+                  key={category}
+                  onClick={() => setActiveCategory(category)}
+                  type="button"
+                >
+                  {readable(category)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {busy ? (
+          <div
+            aria-label="Loading featured vehicles"
+            className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+          >
+            {[1, 2, 3].map((item) => (
+              <div
+                className="h-[370px] animate-pulse rounded-[24px] bg-[#f0f1eb]"
+                key={item}
+              />
+            ))}
+          </div>
+        ) : message ? (
+          <p aria-live="polite" className="mt-6 text-sm text-rose-700" role="alert">
+            {message}
+          </p>
+        ) : vehicles.length === 0 ? (
+          <p className="mt-8 rounded-[24px] border border-dashed border-[#d9ddd0] bg-[#fafaf7] p-8 text-sm text-[#697267]">
+            No vehicles are available to feature yet. Browse the rental
+            partners below to see their fleets.
+          </p>
+        ) : (
+          <>
+            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {visibleVehicles.map(({ slug, vehicle }) => (
+                <VehicleCard key={vehicle.id} slug={slug} vehicle={vehicle} />
+              ))}
+            </div>
+            <p className="mt-5 text-xs text-[#8a8e83]">
+              Rates and availability are confirmed for your selected dates
+              before you reserve.
+            </p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function PublicShell({
   organization,
   children,
@@ -607,32 +768,32 @@ export function VehicleListingPage() {
         }
       }
     >
-      <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
-        <Link className="text-sm font-medium text-[#426e4f] hover:underline" to={`/rent/${encodeURIComponent(orgSlug)}`}>
+      <section className="mx-auto max-w-[1480px] px-4 py-10 sm:px-7 lg:px-10 lg:py-14">
+        <Link className="inline-flex rounded-full border border-[#e2e3da] bg-white px-4 py-2 text-xs font-bold text-[#4c6540] transition hover:border-[#c6d39e]" to={`/rent/${encodeURIComponent(orgSlug)}`}>
           ← {organization?.name ?? "Rental company"}
         </Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#426e4f]">
+            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#748b47]">
               Fleet inventory
             </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            <h1 className="mt-2 text-4xl font-semibold tracking-[-.055em] text-[#1d2b22]">
               Available cars
             </h1>
           </div>
-          <p className="text-sm text-[#626c65]">
+          <p className="max-w-md text-sm leading-6 text-[#747b72]">
             Select your dates to check availability and get an instant quote.
           </p>
         </div>
 
         <form
-          className="mt-7 grid gap-3 rounded-2xl border border-[#e1e7df] bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-7 grid gap-3 rounded-[26px] border border-[#e4e3d9] bg-white p-4 shadow-[0_20px_55px_-44px_rgba(27,40,29,.28)] sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
           onSubmit={applyFilters}
         >
           <label className="text-xs font-medium text-[#526258]">
             Search make, model, or location
             <input
-              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] px-3 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
               onChange={(event) => setFilters({ ...filters, search: event.target.value })}
               value={filters.search}
             />
@@ -640,7 +801,7 @@ export function VehicleListingPage() {
           <label className="text-xs font-medium text-[#526258]">
             Category
             <select
-              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
               onChange={(event) => setFilters({ ...filters, category: event.target.value })}
               value={filters.category}
             >
@@ -653,7 +814,7 @@ export function VehicleListingPage() {
           <label className="text-xs font-medium text-[#526258]">
             Pickup location
             <input
-              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] px-3 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
               onChange={(event) => setFilters({ ...filters, location: event.target.value })}
               value={filters.location}
             />
@@ -661,7 +822,7 @@ export function VehicleListingPage() {
           <label className="text-xs font-medium text-[#526258]">
             Transmission
             <select
-              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
               onChange={(event) => setFilters({ ...filters, transmission: event.target.value })}
               value={filters.transmission}
             >
@@ -674,7 +835,7 @@ export function VehicleListingPage() {
           <label className="text-xs font-medium text-[#526258]">
             Seats
             <select
-              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
               onChange={(event) => setFilters({ ...filters, seats: event.target.value })}
               value={filters.seats}
             >
@@ -687,7 +848,7 @@ export function VehicleListingPage() {
           <label className="text-xs font-medium text-[#526258]">
             Minimum price / day ({organization?.currency ?? "BDT"})
             <input
-              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] px-3 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
               min="0"
               onChange={(event) => setFilters({ ...filters, minPrice: event.target.value })}
               type="number"
@@ -697,7 +858,7 @@ export function VehicleListingPage() {
           <label className="text-xs font-medium text-[#526258]">
             Maximum price / day ({organization?.currency ?? "BDT"})
             <input
-              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] px-3 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
               min="0"
               onChange={(event) => setFilters({ ...filters, maxPrice: event.target.value })}
               type="number"
@@ -707,7 +868,7 @@ export function VehicleListingPage() {
           <label className="text-xs font-medium text-[#526258]">
             Sort by
             <select
-              className="mt-1.5 w-full rounded-lg border border-[#dce4dc] bg-white px-3 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-[#f9f9f5] px-3.5 py-3 text-sm text-[#25352a] outline-none focus:border-[#9bb052] focus:ring-4 focus:ring-[#a6c45e]/15"
               onChange={(event) => setFilters({
                 ...filters,
                 sort: event.target.value as ListingFilters["sort"],
@@ -720,7 +881,7 @@ export function VehicleListingPage() {
             </select>
           </label>
           <button
-            className="rounded-xl bg-[#174f3b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#103d2d] sm:col-span-2 lg:col-span-4"
+            className="rounded-2xl bg-[#1a3427] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#2b4a32] sm:col-span-2 lg:col-span-4"
             type="submit"
           >
             Apply filters

@@ -4,8 +4,8 @@
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
-  color: #202923;
-  background: #f5f7f4;
+  color: #1d2b22;
+  background: #f4f3ed;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -17,9 +17,9 @@
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background: #f4f3ed;
 }
 
 a {
@@ -27,8 +27,30 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #256d47;
+  outline: 3px solid #8eae46;
   outline-offset: 3px;
+}
+
+.site-header__bar {
+  border: 1px solid rgb(226 229 220 / 88%);
+  background: rgb(255 255 255 / 91%);
+  box-shadow:
+    0 15px 44px -32px rgb(22 37 26 / 35%),
+    0 2px 8px rgb(22 37 26 / 4%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.site-footer__panel {
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 87% 2%, rgb(91 122 67 / 25%), transparent 34%),
+    linear-gradient(135deg, #17271f 0%, #14251e 58%, #1c3025 100%);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

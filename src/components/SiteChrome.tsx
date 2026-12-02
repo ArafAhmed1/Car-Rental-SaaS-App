@@ -8,17 +8,39 @@ interface HeaderOrganization {
   address: string | null;
 }
 
-function Brand({ to = "/" }: { to?: string }) {
+function Brand({ to = "/", light = false }: { to?: string; light?: boolean }) {
   return (
-    <Link className="group flex shrink-0 items-center gap-3" to={to}>
-      <span className="grid size-10 place-items-center rounded-[14px] bg-[#153f32] text-white shadow-sm transition group-hover:bg-[#205b46]">
-        <svg aria-hidden="true" className="size-[19px] fill-none stroke-current" strokeWidth="1.8" viewBox="0 0 24 24">
+    <Link
+      aria-label="FleetFlow home"
+      className="group flex shrink-0 items-center gap-2.5"
+      to={to}
+    >
+      <span
+        className={`grid size-10 place-items-center rounded-[15px] transition ${
+          light
+            ? "bg-[#d5f270] text-[#17271f] group-hover:bg-white"
+            : "bg-[#183b2c] text-white group-hover:bg-[#25533e]"
+        }`}
+      >
+        <svg
+          aria-hidden="true"
+          className="size-[19px] fill-none stroke-current"
+          strokeWidth="1.8"
+          viewBox="0 0 24 24"
+        >
           <path d="M3 13.5h18l-1.6-5a2 2 0 0 0-1.9-1.4H6.5a2 2 0 0 0-1.9 1.4L3 13.5Z" />
           <path d="M4.5 13.5v4m15-4v4M3 17.5h18M7 17.5v1m10-1v1" />
-          <circle cx="7" cy="14.8" r=".7" /><circle cx="17" cy="14.8" r=".7" />
+          <circle cx="7" cy="14.8" r=".7" />
+          <circle cx="17" cy="14.8" r=".7" />
         </svg>
       </span>
-      <span className="text-[19px] font-semibold tracking-[-0.045em] text-[#1e3029]">fleetflow<span className="text-[#5f9776]">.</span></span>
+      <span
+        className={`text-[19px] font-bold tracking-[-0.06em] ${
+          light ? "text-white" : "text-[#1b2b22]"
+        }`}
+      >
+        fleetflow<span className="text-[#82a83b]">.</span>
+      </span>
     </Link>
   );
 }
@@ -28,100 +50,271 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [signOutError, setSignOutError] = useState("");
   const returnTo = `${location.pathname}${location.search}`;
   const workspaceHref = "/dashboard";
   const brandHref = organization ? `/rent/${encodeURIComponent(organization.slug)}` : "/";
+  const exploreHref = organization
+    ? `${brandHref}/cars`
+    : "/#rental-companies";
 
   async function handleSignOut() {
     setSignOutError("");
     try {
       await signOut();
       setMenuOpen(false);
+      setAccountMenuOpen(false);
       navigate("/", { replace: true });
     } catch (error) {
       setSignOutError(error instanceof Error ? error.message : "Could not sign out.");
     }
   }
 
-  return (
-    <header className="sticky top-0 z-40 border-b border-[#e7ebe6] bg-white/95 shadow-[0_3px_18px_-16px_rgba(22,48,37,.28)] backdrop-blur-xl">
-      <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-        <div className="flex min-w-0 items-center gap-8 xl:gap-12">
-          <Brand to={brandHref} />
-          {organization && (
-            <div className="hidden min-w-0 border-l border-[#e7ebe6] pl-7 md:block">
-              <Link className="block max-w-48 truncate text-sm font-semibold text-[#273a31] hover:text-[#286448]" to={brandHref}>{organization.name}</Link>
-              <p className="mt-0.5 max-w-48 truncate text-xs text-[#748078]">{organization.address ?? "Rental fleet"}</p>
-            </div>
-          )}
-          <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-            <Link className="rounded-lg px-3 py-2 text-sm font-medium text-[#59675e] transition hover:bg-[#f4f7f3] hover:text-[#1f4b37]" to={organization ? `${brandHref}/cars` : "/#rental-companies"}>{organization ? "Browse cars" : "Explore fleets"}</Link>
-            {!organization && <Link className="rounded-lg px-3 py-2 text-sm font-medium text-[#59675e] transition hover:bg-[#f4f7f3] hover:text-[#1f4b37]" to="/register">For rental teams</Link>}
-          </nav>
-        </div>
+  function closeMenus() {
+    setMenuOpen(false);
+    setAccountMenuOpen(false);
+  }
 
-        <div className="relative flex shrink-0 items-center gap-2 sm:gap-3">
-          {loading ? (
-            <div aria-label="Checking account" className="h-9 w-24 animate-pulse rounded-xl bg-[#f0f3ef]" />
-          ) : account ? (
-            <>
-              <Link className="hidden rounded-lg px-3 py-2 text-sm font-medium text-[#526258] transition hover:bg-[#f4f7f3] sm:inline-flex" to="/customer/bookings">My bookings</Link>
-              <Link className="hidden rounded-lg bg-[#edf4ee] px-3.5 py-2 text-sm font-semibold text-[#24553b] transition hover:bg-[#e4eee5] sm:inline-flex" to={workspaceHref}>Workspace</Link>
-              <button aria-expanded={menuOpen} aria-label="Open account menu" className="flex size-10 items-center justify-center rounded-full border border-[#dce5dc] bg-[#f3f7f2] text-sm font-bold text-[#24553b] transition hover:border-[#adc5b2]" onClick={() => setMenuOpen((open) => !open)} type="button">
-                {account.user.name.trim().slice(0, 1).toUpperCase()}
-              </button>
-              {menuOpen && (
-                <div className="absolute right-0 top-12 z-50 w-64 rounded-2xl border border-[#e1e7df] bg-white p-2 shadow-[0_18px_55px_-25px_rgba(23,50,36,.35)]">
-                  <div className="border-b border-[#edf0ec] px-3 py-3">
-                    <p className="truncate text-sm font-semibold text-[#26382f]">{account.user.name}</p>
-                    <p className="mt-1 truncate text-xs text-[#68766d]">{account.user.email}</p>
+  const navLinkClass =
+    "rounded-full px-4 py-2.5 text-[13px] font-semibold text-[#566258] transition hover:bg-[#f1f3ed] hover:text-[#17271f]";
+
+  return (
+    <header className="site-header sticky top-0 z-40">
+      <div className="mx-auto max-w-[1480px] px-3 pt-3 sm:px-6 sm:pt-4">
+        <div className="site-header__bar relative flex min-h-[68px] items-center justify-between gap-3 rounded-[22px] px-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-5 xl:gap-8">
+            <Brand to={brandHref} />
+            {organization && (
+              <div className="hidden min-w-0 border-l border-[#e7e9e2] pl-5 md:block">
+                <Link
+                  className="block max-w-48 truncate text-sm font-bold text-[#26352a] hover:text-[#45652d]"
+                  to={brandHref}
+                >
+                  {organization.name}
+                </Link>
+                <p className="mt-0.5 max-w-48 truncate text-[11px] text-[#80877e]">
+                  {organization.address ?? "Rental fleet"}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <nav
+            aria-label="Main navigation"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-[#f7f8f4] p-1 lg:flex"
+          >
+            <Link className={navLinkClass} to={exploreHref}>
+              {organization ? "Browse cars" : "Explore fleets"}
+            </Link>
+            {!organization && (
+              <Link className={navLinkClass} to="/register">
+                For rental teams
+              </Link>
+            )}
+          </nav>
+
+          <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {loading ? (
+              <div
+                aria-label="Checking account"
+                className="h-10 w-24 animate-pulse rounded-full bg-[#f0f1ec]"
+              />
+            ) : account ? (
+              <>
+                <Link
+                  className="hidden rounded-full px-3 py-2 text-[13px] font-semibold text-[#566258] transition hover:bg-[#f1f3ed] sm:inline-flex"
+                  to="/customer/bookings"
+                >
+                  My bookings
+                </Link>
+                <Link
+                  className="hidden rounded-full bg-[#1a3427] px-4 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#2b4a32] sm:inline-flex"
+                  to={workspaceHref}
+                >
+                  Workspace
+                </Link>
+                <button
+                  aria-expanded={accountMenuOpen}
+                  aria-label="Open account menu"
+                  className="hidden size-10 items-center justify-center rounded-full bg-[#e8eddd] text-sm font-bold text-[#263b2b] ring-1 ring-[#d9e0cd] transition hover:bg-[#dbe5cc] sm:inline-flex"
+                  onClick={() => setAccountMenuOpen((open) => !open)}
+                  type="button"
+                >
+                  {account.user.name.trim().slice(0, 1).toUpperCase()}
+                </button>
+                {accountMenuOpen && (
+                  <div className="absolute right-0 top-12 z-50 w-64 rounded-[20px] border border-[#e5e7df] bg-white p-2 shadow-[0_24px_70px_-30px_rgba(20,35,25,.35)]">
+                    <div className="border-b border-[#eff0eb] px-3 py-3">
+                      <p className="truncate text-sm font-bold text-[#243129]">
+                        {account.user.name}
+                      </p>
+                      <p className="mt-1 truncate text-xs text-[#798178]">
+                        {account.user.email}
+                      </p>
+                    </div>
+                    <Link
+                      className="mt-1 flex rounded-xl px-3 py-2.5 text-sm font-medium text-[#465248] hover:bg-[#f5f6f1]"
+                      onClick={closeMenus}
+                      to="/customer/bookings"
+                    >
+                      My bookings
+                    </Link>
+                    <Link
+                      className="flex rounded-xl px-3 py-2.5 text-sm font-medium text-[#465248] hover:bg-[#f5f6f1]"
+                      onClick={closeMenus}
+                      to={workspaceHref}
+                    >
+                      Workspace
+                    </Link>
+                    <button
+                      className="flex w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50"
+                      onClick={() => void handleSignOut()}
+                      type="button"
+                    >
+                      Sign out
+                    </button>
+                    {signOutError && (
+                      <p aria-live="polite" className="px-3 py-2 text-xs text-rose-700" role="alert">
+                        {signOutError}
+                      </p>
+                    )}
                   </div>
-                  <Link className="mt-1 flex rounded-xl px-3 py-2.5 text-sm font-medium text-[#45554b] hover:bg-[#f4f7f3] sm:hidden" onClick={() => setMenuOpen(false)} to="/customer/bookings">My bookings</Link>
-                  <Link className="flex rounded-xl px-3 py-2.5 text-sm font-medium text-[#45554b] hover:bg-[#f4f7f3]" onClick={() => setMenuOpen(false)} to={workspaceHref}>Workspace</Link>
-                  <button className="flex w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={() => void handleSignOut()} type="button">Sign out</button>
-                  {signOutError && <p aria-live="polite" className="px-3 py-2 text-xs text-rose-700" role="alert">{signOutError}</p>}
-                </div>
+                )}
+              </>
+            ) : (
+              <>
+                <Link
+                  className="hidden rounded-full px-3 py-2 text-[13px] font-semibold text-[#47544a] transition hover:bg-[#f1f3ed] sm:inline-flex"
+                  state={{ returnTo }}
+                  to="/login"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  className="rounded-full bg-[#1a3427] px-3.5 py-2.5 text-[12px] font-bold text-white transition hover:bg-[#2b4a32] sm:px-4 sm:text-[13px]"
+                  state={{ returnTo }}
+                  to="/register"
+                >
+                  <span className="sm:hidden">Join</span>
+                  <span className="hidden sm:inline">Create account</span>
+                </Link>
+              </>
+            )}
+            <button
+              aria-controls="mobile-navigation"
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              className="grid size-10 place-items-center rounded-full border border-[#e5e7df] text-[#243129] transition hover:bg-[#f4f5ef] lg:hidden"
+              onClick={() => setMenuOpen((open) => !open)}
+              type="button"
+            >
+              {menuOpen ? (
+                <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              ) : (
+                <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
               )}
-            </>
-          ) : (
-            <>
-              <Link className="rounded-lg px-3 py-2 text-sm font-semibold text-[#46564c] transition hover:bg-[#f4f7f3]" state={{ returnTo }} to="/login">Sign in</Link>
-              <Link className="rounded-xl bg-[#153f32] px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#205b46] sm:px-4" state={{ returnTo }} to="/register">Create account</Link>
-            </>
+            </button>
+          </div>
+
+          {menuOpen && (
+            <nav
+              aria-label="Mobile navigation"
+              className="absolute inset-x-0 top-[calc(100%+10px)] z-50 rounded-[22px] border border-[#e5e7df] bg-white p-2 shadow-[0_24px_70px_-30px_rgba(20,35,25,.35)] lg:hidden"
+              id="mobile-navigation"
+            >
+              <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} to={exploreHref}>
+                {organization ? "Browse cars" : "Explore fleets"}
+              </Link>
+              {!organization && (
+                <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} to="/register">
+                  For rental teams
+                </Link>
+              )}
+              {account ? (
+                <>
+                  <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} to="/customer/bookings">
+                    My bookings
+                  </Link>
+                  <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} to={workspaceHref}>
+                    Workspace
+                  </Link>
+                  <button className="flex w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={() => void handleSignOut()} type="button">
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <Link className="flex rounded-2xl px-4 py-3 text-sm font-semibold text-[#344239] hover:bg-[#f5f6f1]" onClick={closeMenus} state={{ returnTo }} to="/login">
+                  Sign in
+                </Link>
+              )}
+            </nav>
           )}
         </div>
       </div>
-      {account && !loading && (
-        <nav aria-label="Mobile account navigation" className="flex gap-2 overflow-x-auto border-t border-[#eef1ed] px-5 py-2 sm:hidden">
-          <Link className="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold text-[#526258] hover:bg-[#f4f7f3]" to="/customer/bookings">My bookings</Link>
-          <Link className="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold text-[#24553b] hover:bg-[#edf4ee]" to={workspaceHref}>Workspace</Link>
-          <button className="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50" onClick={() => void handleSignOut()} type="button">Sign out</button>
-        </nav>
-      )}
     </header>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[#e5eae4] bg-white">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12">
-        <div>
-          <Brand />
-          <p className="mt-3 max-w-md text-xs leading-5 text-[#68766d]">Rental operations and customer bookings, in one clear workspace.</p>
+    <footer className="site-footer mt-12 px-3 pb-3 sm:px-6 sm:pb-6">
+      <div className="site-footer__panel mx-auto max-w-[1440px] overflow-hidden rounded-[30px] sm:rounded-[38px]">
+        <div className="grid gap-8 px-6 py-9 sm:px-10 sm:py-12 lg:grid-cols-[1.2fr_.8fr] lg:items-end lg:px-14 lg:py-14">
+          <div>
+            <Brand light />
+            <p className="mt-7 max-w-2xl text-3xl font-semibold leading-[1.08] tracking-[-.045em] text-white sm:text-4xl lg:text-[3.4rem]">
+              Good trips start with the right car.
+            </p>
+            <p className="mt-4 max-w-md text-sm leading-6 text-white/60">
+              Find a local fleet, choose a car that fits, and make the next
+              journey yours.
+            </p>
+          </div>
+          <div className="flex flex-col items-start gap-3 lg:items-end">
+            <Link
+              className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#d5f270] px-5 text-sm font-bold text-[#17271f] transition hover:bg-white"
+              to="/#rental-companies"
+            >
+              Explore local fleets <span aria-hidden="true">↗</span>
+            </Link>
+            <Link
+              className="inline-flex min-h-12 items-center gap-3 rounded-full border border-white/20 px-5 text-sm font-semibold text-white/85 transition hover:border-white/50 hover:bg-white/5"
+              to="/register"
+            >
+              List your fleet <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#526258]">
-          <Link className="hover:text-[#24553b]" to="/#rental-companies">Explore fleets</Link>
-          <Link className="hover:text-[#24553b]" to="/dashboard">Business workspace</Link>
-          <span className="text-[#59665d]">Demo payments only · no real transactions</span>
+        <div className="flex flex-col gap-5 border-t border-white/10 px-6 py-6 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-14">
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-white/65">
+            <Link className="transition hover:text-white" to="/#rental-companies">Explore fleets</Link>
+            <Link className="transition hover:text-white" to="/customer/bookings">My bookings</Link>
+            <Link className="transition hover:text-white" to="/dashboard">Business workspace</Link>
+          </div>
+          <p className="text-[11px] text-white/45">
+            Demo payments only · no real transactions
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 border-t border-white/10 px-6 py-4 text-[11px] text-white/40 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-14">
+          <span>© {new Date().getFullYear()} FleetFlow</span>
+          <span>Built for better rental journeys.</span>
         </div>
       </div>
-      <div className="border-t border-[#eef1ed] px-5 py-3 text-center text-[11px] text-[#606c63] sm:px-8 lg:px-12">© {new Date().getFullYear()} FleetFlow · Portfolio demonstration</div>
     </footer>
   );
 }
 
 export function SiteLayout({ children }: { children: ReactNode }) {
-  return <><SiteHeader /><div className="min-h-[calc(100vh-77px)]">{children}</div><SiteFooter /></>;
+  return (
+    <>
+      <SiteHeader />
+      <div className="min-h-[calc(100vh-7rem)]">{children}</div>
+      <SiteFooter />
+    </>
+  );
 }

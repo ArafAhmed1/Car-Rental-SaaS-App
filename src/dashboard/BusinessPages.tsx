@@ -93,26 +93,86 @@ function BusinessLayout({
     navigate("/", { replace: true });
   }
   return (
-    <div className="min-h-screen bg-[#f4f6f2] text-[#202923]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[270px] flex-col border-r border-[#e6ebe4] bg-white px-5 py-6 lg:flex">
-        <Link className="flex items-center gap-3 px-2" to="/"><span className="grid size-10 place-items-center rounded-[14px] bg-[#153f32] text-white"><svg aria-hidden="true" className="size-5 fill-none stroke-current" strokeWidth="1.8" viewBox="0 0 24 24"><path d="M3 13.5h18l-1.6-5a2 2 0 0 0-1.9-1.4H6.5a2 2 0 0 0-1.9 1.4L3 13.5ZM4.5 13.5v4m15-4v4M3 17.5h18" /></svg></span><span className="text-lg font-semibold tracking-tight">fleetflow<span className="text-[#5f9776]">.</span></span></Link>
-        <Link className="mt-9 rounded-2xl border border-[#e9ede7] bg-[#f8faf7] p-4 transition hover:border-[#bfd0c0]" to="/dashboard"><span className="block text-[10px] font-bold uppercase tracking-[.16em] text-[#758078]">Workspace</span><span className="mt-2 block truncate text-sm font-semibold">{membership.name}</span><span className="mt-1 block text-xs capitalize text-[#718078]">{membership.role.replaceAll("_", " ").toLowerCase()}</span></Link>
+    <div className="min-h-screen bg-[#f4f3ed] text-[#202923]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[270px] flex-col border-r border-white/5 bg-[#172820] px-5 py-6 text-white lg:flex">
+        <Link className="flex items-center gap-3 px-2" to="/">
+          <span className="grid size-10 place-items-center rounded-[15px] bg-[#d5f270] text-[#17271f]">
+            <svg aria-hidden="true" className="size-5 fill-none stroke-current" strokeWidth="1.8" viewBox="0 0 24 24">
+              <path d="M3 13.5h18l-1.6-5a2 2 0 0 0-1.9-1.4H6.5a2 2 0 0 0-1.9 1.4L3 13.5ZM4.5 13.5v4m15-4v4M3 17.5h18" />
+            </svg>
+          </span>
+          <span className="text-lg font-bold tracking-[-.05em]">fleetflow<span className="text-[#d5f270]">.</span></span>
+        </Link>
+        <Link className="mt-9 rounded-[20px] border border-white/10 bg-white/[.055] p-4 transition hover:bg-white/[.09]" to="/dashboard">
+          <span className="block text-[9px] font-bold uppercase tracking-[.18em] text-white/45">Workspace</span>
+          <span className="mt-2 block truncate text-sm font-bold text-white">{membership.name}</span>
+          <span className="mt-1 block text-xs capitalize text-white/55">{membership.role.replaceAll("_", " ").toLowerCase()}</span>
+        </Link>
         <nav aria-label="Business dashboard" className="mt-8 space-y-1">
-          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-[#89938c]">Manage</p>
-          {nav.map(([label, path], index) => <NavLink className={({ isActive }) => `group flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition ${isActive ? "bg-[#eaf2eb] text-[#194b35]" : "text-[#5e6b62] hover:bg-[#f5f7f4] hover:text-[#243b2d]"}`} end={label === "Overview"} key={label} to={path}><span aria-hidden="true" className={`grid size-7 place-items-center rounded-lg text-[11px] ${index === 0 ? "bg-white/80" : "bg-[#f1f4ef]"}`}>{["◫", "▤", "♙", "▦", "♧"][index % 5]}</span>{label}</NavLink>)}
+          <p className="mb-3 px-3 text-[9px] font-bold uppercase tracking-[.2em] text-white/35">Manage</p>
+          {nav.map(([label, path], index) => (
+            <NavLink
+              className={({ isActive }) => `group flex items-center gap-3 rounded-2xl px-3 py-3 text-[13px] font-semibold transition ${isActive ? "bg-[#d5f270] text-[#17271f]" : "text-white/65 hover:bg-white/[.07] hover:text-white"}`}
+              end={label === "Overview"}
+              key={label}
+              to={path}
+            >
+              <span aria-hidden="true" className={`grid size-8 place-items-center rounded-xl text-[11px] ${index === 0 ? "bg-black/[.06]" : "bg-white/[.08]"}`}>
+                {["◫", "▤", "♙", "▦", "♧"][index % 5]}
+              </span>
+              {label}
+            </NavLink>
+          ))}
         </nav>
-        <div className="mt-auto rounded-2xl bg-[#f4f7f2] p-4"><p className="text-xs font-semibold text-[#304337]">Your storefront is live</p><p className="mt-1 text-xs leading-5 text-[#718078]">Customers can browse your published vehicles.</p><Link className="mt-3 inline-flex text-xs font-bold text-[#286448] hover:underline" to={`/rent/${encodeURIComponent(orgSlug)}`}>Open storefront ↗</Link></div>
-        <div className="mt-4 flex items-center gap-3 border-t border-[#edf0ec] pt-4"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e8f0e8] text-sm font-bold text-[#24553b]">{account?.user.name.trim().slice(0, 1).toUpperCase() || "U"}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold">{account?.user.name ?? "Account"}</p><p className="truncate text-[10px] text-[#748078]">{account?.user.email ?? ""}</p></div><button aria-label="Sign out" className="rounded-lg p-2 text-xs font-semibold text-[#69766e] hover:bg-rose-50 hover:text-rose-700" onClick={() => void handleSignOut()} title="Sign out" type="button">↗</button></div>
+        <div className="mt-auto rounded-[22px] bg-[#d5f270] p-4 text-[#17271f]">
+          <p className="text-xs font-bold">Your storefront is live</p>
+          <p className="mt-1 text-xs leading-5 text-[#35442c]/75">Customers can browse your published vehicles.</p>
+          <Link className="mt-3 inline-flex text-xs font-bold hover:underline" to={`/rent/${encodeURIComponent(orgSlug)}`}>
+            Open storefront <span aria-hidden="true" className="ml-1">↗</span>
+          </Link>
+        </div>
+        <div className="mt-4 flex items-center gap-3 border-t border-white/10 pt-4">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-bold text-[#d5f270]">
+            {account?.user.name.trim().slice(0, 1).toUpperCase() || "U"}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-white">{account?.user.name ?? "Account"}</p>
+            <p className="truncate text-[10px] text-white/45">{account?.user.email ?? ""}</p>
+          </div>
+          <button aria-label="Sign out" className="rounded-lg p-2 text-xs font-semibold text-white/55 transition hover:bg-rose-400/10 hover:text-rose-200" onClick={() => void handleSignOut()} title="Sign out" type="button">↗</button>
+        </div>
       </aside>
       <div className="lg:pl-[270px]">
-        <header className="sticky top-0 z-20 border-b border-[#e6ebe4] bg-white/95 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b border-[#e7e5dc] bg-[#f4f3ed]/90 backdrop-blur-xl">
           <div className="mx-auto flex min-h-[72px] max-w-[1500px] items-center justify-between gap-4 px-5 sm:px-8 xl:px-10">
-            <div className="flex min-w-0 items-center gap-4"><Link className="text-sm font-semibold tracking-tight lg:hidden" to="/">fleetflow<span className="text-[#5f9776]">.</span></Link><span className="hidden text-xs text-[#98a19a] lg:block">{membership.name} <span className="mx-2">/</span></span><h1 className="truncate text-sm font-semibold text-[#27382e] sm:text-base">{title}</h1></div>
-            <div className="flex items-center gap-2 sm:gap-3"><Link className="hidden rounded-xl border border-[#e0e7de] px-4 py-2.5 text-xs font-semibold text-[#3e5547] transition hover:bg-[#f6f8f5] sm:inline-flex" to={`/rent/${encodeURIComponent(orgSlug)}`}>View storefront ↗</Link><Link aria-label="Back to workspaces" className="grid size-9 place-items-center rounded-full bg-[#edf3ec] text-xs font-bold text-[#24553b] hover:bg-[#dfeadf]" to="/dashboard">{account?.user.name.trim().slice(0, 1).toUpperCase() || "U"}</Link><button aria-label="Sign out" className="rounded-lg px-2.5 py-2 text-xs font-semibold text-[#69766e] hover:bg-rose-50 hover:text-rose-700 lg:hidden" onClick={() => void handleSignOut()} type="button">Sign out</button></div>
+            <div className="flex min-w-0 items-center gap-3">
+              <Link className="text-sm font-bold tracking-tight text-[#23372b] lg:hidden" to="/">fleetflow<span className="text-[#749339]">.</span></Link>
+              <span className="hidden text-xs text-[#8b8d82] lg:block">{membership.name} <span className="mx-2">/</span></span>
+              <h1 className="truncate text-sm font-bold text-[#27382e] sm:text-base">{title}</h1>
+            </div>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Link className="hidden rounded-full border border-[#dedfd5] bg-white/70 px-4 py-2.5 text-xs font-bold text-[#3e5547] transition hover:bg-white sm:inline-flex" to={`/rent/${encodeURIComponent(orgSlug)}`}>View storefront <span aria-hidden="true" className="ml-1">↗</span></Link>
+              <Link aria-label="Back to workspaces" className="grid size-10 place-items-center rounded-full bg-[#1a3427] text-xs font-bold text-[#d5f270] hover:bg-[#2b4a32]" to="/dashboard">{account?.user.name.trim().slice(0, 1).toUpperCase() || "U"}</Link>
+              <button aria-label="Sign out" className="rounded-full px-2.5 py-2 text-xs font-semibold text-[#69766e] hover:bg-rose-50 hover:text-rose-700 lg:hidden" onClick={() => void handleSignOut()} type="button">Sign out</button>
+            </div>
           </div>
-          <nav aria-label="Business dashboard" className="flex gap-1 overflow-x-auto border-t border-[#f0f2ef] px-4 py-2 lg:hidden">{nav.map(([label, path]) => <NavLink className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold ${isActive ? "bg-[#eaf2eb] text-[#194b35]" : "text-[#657169] hover:bg-[#f5f7f4]"}`} end={label === "Overview"} key={label} to={path}>{label}</NavLink>)}</nav>
+          <nav aria-label="Business dashboard" className="flex gap-1 overflow-x-auto border-t border-[#e7e5dc] px-4 py-2 lg:hidden">
+            {nav.map(([label, path]) => (
+              <NavLink className={({ isActive }) => `whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold ${isActive ? "bg-[#d5f270] text-[#17271f]" : "text-[#657169] hover:bg-white"}`} end={label === "Overview"} key={label} to={path}>{label}</NavLink>
+            ))}
+          </nav>
         </header>
-        <main className="mx-auto min-h-[calc(100vh-73px)] max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10 xl:px-10"><div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#668170]">Business workspace</p><h2 className="mt-2 text-2xl font-semibold tracking-[-.035em] text-[#24352b] sm:text-[30px]">{title}</h2><p className="mt-2 text-sm text-[#778179]">A clear view of your rental operations.</p></div><span className="rounded-full border border-[#e1e8df] bg-white px-3 py-1.5 text-[11px] font-semibold capitalize text-[#5a6b60]">{membership.role.replaceAll("_", " ").toLowerCase()}</span></div>{children}</main>
+        <main className="mx-auto min-h-[calc(100vh-73px)] max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10 xl:px-10">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#748b47]">Business workspace</p>
+              <h2 className="mt-2 text-2xl font-bold tracking-[-.045em] text-[#24352b] sm:text-[32px]">{title}</h2>
+              <p className="mt-2 text-sm text-[#778179]">A clear view of your rental operations.</p>
+            </div>
+            <span className="rounded-full border border-[#e1e1d7] bg-white px-3.5 py-2 text-[10px] font-bold uppercase tracking-wide text-[#5a6b60]">{membership.role.replaceAll("_", " ").toLowerCase()}</span>
+          </div>
+          {children}
+        </main>
       </div>
     </div>
   );
