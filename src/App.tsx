@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { AuthPage, DashboardPage } from "./auth/AuthPages.js";
 import { AuthProvider } from "./auth/AuthContext.js";
 import { SiteFooter, SiteHeader } from "./components/SiteChrome.js";
@@ -24,6 +24,7 @@ import {
 function App() {
   return (
     <AuthProvider>
+      <ScrollToHash />
       <Routes>
       <Route element={<AuthPage mode="login" />} path="/login" />
       <Route element={<AuthPage mode="register" />} path="/register" />
@@ -46,6 +47,21 @@ function App() {
       </Routes>
     </AuthProvider>
   );
+}
+
+function ScrollToHash() {
+  const { hash, key, pathname } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+
+    document.getElementById(hash.slice(1))?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [hash, key, pathname]);
+
+  return null;
 }
 
 function LandingPage() {

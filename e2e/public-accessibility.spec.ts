@@ -42,6 +42,24 @@ test("home page is keyboard discoverable, accessible, and fits a phone viewport"
   await expectAccessible(page);
 });
 
+test("Explore fleets scrolls to the rental company directory", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+
+  const exploreLink = page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Explore fleets" });
+  const directory = page.locator("#rental-companies");
+
+  await exploreLink.click();
+  await expect(page).toHaveURL(/#rental-companies$/);
+  await expect(directory).toBeInViewport();
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await exploreLink.click();
+  await expect(directory).toBeInViewport();
+});
+
 test("login and registration expose labelled fields and clear validation", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Sign in to FleetFlow" })).toBeVisible();
