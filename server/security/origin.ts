@@ -1,9 +1,23 @@
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../errors/app-error.js";
 
-function applicationOrigin(): string {
-  const appUrl = process.env.APP_URL ?? "http://localhost:5173";
-  return new URL(appUrl).origin;
+function applicationOrigins(): Set<string> {
+  const applicationUrl = new URL(
+    process.env.APP_URL ?? "http://localhost:5173",
+  );
+  const origins = new Set([applicationUrl.origin]);
+  const localHosts = ["localhost", "127.0.0.1"];
+
+  if (
+    process.env.NODE_ENV !== "production" &&
+    localHosts.includes(applicationUrl.hostname)
+  ) {
+    applicationUrl.hostname =
+      applicationUrl.hostname === "localhost" ? "127.0.0.1" : "localhost";
+    origins.add(applicationUrl.origin);
+  }
+
+  return origins;
 }
 
 export function requireSameOrigin(
@@ -21,7 +35,7 @@ export function requireSameOrigin(
     }
   }
 
-  if (!requestOrigin || requestOrigin !== applicationOrigin()) {
+  if (!requestOrigin || !applicationOrigins().has(requestOrigin)) {
     next(new AppError(403, "ORIGIN_NOT_ALLOWED", "Request origin is not allowed."));
     return;
   }

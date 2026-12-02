@@ -84,8 +84,8 @@ authRouter.get("/providers", (_request, response) => {
 
 authRouter.post(
   "/register",
-  authRateLimit(),
   requireSameOrigin,
+  authRateLimit(),
   async (request, response) => {
     const body = parseBody(registerRequestSchema, request.body);
     const result = await registerUser(body);
@@ -98,8 +98,8 @@ authRouter.post(
 
 authRouter.post(
   "/login",
-  authRateLimit(),
   requireSameOrigin,
+  authRateLimit(),
   async (request, response) => {
     const body = parseBody(loginRequestSchema, request.body);
     const result = await loginUser(body);
@@ -112,8 +112,8 @@ authRouter.post(
 
 authRouter.post(
   "/refresh",
-  authRateLimit(),
   requireSameOrigin,
+  authRateLimit(),
   async (request, response) => {
     const refreshToken: unknown = request.cookies?.[REFRESH_COOKIE];
     if (typeof refreshToken !== "string") {

@@ -99,6 +99,25 @@ describe("authentication API", () => {
     expect(response.body.error.code).toBe("ORIGIN_NOT_ALLOWED");
   });
 
+  it("allows local host aliases without rate-limiting rejected origins", async () => {
+    for (let attempt = 0; attempt < 11; attempt += 1) {
+      const rejected = await request(app)
+        .post("/api/v1/auth/login")
+        .set("Origin", "https://attacker.example")
+        .send({});
+
+      expect(rejected.status).toBe(403);
+    }
+
+    const allowed = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", "http://127.0.0.1:5173")
+      .send({});
+
+    expect(allowed.status).toBe(400);
+    expect(allowed.body.error.code).toBe("INVALID_REQUEST");
+  });
+
   it("does not allow anonymous access to the current-user endpoint", async () => {
     const response = await request(app).get("/api/v1/auth/me");
 
