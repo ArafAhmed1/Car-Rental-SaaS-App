@@ -80,7 +80,7 @@ function LandingPage() {
   return (
     <>
       <SiteHeader />
-      <main className="min-h-screen overflow-hidden bg-[#f3f4f6] text-[#1f2937]">
+      <main className="marketplace-page min-h-screen overflow-hidden text-[#1f2937]">
         <section className="mx-auto max-w-[1480px] px-3 pt-4 sm:px-6 sm:pt-6">
           <div className="relative isolate mb-12 flex min-h-[580px] overflow-hidden rounded-[30px] bg-[#111827] sm:min-h-[650px] sm:rounded-[38px] lg:min-h-[690px]">
             <img
@@ -205,7 +205,7 @@ function HowItWorksSection() {
   ];
 
   return (
-    <section className="bg-[#ffedd5] py-16 sm:py-20">
+    <section className="how-it-works-section py-16 sm:py-20">
       <div className="mx-auto max-w-[1480px] px-5 sm:px-8 lg:px-12">
         <div className="max-w-2xl">
           <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#f97316]">
@@ -272,7 +272,7 @@ function RentalFaqSection() {
   ];
 
   return (
-    <section className="bg-[#f3f4f6] py-16 sm:py-20">
+    <section className="py-16 sm:py-20">
       <div className="mx-auto grid max-w-[1280px] gap-9 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-16 lg:px-12">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#f97316]">

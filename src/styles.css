@@ -22,6 +22,19 @@ body {
   background: #f3f4f6;
 }
 
+.marketplace-page {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(ellipse at 8% 8%, rgb(249 115 22 / 30%), transparent 34%),
+    radial-gradient(ellipse at 95% 30%, rgb(14 165 233 / 29%), transparent 35%),
+    radial-gradient(ellipse at 66% 88%, rgb(168 85 247 / 23%), transparent 38%),
+    linear-gradient(145deg, #fff2dd 0%, #fff4f5 42%, #eff6ff 72%, #f7efff 100%);
+}
+
+.how-it-works-section {
+  background: linear-gradient(115deg, #ffedd5 0%, #fff1f2 54%, #e0f2fe 100%);
+}
+
 a {
   text-decoration: none;
 }
