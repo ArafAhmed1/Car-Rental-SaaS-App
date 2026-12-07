@@ -26,6 +26,22 @@ export function googleOAuthEnabled(): boolean {
   }
 
   const redirect = new URL(redirectUri);
+  if (process.env.NODE_ENV === "production") {
+    const appUrlValue = process.env.APP_URL?.trim();
+    if (!appUrlValue || redirect.protocol !== "https:") {
+      throw new Error(
+        "Production Google OAuth requires HTTPS redirect and APP_URL values.",
+      );
+    }
+
+    const appUrl = new URL(appUrlValue);
+    if (appUrl.protocol !== "https:" || appUrl.origin !== redirect.origin) {
+      throw new Error(
+        "Production Google OAuth redirect URI must use the APP_URL origin.",
+      );
+    }
+  }
+
   if (
     redirect.protocol !== "https:" &&
     redirect.hostname !== "localhost" &&
