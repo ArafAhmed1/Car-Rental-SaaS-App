@@ -231,6 +231,44 @@ test("All cars lists vehicles from multiple rental companies", async ({ page }) 
   await expect(page).toHaveURL(
     "/rent/citydrive/cars/00000000-0000-4000-8000-000000000022",
   );
+  await page.route("**/api/v1/bookings/quote", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        quote: {
+          vehicleId: "00000000-0000-4000-8000-000000000022",
+          startAt: "2027-01-01T10:00:00.000Z",
+          endAt: "2027-01-02T10:00:00.000Z",
+          billableDays: 1,
+          dailyRateMinor: 500000,
+          subtotalMinor: 500000,
+          discountMinor: 0,
+          taxMinor: 0,
+          totalMinor: 500000,
+          currency: "BDT",
+          available: true,
+        },
+      }),
+    }),
+  );
+  const dateInputs = page.locator('input[type="datetime-local"]');
+  await dateInputs.nth(0).fill("2027-01-01T10:00");
+  await dateInputs.nth(1).fill("2027-01-02T10:00");
+  await page.getByRole("button", { name: "Check availability & quote" }).click();
+
+  const reserveButton = page.getByRole("button", { name: "Reserve with 10-minute hold" });
+  await expect(reserveButton).toBeVisible();
+  await expect(reserveButton).toHaveCSS("color", "rgb(230, 237, 245)");
+
+  const pickupInput = dateInputs.nth(0);
+  await pickupInput.focus();
+  const closePicker = page.getByRole("button", {
+    name: "Close pickup date and time picker",
+  });
+  await expect(closePicker).toBeVisible();
+  await closePicker.click();
+  await expect(pickupInput).not.toBeFocused();
 });
 
 test("DriveSuite brand returns to the homepage from a rental company storefront", async ({ page }) => {

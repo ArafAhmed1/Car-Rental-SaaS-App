@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
   type FormEvent,
   type ReactNode,
@@ -1180,6 +1181,9 @@ export function VehicleDetailPage() {
   const [imageIndex, setImageIndex] = useState(0);
   const [startAt, setStartAt] = useState(() => localDateTimeInput(new URLSearchParams(location.search).get("pickup")));
   const [endAt, setEndAt] = useState(() => localDateTimeInput(new URLSearchParams(location.search).get("return")));
+  const [activeDateField, setActiveDateField] = useState<"pickup" | "return" | null>(null);
+  const pickupDateInput = useRef<HTMLInputElement>(null);
+  const returnDateInput = useRef<HTMLInputElement>(null);
   const [quote, setQuote] = useState<ReturnType<typeof quoteResponseSchema.parse> | null>(null);
   const [bookingBusy, setBookingBusy] = useState(false);
 
@@ -1378,15 +1382,65 @@ export function VehicleDetailPage() {
             <div className="mt-6 rounded-none bg-[#f2f9fb] p-4">
               <h2 className="font-semibold">Booking dates</h2>
               <form className="mt-3 space-y-3" onSubmit={(event) => void requestQuote(event)}>
-                <label className="block text-xs font-medium text-[#536b7b]">Pickup<input required className="mt-1 w-full rounded-sm border border-[#d2e5ea] bg-white px-3 py-2 text-sm" onChange={(event) => setStartAt(event.target.value)} type="datetime-local" value={startAt} /></label>
-                <label className="block text-xs font-medium text-[#536b7b]">Return<input required className="mt-1 w-full rounded-sm border border-[#d2e5ea] bg-white px-3 py-2 text-sm" onChange={(event) => setEndAt(event.target.value)} type="datetime-local" value={endAt} /></label>
+                <label className="block text-xs font-medium text-[#536b7b]">
+                  <span className="flex items-center justify-between">
+                    Pickup
+                    {activeDateField === "pickup" && (
+                      <button
+                        aria-label="Close pickup date and time picker"
+                        className="rounded px-2 text-base leading-none text-[#9aabba] hover:text-[#e6edf5]"
+                        onClick={() => pickupDateInput.current?.blur()}
+                        onMouseDown={(event) => event.preventDefault()}
+                        type="button"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </span>
+                  <input
+                    ref={pickupDateInput}
+                    required
+                    className="mt-1 w-full rounded-sm border border-[#d2e5ea] bg-white px-3 py-2 text-sm"
+                    onBlur={() => setActiveDateField(null)}
+                    onChange={(event) => setStartAt(event.target.value)}
+                    onFocus={() => setActiveDateField("pickup")}
+                    type="datetime-local"
+                    value={startAt}
+                  />
+                </label>
+                <label className="block text-xs font-medium text-[#536b7b]">
+                  <span className="flex items-center justify-between">
+                    Return
+                    {activeDateField === "return" && (
+                      <button
+                        aria-label="Close return date and time picker"
+                        className="rounded px-2 text-base leading-none text-[#9aabba] hover:text-[#e6edf5]"
+                        onClick={() => returnDateInput.current?.blur()}
+                        onMouseDown={(event) => event.preventDefault()}
+                        type="button"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </span>
+                  <input
+                    ref={returnDateInput}
+                    required
+                    className="mt-1 w-full rounded-sm border border-[#d2e5ea] bg-white px-3 py-2 text-sm"
+                    onBlur={() => setActiveDateField(null)}
+                    onChange={(event) => setEndAt(event.target.value)}
+                    onFocus={() => setActiveDateField("return")}
+                    type="datetime-local"
+                    value={endAt}
+                  />
+                </label>
                 <p className="text-xs leading-5 text-[#536b7b]">Billable days are rounded up to full 24-hour periods, with a one-day minimum. No extra fees are added.</p>
                 <button className="w-full rounded-none bg-[#123b5d] px-4 py-3 text-sm font-semibold text-white" type="submit">Check availability & quote</button>
               </form>
               {quote && <div className="mt-4 rounded-none border border-[#d2e5ea] bg-white p-4 text-sm">
                 <p className="font-semibold">{quote.available === false ? "Unavailable for these dates" : "Available for these dates"}</p>
                 <dl className="mt-3 space-y-2 text-[#536b7b]"><div className="flex justify-between"><dt>{quote.billableDays} billable days × {priceLabel(quote.dailyRateMinor, quote.currency)}</dt><dd>{priceLabel(quote.subtotalMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Discount</dt><dd>{priceLabel(quote.discountMinor, quote.currency)}</dd></div><div className="flex justify-between"><dt>Tax</dt><dd>{priceLabel(quote.taxMinor, quote.currency)}</dd></div><div className="flex justify-between border-t pt-2 font-semibold text-[#183b56]"><dt>Total</dt><dd>{priceLabel(quote.totalMinor, quote.currency)}</dd></div></dl>
-                {quote.available && <button className="mt-4 w-full rounded-none border border-[#123b5d] px-4 py-3 text-sm font-semibold text-[#123b5d] disabled:opacity-60" disabled={bookingBusy} onClick={() => void reserveVehicle()} type="button">{bookingBusy ? "Reserving…" : "Reserve with 10-minute hold"}</button>}
+                {quote.available && <button className="mt-4 w-full rounded-none border border-[#405261] px-4 py-3 text-sm font-semibold text-[#e6edf5] transition hover:bg-[#1c2a38] disabled:cursor-wait disabled:text-[#9aabba]" disabled={bookingBusy} onClick={() => void reserveVehicle()} type="button">{bookingBusy ? "Reserving…" : "Reserve with 10-minute hold"}</button>}
               </div>}
               {message && <p aria-live="polite" className="mt-3 text-sm text-rose-700">{message}</p>}
             </div>
