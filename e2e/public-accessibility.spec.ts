@@ -194,6 +194,22 @@ test("All cars lists vehicles from multiple rental companies", async ({ page }) 
       }),
     }),
   );
+  await page.route(
+    "**/api/v1/public/vehicles/00000000-0000-4000-8000-000000000022",
+    (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        organization: organizations[1],
+        vehicle: makeVehicle(
+          "00000000-0000-4000-8000-000000000022",
+          organizations[1].id,
+          "Honda",
+          "Civic",
+        ),
+      }),
+    }),
+  );
 
   await page.goto("/");
   await page.getByRole("navigation", { name: "Main navigation" })
@@ -209,6 +225,10 @@ test("All cars lists vehicles from multiple rental companies", async ({ page }) 
   );
   await expect(page.getByRole("link", { name: "View 2024 Honda Civic" })).toHaveAttribute(
     "href",
+    "/rent/citydrive/cars/00000000-0000-4000-8000-000000000022",
+  );
+  await page.locator("article").filter({ hasText: "Honda Civic" }).click();
+  await expect(page).toHaveURL(
     "/rent/citydrive/cars/00000000-0000-4000-8000-000000000022",
   );
 });

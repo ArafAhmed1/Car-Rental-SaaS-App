@@ -126,7 +126,7 @@ function VehicleCard({
 }) {
   const title = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   return (
-    <article className="group overflow-hidden border-b-2 border-[#0891b2] bg-white transition duration-300 hover:-translate-y-1">
+    <article className="group relative overflow-hidden border-b-2 border-[#0891b2] bg-white transition duration-300 hover:-translate-y-1">
       <div className="relative overflow-hidden bg-[#cffafe]">
         <VehiclePhoto
           alt={vehicle.images[0]?.altText ?? title}
@@ -134,30 +134,34 @@ function VehicleCard({
           src={vehicle.images[0]?.imageUrl}
         />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#123b5d]/25 to-transparent" />
-        <span className="absolute left-4 top-4 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[#0e7490] backdrop-blur">
+        <span className="pointer-events-none absolute left-4 top-4 rounded-full border border-white/20 bg-[#0b0f10]/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-white backdrop-blur">
           {readable(vehicle.category)}
         </span>
-        <Link
-          aria-label={`View ${title}`}
-          className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-lg text-[#183b56] shadow-md transition group-hover:bg-[#06b6d4]"
-          to={`/rent/${encodeURIComponent(slug)}/cars/${encodeURIComponent(vehicle.id)}`}
-        >
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-lg text-[#183b56] shadow-md transition group-hover:bg-[#06b6d4]">
           <span aria-hidden="true">↗</span>
-        </Link>
+        </span>
       </div>
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             {organizationName && (
               <Link
-                className="text-[11px] font-semibold text-[#0e7490] hover:underline"
+                className="relative z-10 text-[11px] font-semibold text-[#0e7490] hover:underline"
                 to={`/rent/${encodeURIComponent(slug)}`}
               >
                 {organizationName}
               </Link>
             )}
             <p className="text-[11px] font-medium text-[#536b7b]">{vehicle.year} model</p>
-            <h3 className="mt-1 text-xl font-semibold tracking-[-.03em] text-[#183b56]">{vehicle.make} {vehicle.model}</h3>
+            <h3 className="mt-1 text-xl font-semibold tracking-[-.03em] text-[#183b56]">
+              <Link
+                aria-label={`View ${title}`}
+                to={`/rent/${encodeURIComponent(slug)}/cars/${encodeURIComponent(vehicle.id)}`}
+              >
+                {vehicle.make} {vehicle.model}
+                <span aria-hidden="true" className="absolute inset-0" />
+              </Link>
+            </h3>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#d2e5ea] pb-4 text-xs font-medium text-[#536b7b]">
@@ -172,12 +176,9 @@ function VehicleCard({
             </span>{" "}
             <span className="whitespace-nowrap">/ day</span>
           </p>
-          <Link
-            className="rounded-none border border-[#d2e5ea] px-3.5 py-2.5 text-xs font-bold text-[#0e7490] transition group-hover:border-[#123b5d] group-hover:bg-[#183b56] group-hover:text-white"
-            to={`/rent/${encodeURIComponent(slug)}/cars/${encodeURIComponent(vehicle.id)}`}
-          >
+          <span className="rounded-none border border-[#d2e5ea] px-3.5 py-2.5 text-xs font-bold text-[#0e7490] transition group-hover:border-[#123b5d] group-hover:bg-[#183b56] group-hover:text-white">
             View details
-          </Link>
+          </span>
         </div>
       </div>
     </article>
