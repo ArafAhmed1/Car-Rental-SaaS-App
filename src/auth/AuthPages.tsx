@@ -344,7 +344,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       </div>
       {googleEnabled ? (
         <a
-          className="relative flex min-h-12 w-full items-center justify-center rounded-md border border-[#dadce0] bg-white px-12 text-[15px] font-semibold text-[#202124] shadow-sm transition hover:bg-[#f8faff] hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285f4]"
+          className="relative flex min-h-12 w-full items-center justify-center rounded-md border border-[#405261] bg-[#15212c] px-12 text-[15px] font-semibold text-[#e6edf5] shadow-sm transition hover:bg-[#1c2a38] hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285f4]"
           href={
             isRegister
               ? `/api/v1/auth/oauth/google?accountType=${accountType}`
@@ -356,7 +356,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </a>
       ) : googleProviderLoading ? (
         <button
-          className="relative flex min-h-12 w-full items-center justify-center rounded-md border border-[#dadce0] bg-white px-12 text-sm font-medium text-[#3c4043] opacity-70"
+          className="relative flex min-h-12 w-full items-center justify-center rounded-md border border-[#405261] bg-[#15212c] px-12 text-sm font-medium text-[#e6edf5]"
           disabled
           type="button"
         >
@@ -367,7 +367,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         <div>
           <button
             aria-describedby="google-oauth-unavailable"
-            className="relative flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-md border border-[#dadce0] bg-white px-12 text-sm font-medium text-[#3c4043] opacity-70"
+            className="relative flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-md border border-[#405261] bg-[#15212c] px-12 text-sm font-medium text-[#9aabba]"
             disabled
             type="button"
           >

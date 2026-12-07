@@ -333,8 +333,9 @@ test("Google sign-in and signup use the branded provider button when enabled", a
   const googleLink = page.getByRole("link", { name: "Continue with Google" });
   await expect(googleLink).toHaveAttribute("href", "/api/v1/auth/oauth/google");
   await expect(googleLink).toHaveClass(/rounded-md/);
-  await expect(googleLink.locator("span")).toHaveCSS("color", "rgb(32, 33, 36)");
+  await expect(googleLink.locator("span")).toHaveCSS("color", "rgb(230, 237, 245)");
   await expect(googleLink.locator("span")).toHaveCSS("font-weight", "600");
+  await expect(googleLink).toHaveCSS("background-color", "rgb(21, 33, 44)");
   await expect(googleLink.locator("svg")).toBeVisible();
 
   await page.goto("/register");
