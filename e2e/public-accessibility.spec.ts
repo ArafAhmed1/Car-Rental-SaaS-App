@@ -113,6 +113,51 @@ test("Explore fleets scrolls to the rental company directory", async ({ page }) 
   await expect(directory).toBeInViewport();
 });
 
+test("FleetFlow brand returns to the homepage from a rental company storefront", async ({ page }) => {
+  const organization = {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Airport Wheels",
+    slug: "airport-wheels",
+    description: "Airport-area pickups with comfortable options for every trip.",
+    logoUrl: null,
+    address: "Uttara, Dhaka",
+    phone: null,
+    currency: "BDT",
+  };
+  await page.route("**/api/v1/public/organizations/airport-wheels", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ organization }),
+    }),
+  );
+  await page.route("**/api/v1/public/organizations/airport-wheels/vehicles**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        organization,
+        vehicles: [],
+        page: 1,
+        pageSize: 3,
+        total: 0,
+        totalPages: 0,
+      }),
+    }),
+  );
+
+  await page.goto("/rent/airport-wheels");
+  await expect(page.getByRole("heading", { name: "Meet Airport Wheels." })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "FleetFlow home" }))
+    .toHaveAttribute("href", "/");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Airport Wheels" }))
+    .toHaveAttribute("href", "/rent/airport-wheels");
+
+  await page.getByRole("banner").getByRole("link", { name: "FleetFlow home" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { level: 1, name: /take the scenic/i })).toBeVisible();
+});
+
 test("For rental teams sends signed-out visitors to account creation", async ({ page }) => {
   await page.goto("/");
 

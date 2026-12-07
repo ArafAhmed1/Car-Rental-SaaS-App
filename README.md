@@ -144,7 +144,8 @@ Remove-Item Env:\ALLOW_DEMO_SEED
 ```
 
 The seed command is idempotent and refuses production environments. It creates
-the `citydrive` and `premium-wheels` demo storefronts without modifying users.
+8 demo storefronts with 30 vehicles without modifying users. Vehicle photos
+are model-matched CC0 images from Wikimedia Commons.
 
 ## Prisma commands
 

@@ -90,7 +90,7 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
       <div className="mx-auto max-w-[1480px] px-3 pt-3 sm:px-6 sm:pt-4">
         <div className="site-header__bar relative flex min-h-[68px] items-center justify-between gap-3 rounded-[22px] px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-5 xl:gap-8">
-            <Brand to={brandHref} />
+            <Brand />
             {organization && (
               <div className="hidden min-w-0 border-l border-[#e2e8f0] pl-5 md:block">
                 <Link
