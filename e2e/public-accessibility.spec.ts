@@ -119,6 +119,55 @@ test("Explore fleets scrolls to the rental company directory", async ({ page }) 
   await expect(directory).toBeInViewport();
 });
 
+test("homepage search filters rental fleets by location when submitted", async ({ page }) => {
+  await page.route("**/api/v1/public/organizations", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        organizations: [
+          {
+            id: "00000000-0000-4000-8000-000000000031",
+            name: "Airport Wheels",
+            slug: "airport-wheels",
+            description: "Airport-area pickups",
+            logoUrl: null,
+            address: "Uttara, Dhaka",
+            phone: null,
+            currency: "BDT",
+            vehicleCount: 4,
+            coverImageUrl: null,
+          },
+          {
+            id: "00000000-0000-4000-8000-000000000032",
+            name: "CityDrive Rentals",
+            slug: "citydrive-rentals",
+            description: "City travel",
+            logoUrl: null,
+            address: "Gulshan, Dhaka",
+            phone: null,
+            currency: "BDT",
+            vehicleCount: 3,
+            coverImageUrl: null,
+          },
+        ],
+      }),
+    }),
+  );
+  await page.goto("/");
+
+  const search = page.getByRole("textbox", {
+    name: "Search rental fleets by pickup location",
+  });
+  await search.fill("Gulshan");
+  await expect(search).toHaveCSS("outline-style", "none");
+  await page.getByRole("button", { name: "Find a car" }).click();
+
+  await expect(page.locator("#rental-companies")).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "CityDrive Rentals" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Airport Wheels" })).toHaveCount(0);
+});
+
 test("All cars lists vehicles from multiple rental companies", async ({ page }) => {
   const organizations = [
     {

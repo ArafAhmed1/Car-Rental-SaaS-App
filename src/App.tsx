@@ -143,7 +143,7 @@ function LandingPage() {
                   <span className="block text-[10px] font-bold uppercase tracking-[.15em] text-[#536b7b]">Pickup location</span>
                   <input
                     aria-label="Search rental fleets by pickup location"
-                    className="mt-1 w-full border-0 bg-transparent p-0 text-sm font-semibold text-[#183b56] outline-none placeholder:font-normal placeholder:text-[#536b7b] focus:ring-0"
+                    className="hero-search-input mt-1 w-full border-0 bg-transparent p-0 text-sm font-semibold text-[#183b56] outline-none placeholder:font-normal placeholder:text-[#536b7b] focus:ring-0"
                     onChange={(event) => setDestination(event.target.value)}
                     placeholder="City, neighborhood, or rental company"
                     value={destination}
