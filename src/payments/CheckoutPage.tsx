@@ -85,47 +85,47 @@ export function CheckoutPage() {
         : "";
 
   return (
-    <SiteLayout><main className="bg-[#f3f4f6] px-5 py-10 text-[#1f2937] sm:px-8">
-      <section className="mx-auto max-w-xl rounded-3xl border border-[#e2e8f0] bg-white p-6 shadow-sm sm:p-9">
-        <Link className="text-sm font-medium text-[#c2410c] hover:underline" to="/customer/bookings">← Your bookings</Link>
-        <p className="mt-7 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-bold tracking-wide text-amber-950">
+    <SiteLayout><main className="bg-[#f2f9fb] px-5 py-10 text-[#183b56] sm:px-8">
+      <section className="mx-auto max-w-xl border-t-2 border-[#0891b2] bg-white p-6 sm:p-9">
+        <Link className="text-sm font-medium text-[#0e7490] hover:underline" to="/customer/bookings">← Your bookings</Link>
+        <p className="mt-7 rounded-none border border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-bold tracking-wide text-amber-950">
           DEMO PAYMENT — NO REAL MONEY IS CHARGED
         </p>
         <h1 className="mt-6 text-2xl font-semibold">Complete your demo checkout</h1>
-        <p className="mt-2 text-sm leading-6 text-[#64748b]">
+        <p className="mt-2 text-sm leading-6 text-[#536b7b]">
           This is a simulation for the DriveSuite portfolio demo. Do not enter card details; no card fields are used and no charge will be made.
         </p>
 
         {!checkout && !result && (
-          <button className="mt-7 w-full rounded-xl bg-[#111827] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60" disabled={busy} onClick={() => void startCheckout()} type="button">
+          <button className="mt-7 w-full rounded-none bg-[#123b5d] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60" disabled={busy} onClick={() => void startCheckout()} type="button">
             {busy ? "Preparing demo checkout…" : "Start demo checkout"}
           </button>
         )}
 
         {checkout && !result && (
-          <div className="mt-6 rounded-2xl bg-[#f3f4f6] p-5">
+          <div className="mt-6 rounded-none bg-[#f2f9fb] p-5">
             <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-[#64748b]">Booking total</span>
+              <span className="text-[#536b7b]">Booking total</span>
               <strong>{moneyLabel(checkout.amountMinor, checkout.currency)}</strong>
             </div>
-            <p className="mt-3 text-xs text-[#64748b]">Choose a simulated result. Each choice is verified and recorded by the server.</p>
+            <p className="mt-3 text-xs text-[#536b7b]">Choose a simulated result. Each choice is verified and recorded by the server.</p>
             <div className="mt-5 grid gap-3">
               <form onSubmit={(event) => void completeCheckout(event, "success")}>
-                <button className="w-full rounded-xl bg-[#111827] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60" disabled={busy} type="submit">Simulate successful payment</button>
+                <button className="w-full rounded-none bg-[#123b5d] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60" disabled={busy} type="submit">Simulate successful payment</button>
               </form>
               <form onSubmit={(event) => void completeCheckout(event, "failure")}>
-                <button className="w-full rounded-xl border border-[#e2e8f0] px-4 py-3 text-sm font-semibold text-[#1f2937] disabled:opacity-60" disabled={busy} type="submit">Simulate failed payment</button>
+                <button className="w-full rounded-none border border-[#d2e5ea] px-4 py-3 text-sm font-semibold text-[#183b56] disabled:opacity-60" disabled={busy} type="submit">Simulate failed payment</button>
               </form>
               <form onSubmit={(event) => void completeCheckout(event, "cancellation")}>
-                <button className="w-full rounded-xl border border-[#e2e8f0] px-4 py-3 text-sm font-semibold text-[#1f2937] disabled:opacity-60" disabled={busy} type="submit">Cancel demo payment</button>
+                <button className="w-full rounded-none border border-[#d2e5ea] px-4 py-3 text-sm font-semibold text-[#183b56] disabled:opacity-60" disabled={busy} type="submit">Cancel demo payment</button>
               </form>
             </div>
           </div>
         )}
 
-        {outcomeMessage && <p aria-live="polite" className="mt-6 rounded-xl bg-[#ffedd5] p-4 text-sm font-medium text-[#c2410c]">{outcomeMessage}</p>}
-        {message && <p aria-live="assertive" className="mt-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-800" role="alert">{message}</p>}
-        {result && <Link className="mt-6 inline-flex rounded-xl bg-[#111827] px-4 py-3 text-sm font-semibold text-white" to="/customer/bookings">Return to your bookings</Link>}
+        {outcomeMessage && <p aria-live="polite" className="mt-6 rounded-none bg-[#cffafe] p-4 text-sm font-medium text-[#0e7490]">{outcomeMessage}</p>}
+        {message && <p aria-live="assertive" className="mt-5 rounded-none bg-rose-50 p-4 text-sm text-rose-800" role="alert">{message}</p>}
+        {result && <Link className="mt-6 inline-flex rounded-none bg-[#123b5d] px-4 py-3 text-sm font-semibold text-white" to="/customer/bookings">Return to your bookings</Link>}
       </section>
     </main></SiteLayout>
   );

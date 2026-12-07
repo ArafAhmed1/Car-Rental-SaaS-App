@@ -1,42 +1,23 @@
 # DriveSuite
 
-DriveSuite is a portfolio project for a multi-tenant car-rental SaaS. It uses
-React, Vite, Tailwind CSS, an Express API, PostgreSQL on Neon, and Prisma.
-Phase 1 provides authentication and organizations. Phase 2 adds tenant-scoped
-fleet management and public rental-company storefronts. Phase 3 adds date-based
-availability, server-calculated quotes, maintenance blocks, and temporary booking
-holds. Phase 4 adds an explicitly simulated checkout; no real payment is collected.
-Phase 5 adds the business dashboard, customer booking management, cancellation,
-reviews, and role-checked staff management.
-Phase 6 adds browser-level checks, security headers and request logging,
-accessibility and responsive refinements, and deployment guidance.
+DriveSuite is a multi-tenant car-rental SaaS built with React, Vite, Tailwind
+CSS, an Express API, PostgreSQL on Neon, and Prisma. It includes authentication,
+organization and staff management, public rental fleets, availability checks,
+reservations, demo checkout, customer bookings, reviews, and business dashboards.
 
 ## Requirements
 
 - Node.js 22.20 or newer
 - npm
-- Neon CLI, authenticated and linked to the project
+- A Neon PostgreSQL database
 
-## Configure Neon
+## Configure the database
 
-Neon connection values are local-only in `.env.local` (or `.env` if present).
-Never commit those files. For a new checkout, link the existing Neon project
-with `neon init` and run `neon deploy` to apply the existing `neon.ts` policy.
-
-Use the isolated `phase-3` Neon branch for development and migrations; do not
-run development migrations against production. The branch is temporary and
-expires after seven days. On a fresh checkout:
-
-```powershell
-neon checkout phase-3
-npm run db:deploy
-```
-
-If that branch has expired, recreate it with `neon checkout phase-3 --create`
-before running the migration command.
-
-The app uses pooled `DATABASE_URL` for runtime queries and
-`DATABASE_URL_UNPOOLED` for Prisma migrations.
+The local app connects directly to the project's default production database.
+Set `DATABASE_URL` to its pooled connection string and `DATABASE_URL_UNPOOLED`
+to its direct connection string in `.env.local` (or `.env`). Never commit those
+files. Local signups, bookings, and fleet changes are live production data.
+Use the direct URL for Prisma migrations and the pooled URL for app queries.
 
 ## Run locally
 
@@ -253,11 +234,12 @@ variables, set `GOOGLE_REDIRECT_URI` to
 `<APP_URL>/api/v1/auth/oauth/google/callback`, and register that exact callback
 with Google. Email and password work without Google configuration.
 
-Before any migration or integration test, run `neon status` and confirm the
-active branch is the isolated development branch. This project must not apply
-development migrations, seed data, or test writes to production. Use a pooled
-URL at runtime and the direct URL only for migrations. Vercel Hobby is for this
-personal portfolio demo and is not suitable for a commercial rental business.
+The local app is configured to write to production, which already contains the
+demo fleet catalog. Do not run integration tests or demo seeding against it.
+Review and back up the database before applying future production migrations.
+Use a pooled URL at runtime and the direct URL only for migrations. Vercel
+Hobby is for this personal portfolio demo and is not suitable for a commercial
+rental business.
 
 Review [SECURITY_REVIEW.md](./SECURITY_REVIEW.md) before deployment. Keep all
 database credentials and JWT/OIDC secrets server-side; never prefix them with

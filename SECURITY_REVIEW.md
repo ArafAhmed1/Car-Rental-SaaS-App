@@ -45,7 +45,7 @@ readiness.
 
 - Unit tests: 20 passed.
 - Playwright/axe browser tests: 2 passed, including a 375px viewport check.
-- Neon integration tests on the verified `phase-3` branch: 25 passed.
+- Neon integration tests on an isolated database: 25 passed.
 - TypeScript typecheck and Vite production build passed. The build emits two
   non-fatal Rollup notices about pure annotation comments in installed Zod
   files.

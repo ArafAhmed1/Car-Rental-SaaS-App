@@ -4,8 +4,8 @@
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
-  color: #111827;
-  background: #f3f4f6;
+  color: #183b56;
+  background: #f2f9fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -19,20 +19,20 @@
 body {
   min-height: 100vh;
   margin: 0;
-  background: #f3f4f6;
+  background: #f2f9fb;
 }
 
 .marketplace-page {
-  background-color: #f8fafc;
+  background-color: #f2f9fb;
   background-image:
-    radial-gradient(ellipse at 8% 8%, rgb(249 115 22 / 30%), transparent 34%),
-    radial-gradient(ellipse at 95% 30%, rgb(14 165 233 / 29%), transparent 35%),
-    radial-gradient(ellipse at 66% 88%, rgb(168 85 247 / 23%), transparent 38%),
-    linear-gradient(145deg, #fff2dd 0%, #fff4f5 42%, #eff6ff 72%, #f7efff 100%);
+    radial-gradient(ellipse at 8% 8%, rgb(34 211 238 / 30%), transparent 34%),
+    radial-gradient(ellipse at 95% 30%, rgb(59 130 246 / 22%), transparent 35%),
+    radial-gradient(ellipse at 66% 88%, rgb(45 212 191 / 24%), transparent 38%),
+    linear-gradient(145deg, #e6fbff 0%, #f0f8ff 48%, #effcf8 100%);
 }
 
 .how-it-works-section {
-  background: linear-gradient(115deg, #ffedd5 0%, #fff1f2 54%, #e0f2fe 100%);
+  background: linear-gradient(115deg, #cffafe 0%, #f0fdfa 54%, #dbeafe 100%);
 }
 
 a {
@@ -40,16 +40,15 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #f97316;
+  outline: 3px solid #0891b2;
   outline-offset: 3px;
 }
 
 .site-header__bar {
-  border: 1px solid rgb(226 232 240 / 92%);
-  background: rgb(255 255 255 / 91%);
-  box-shadow:
-    0 15px 44px -32px rgb(15 23 42 / 25%),
-    0 2px 8px rgb(15 23 42 / 5%);
+  border: 0;
+  border-bottom: 1px solid rgb(210 229 234 / 85%);
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 8px 26px -24px rgb(8 47 73 / 35%);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
@@ -57,8 +56,8 @@ a {
 .site-footer__panel {
   color: #fff;
   background:
-    radial-gradient(ellipse at 87% 2%, rgb(249 115 22 / 18%), transparent 34%),
-    linear-gradient(135deg, #0b1220 0%, #111827 58%, #1e293b 100%);
+    radial-gradient(ellipse at 87% 2%, rgb(34 211 238 / 28%), transparent 34%),
+    linear-gradient(135deg, #082f49 0%, #123b5d 58%, #155e75 100%);
 }
 
 html {
@@ -79,5 +78,5 @@ html {
 
 ::selection {
   color: #fff;
-  background: #c2410c;
+  background: #0e7490;
 }

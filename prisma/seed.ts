@@ -11,11 +11,7 @@ for (const envFile of [".env.local", ".env"]) {
 if (process.env.ALLOW_DEMO_SEED !== "true") {
   throw new Error("Set ALLOW_DEMO_SEED=true to create demo fleet records.");
 }
-if (
-  process.env.NODE_ENV === "production" ||
-  process.env.VERCEL === "1" ||
-  process.env.NEON_BRANCH?.toLowerCase() === "production"
-) {
+if (process.env.NODE_ENV === "production" || process.env.VERCEL === "1") {
   throw new Error("Demo fleet data cannot be seeded into a production environment.");
 }
 
