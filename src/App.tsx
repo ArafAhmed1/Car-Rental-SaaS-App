@@ -96,15 +96,15 @@ function LandingPage() {
               aria-hidden="true"
               className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,11,16,.92)_0%,rgba(8,11,16,.72)_40%,rgba(8,11,16,.2)_100%),linear-gradient(0deg,rgba(8,11,16,.54),transparent_60%)]"
             />
-            <div className="flex w-full flex-col justify-center px-6 pb-32 pt-14 sm:px-10 sm:pb-36 lg:px-16">
+            <div className="flex w-full flex-col items-center justify-center px-6 pb-32 pt-14 text-center sm:px-10 sm:pb-36 lg:px-16">
               <p className="inline-flex w-fit items-center gap-2.5 border-l-2 border-cyan-300 bg-black/40 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.19em] text-white/90 backdrop-blur-md sm:text-[11px]">
                 <span className="size-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(185,227,74,.65)]" />
                 Better journeys begin here
               </p>
-              <h1 className="mt-7 max-w-3xl text-[2.25rem] font-semibold leading-[1.02] tracking-[-.07em] text-white sm:text-6xl sm:leading-[.99] lg:text-[5rem]">
+              <h1 className="mt-7 max-w-3xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-.07em] text-white/75 sm:text-7xl sm:leading-[.99] lg:text-[5.5rem]">
                 Take the scenic
                 <br />
-                route <span className="font-normal tracking-[-.07em] text-cyan-300">
+                route <span className="font-normal tracking-[-.07em] text-cyan-300 opacity-75">
                   this time.
                 </span>
               </h1>
@@ -112,7 +112,7 @@ function LandingPage() {
                 Find a car that fits the way you travel. Explore trusted local
                 fleets, compare the details, and set off on your own terms.
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-semibold text-white/80 sm:text-[13px]">
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs font-semibold text-white/80 sm:text-[13px]">
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="text-cyan-300">✳</span>
                   Clear daily rates
