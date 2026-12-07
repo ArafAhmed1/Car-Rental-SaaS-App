@@ -247,7 +247,7 @@ function RentalFaqSection() {
     {
       question: "How do I check whether a car is available?",
       answer:
-        "Choose a vehicle, enter your pickup and return times, and request a quote. FleetFlow checks those dates against existing reservations and maintenance blocks.",
+        "Choose a vehicle, enter your pickup and return times, and request a quote. DriveSuite checks those dates against existing reservations and maintenance blocks.",
     },
     {
       question: "What does the booking quote include?",
@@ -257,7 +257,7 @@ function RentalFaqSection() {
     {
       question: "Is the checkout a real payment?",
       answer:
-        "No. FleetFlow is a portfolio demonstration and checkout only simulates payment outcomes. It does not collect card details or charge real money.",
+        "No. DriveSuite is a portfolio demonstration and checkout only simulates payment outcomes. It does not collect card details or charge real money.",
     },
     {
       question: "Can I cancel a reservation?",

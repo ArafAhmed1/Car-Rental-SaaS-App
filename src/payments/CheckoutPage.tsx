@@ -93,7 +93,7 @@ export function CheckoutPage() {
         </p>
         <h1 className="mt-6 text-2xl font-semibold">Complete your demo checkout</h1>
         <p className="mt-2 text-sm leading-6 text-[#64748b]">
-          This is a simulation for the FleetFlow portfolio demo. Do not enter card details; no card fields are used and no charge will be made.
+          This is a simulation for the DriveSuite portfolio demo. Do not enter card details; no card fields are used and no charge will be made.
         </p>
 
         {!checkout && !result && (

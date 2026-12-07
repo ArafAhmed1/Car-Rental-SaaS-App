@@ -16,5 +16,5 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
 }
 
 app.listen(port, "127.0.0.1", () => {
-  console.info(`FleetFlow API listening at http://127.0.0.1:${port}`);
+  console.info(`DriveSuite API listening at http://127.0.0.1:${port}`);
 });

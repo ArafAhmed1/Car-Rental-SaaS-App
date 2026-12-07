@@ -1,6 +1,6 @@
-# FleetFlow
+# DriveSuite
 
-FleetFlow is a portfolio project for a multi-tenant car-rental SaaS. It uses
+DriveSuite is a portfolio project for a multi-tenant car-rental SaaS. It uses
 React, Vite, Tailwind CSS, an Express API, PostgreSQL on Neon, and Prisma.
 Phase 1 provides authentication and organizations. Phase 2 adds tenant-scoped
 fleet management and public rental-company storefronts. Phase 3 adds date-based
@@ -243,7 +243,7 @@ environment you use:
 - `JWT_ACCESS_SECRET`: a private random value of at least 32 bytes. Generate one
   with `node -p "require('node:crypto').randomBytes(32).toString('base64url')"`.
 - `APP_URL`: the full public origin of this deployment, such as
-  `https://fleetflow.example` (no trailing path). This controls same-origin
+  `https://drivesuite.example` (no trailing path). This controls same-origin
   checks and OAuth redirects.
 - `PAYMENT_PROVIDER=mock` and `ALLOW_MOCK_PAYMENTS=true` only when enabling the
   clearly labelled demo checkout. No real payment provider is connected.

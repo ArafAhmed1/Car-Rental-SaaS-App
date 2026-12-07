@@ -98,7 +98,7 @@ function VehiclePhoto({
         className={`${className} grid place-items-center bg-[#ffedd5] text-sm font-medium text-[#64748b]`}
         role="img"
       >
-        FleetFlow vehicle
+        DriveSuite vehicle
       </div>
     );
   }
@@ -1237,7 +1237,7 @@ export function CustomerBookingsPage() {
     <SiteLayout>
     <main className="bg-[#f3f4f6] px-5 py-12 text-[#1f2937] sm:px-8">
       <div className="mx-auto max-w-4xl">
-        <header className="flex items-center justify-between gap-4"><Link className="text-sm text-[#c2410c] hover:underline" to="/">← FleetFlow</Link><Link className="text-sm font-semibold text-[#c2410c] hover:underline" to="/dashboard">Business workspace</Link></header>
+        <header className="flex items-center justify-between gap-4"><Link className="text-sm text-[#c2410c] hover:underline" to="/">← DriveSuite</Link><Link className="text-sm font-semibold text-[#c2410c] hover:underline" to="/dashboard">Business workspace</Link></header>
         <h1 className="mt-5 text-3xl font-semibold">Your bookings</h1>
         <p className="mt-2 text-sm text-[#64748b]">View your reservations, cancel eligible bookings, and review completed rentals.</p>
         {message && <p aria-live="polite" className="mt-6 rounded-xl bg-white p-5 text-sm text-[#64748b]" role="status">{message}</p>}

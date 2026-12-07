@@ -78,13 +78,16 @@ test("home page is keyboard discoverable, accessible, and fits a phone viewport"
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1, name: /run your fleet/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Create account" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /take the scenic/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Join" })).toHaveAttribute("href", "/register");
   await expect(page.getByText("Demo payments only · no real transactions")).toBeVisible();
 
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("banner").getByRole("link", { name: "fleetflow." })).toBeFocused();
+  await expect(page.getByRole("banner").getByRole("link", { name: "DriveSuite home" })).toBeFocused();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(
+    page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Sign in" }),
+  ).toBeVisible();
 
   const dimensions = await page.evaluate(() => ({
     documentWidth: document.documentElement.scrollWidth,
@@ -113,7 +116,7 @@ test("Explore fleets scrolls to the rental company directory", async ({ page }) 
   await expect(directory).toBeInViewport();
 });
 
-test("FleetFlow brand returns to the homepage from a rental company storefront", async ({ page }) => {
+test("DriveSuite brand returns to the homepage from a rental company storefront", async ({ page }) => {
   const organization = {
     id: "00000000-0000-4000-8000-000000000001",
     name: "Airport Wheels",
@@ -147,13 +150,14 @@ test("FleetFlow brand returns to the homepage from a rental company storefront",
   );
 
   await page.goto("/rent/airport-wheels");
+  await expect(page).toHaveTitle("DriveSuite — Car rentals, made simple");
   await expect(page.getByRole("heading", { name: "Meet Airport Wheels." })).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("link", { name: "FleetFlow home" }))
+  await expect(page.getByRole("banner").getByRole("link", { name: "DriveSuite home" }))
     .toHaveAttribute("href", "/");
   await expect(page.getByRole("banner").getByRole("link", { name: "Airport Wheels" }))
     .toHaveAttribute("href", "/rent/airport-wheels");
 
-  await page.getByRole("banner").getByRole("link", { name: "FleetFlow home" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "DriveSuite home" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { level: 1, name: /take the scenic/i })).toBeVisible();
 });
@@ -200,7 +204,7 @@ test("rental business signup saves its type and opens workspace setup", async ({
 
 test("login and registration expose labelled fields and clear validation", async ({ page }) => {
   await page.goto("/login");
-  await expect(page.getByRole("heading", { name: "Sign in to FleetFlow" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to DriveSuite" })).toBeVisible();
   await expect(page.getByLabel("Email")).toHaveAttribute("type", "email");
   await expect(page.getByLabel("Password")).toHaveAttribute("type", "password");
   await expectAccessible(page);

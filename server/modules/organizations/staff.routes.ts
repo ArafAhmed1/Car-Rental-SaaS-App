@@ -37,7 +37,7 @@ organizationStaffRouter.post("/", requireAuth, requireSameOrigin, requireOrganiz
     where: { email: parsed.data.email.toLowerCase() },
     select: { id: true },
   });
-  if (!user) throw new AppError(404, "USER_NOT_FOUND", "That person must create a FleetFlow account before they can be added.");
+  if (!user) throw new AppError(404, "USER_NOT_FOUND", "That person must create a DriveSuite account before they can be added.");
   const member = await getPrismaClient().organizationMember.create({
     data: { organizationId: organizationIdValue, userId: user.id, role: parsed.data.role },
     select: { id: true, role: true, createdAt: true, user: { select: { id: true, name: true, email: true } } },

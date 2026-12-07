@@ -11,7 +11,7 @@ interface HeaderOrganization {
 function Brand({ to = "/", light = false }: { to?: string; light?: boolean }) {
   return (
     <Link
-      aria-label="FleetFlow home"
+      aria-label="DriveSuite home"
       className="group flex shrink-0 items-center gap-2.5"
       to={to}
     >
@@ -39,7 +39,7 @@ function Brand({ to = "/", light = false }: { to?: string; light?: boolean }) {
           light ? "text-white" : "text-[#1f2937]"
         }`}
       >
-        fleetflow<span className="text-[#f97316]">.</span>
+        DriveSuite<span className="text-[#f97316]">.</span>
       </span>
     </Link>
   );
@@ -304,7 +304,7 @@ export function SiteFooter() {
           </p>
         </div>
         <div className="flex flex-col gap-2 border-t border-white/10 px-6 py-4 text-[11px] text-white/40 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-14">
-          <span>© {new Date().getFullYear()} FleetFlow</span>
+          <span>© {new Date().getFullYear()} DriveSuite</span>
           <span>Built for better rental journeys.</span>
         </div>
       </div>

@@ -63,7 +63,7 @@ function AuthShell({
             <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,18,32,.25)_0%,rgba(11,18,32,.3)_35%,rgba(11,18,32,.94)_100%)]" />
             <div className="relative z-10 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-black/15 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.17em] text-white/85 backdrop-blur">
               <span className="size-1.5 rounded-full bg-[#f97316]" />
-              FleetFlow · Rental, reimagined
+              DriveSuite · Rental, reimagined
             </div>
             <div className="relative z-10 max-w-xl">
               <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#f97316]">
@@ -99,7 +99,7 @@ function AuthShell({
               </p>
               {children}
               <p className="mt-7 border-t border-[#e2e8f0] pt-5 text-center text-sm text-[#64748b]">
-                {isRegister ? "Already have an account?" : "New to FleetFlow?"}{" "}
+                {isRegister ? "Already have an account?" : "New to DriveSuite?"}{" "}
                 <Link
                   className="font-bold text-[#c2410c] hover:underline"
                   to={isRegister ? "/login" : "/register"}
@@ -222,7 +222,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         {isRegister && (
           <fieldset className="space-y-2.5">
             <legend className="mb-2 text-sm font-medium text-[#1f2937]">
-              How will you use FleetFlow?
+              How will you use DriveSuite?
             </legend>
             <label
               className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition ${
