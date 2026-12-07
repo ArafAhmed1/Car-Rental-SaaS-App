@@ -11,6 +11,7 @@ import {
   BusinessStaffPage,
 } from "./dashboard/BusinessPages.js";
 import {
+  AllCarsPage,
   FleetManagementPage,
   FeaturedVehicleDiscovery,
   OrganizationStorefrontPage,
@@ -37,6 +38,7 @@ function App() {
       <Route element={<BusinessCustomersPage />} path="/dashboard/:orgSlug/customers" />
       <Route element={<BusinessStaffPage />} path="/dashboard/:orgSlug/staff" />
       <Route element={<FleetManagementPage />} path="/dashboard/:orgSlug/vehicles" />
+      <Route element={<AllCarsPage />} path="/cars" />
       <Route element={<OrganizationStorefrontPage />} path="/rent/:orgSlug" />
       <Route element={<VehicleListingPage />} path="/rent/:orgSlug/cars" />
       <Route

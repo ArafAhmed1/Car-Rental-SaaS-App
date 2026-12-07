@@ -88,6 +88,9 @@ test("home page is keyboard discoverable, accessible, and fits a phone viewport"
   await expect(
     page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Sign in" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "All cars" }),
+  ).toHaveAttribute("href", "/cars");
 
   const dimensions = await page.evaluate(() => ({
     documentWidth: document.documentElement.scrollWidth,
@@ -114,6 +117,100 @@ test("Explore fleets scrolls to the rental company directory", async ({ page }) 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await exploreLink.click();
   await expect(directory).toBeInViewport();
+});
+
+test("All cars lists vehicles from multiple rental companies", async ({ page }) => {
+  const organizations = [
+    {
+      id: "00000000-0000-4000-8000-000000000011",
+      name: "Airport Wheels",
+      slug: "airport-wheels",
+      description: null,
+      logoUrl: null,
+      address: "Uttara, Dhaka",
+      phone: null,
+      currency: "BDT",
+    },
+    {
+      id: "00000000-0000-4000-8000-000000000012",
+      name: "CityDrive",
+      slug: "citydrive",
+      description: null,
+      logoUrl: null,
+      address: "Gulshan, Dhaka",
+      phone: null,
+      currency: "BDT",
+    },
+  ];
+  const makeVehicle = (id: string, organizationId: string, make: string, model: string) => ({
+    id,
+    organizationId,
+    make,
+    model,
+    year: 2024,
+    description: null,
+    category: "SEDAN",
+    seats: 5,
+    transmission: "AUTOMATIC",
+    fuelType: "PETROL",
+    dailyRateMinor: 500000,
+    currency: "BDT",
+    pickupLocation: "Dhaka",
+    status: "AVAILABLE",
+    features: [],
+    images: [],
+    createdAt: "2025-01-01T00:00:00.000Z",
+    updatedAt: "2025-01-01T00:00:00.000Z",
+  });
+  await page.route("**/api/v1/public/vehicles?*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        vehicles: [
+          {
+            organization: organizations[0],
+            vehicle: makeVehicle(
+              "00000000-0000-4000-8000-000000000021",
+              organizations[0].id,
+              "Toyota",
+              "Corolla",
+            ),
+          },
+          {
+            organization: organizations[1],
+            vehicle: makeVehicle(
+              "00000000-0000-4000-8000-000000000022",
+              organizations[1].id,
+              "Honda",
+              "Civic",
+            ),
+          },
+        ],
+        page: 1,
+        pageSize: 12,
+        total: 2,
+        totalPages: 1,
+      }),
+    }),
+  );
+
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "All cars" }).click();
+
+  await expect(page).toHaveURL("/cars");
+  await expect(page.getByRole("heading", { level: 1, name: "All cars" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Airport Wheels", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "CityDrive", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View 2024 Toyota Corolla" })).toHaveAttribute(
+    "href",
+    "/rent/airport-wheels/cars/00000000-0000-4000-8000-000000000021",
+  );
+  await expect(page.getByRole("link", { name: "View 2024 Honda Civic" })).toHaveAttribute(
+    "href",
+    "/rent/citydrive/cars/00000000-0000-4000-8000-000000000022",
+  );
 });
 
 test("DriveSuite brand returns to the homepage from a rental company storefront", async ({ page }) => {

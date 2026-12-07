@@ -19,6 +19,7 @@ import {
   createVehicleRequestSchema,
   publicOrganizationListResponseSchema,
   publicOrganizationResponseSchema,
+  publicVehicleCatalogResponseSchema,
   publicVehicleDetailResponseSchema,
   publicVehicleListResponseSchema,
   updateVehicleRequestSchema,
@@ -117,9 +118,11 @@ function VehiclePhoto({
 function VehicleCard({
   vehicle,
   slug,
+  organizationName,
 }: {
   vehicle: VehicleResponse;
   slug: string;
+  organizationName?: string;
 }) {
   const title = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   return (
@@ -145,6 +148,14 @@ function VehicleCard({
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
+            {organizationName && (
+              <Link
+                className="text-[11px] font-semibold text-[#0e7490] hover:underline"
+                to={`/rent/${encodeURIComponent(slug)}`}
+              >
+                {organizationName}
+              </Link>
+            )}
             <p className="text-[11px] font-medium text-[#536b7b]">{vehicle.year} model</p>
             <h3 className="mt-1 text-xl font-semibold tracking-[-.03em] text-[#183b56]">{vehicle.make} {vehicle.model}</h3>
           </div>
@@ -943,6 +954,216 @@ export function VehicleListingPage() {
         )}
       </section>
     </PublicShell>
+  );
+}
+
+type CatalogVehicle = ReturnType<typeof publicVehicleCatalogResponseSchema.parse>["vehicles"][number];
+
+type CatalogFilters = {
+  search: string;
+  category: string;
+  location: string;
+  sort: "newest" | "price_asc" | "price_desc";
+};
+
+const emptyCatalogFilters: CatalogFilters = {
+  search: "",
+  category: "",
+  location: "",
+  sort: "newest",
+};
+
+export function AllCarsPage() {
+  const [filters, setFilters] = useState<CatalogFilters>(emptyCatalogFilters);
+  const [appliedFilters, setAppliedFilters] = useState<CatalogFilters>(emptyCatalogFilters);
+  const [vehicles, setVehicles] = useState<CatalogVehicle[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [busy, setBusy] = useState(true);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: "12",
+      sort: appliedFilters.sort,
+    });
+    if (appliedFilters.search.trim()) {
+      query.set("search", appliedFilters.search.trim());
+    }
+    if (appliedFilters.category) query.set("category", appliedFilters.category);
+    if (appliedFilters.location.trim()) {
+      query.set("location", appliedFilters.location.trim());
+    }
+
+    setBusy(true);
+    setMessage("");
+    void fetch(`/api/v1/public/vehicles?${query}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(await responseError(response));
+        return publicVehicleCatalogResponseSchema.parse(await response.json());
+      })
+      .then((result) => {
+        setVehicles(result.vehicles);
+        setTotal(result.total);
+        setTotalPages(result.totalPages);
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setVehicles([]);
+          setTotal(0);
+          setTotalPages(0);
+          setMessage(error instanceof Error ? error.message : "Cars could not be loaded.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setBusy(false);
+      });
+
+    return () => controller.abort();
+  }, [appliedFilters, page]);
+
+  function applyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAppliedFilters(filters);
+    setPage(1);
+  }
+
+  return (
+    <SiteLayout>
+      <main className="min-h-[70vh] bg-[#f2f9fb] text-[#183b56]">
+        <section className="mx-auto max-w-[1480px] px-4 py-10 sm:px-7 lg:px-10 lg:py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#0e7490]">
+                DriveSuite marketplace
+              </p>
+              <h1 className="mt-2 text-4xl font-semibold tracking-[-.055em]">
+                All cars
+              </h1>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#536b7b]">
+                Browse available cars from rental companies across DriveSuite.
+              </p>
+            </div>
+            <p className="text-sm text-[#536b7b]">
+              {total} available vehicle{total === 1 ? "" : "s"}
+            </p>
+          </div>
+
+          <form
+            className="mt-7 grid gap-3 border border-[#d2e5ea] bg-white p-4 shadow-[0_20px_55px_-44px_rgba(15,23,42,.28)] sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
+            onSubmit={applyFilters}
+          >
+            <label className="text-xs font-medium text-[#536b7b]">
+              Search make, model, or location
+              <input
+                className="mt-1.5 w-full rounded-none border border-[#d2e5ea] bg-[#eaf6f8] px-3.5 py-3 text-sm text-[#183b56] outline-none focus:border-[#06b6d4] focus:ring-4 focus:ring-[#06b6d4]/15"
+                onChange={(event) => setFilters({ ...filters, search: event.target.value })}
+                value={filters.search}
+              />
+            </label>
+            <label className="text-xs font-medium text-[#536b7b]">
+              Category
+              <select
+                className="mt-1.5 w-full rounded-none border border-[#d2e5ea] bg-[#eaf6f8] px-3.5 py-3 text-sm text-[#183b56] outline-none focus:border-[#06b6d4] focus:ring-4 focus:ring-[#06b6d4]/15"
+                onChange={(event) => setFilters({ ...filters, category: event.target.value })}
+                value={filters.category}
+              >
+                <option value="">All categories</option>
+                {vehicleCategorySchema.options.map((category) => (
+                  <option key={category} value={category}>{readable(category)}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs font-medium text-[#536b7b]">
+              Pickup location
+              <input
+                className="mt-1.5 w-full rounded-none border border-[#d2e5ea] bg-[#eaf6f8] px-3.5 py-3 text-sm text-[#183b56] outline-none focus:border-[#06b6d4] focus:ring-4 focus:ring-[#06b6d4]/15"
+                onChange={(event) => setFilters({ ...filters, location: event.target.value })}
+                value={filters.location}
+              />
+            </label>
+            <label className="text-xs font-medium text-[#536b7b]">
+              Sort by
+              <select
+                className="mt-1.5 w-full rounded-none border border-[#d2e5ea] bg-[#eaf6f8] px-3.5 py-3 text-sm text-[#183b56] outline-none focus:border-[#06b6d4] focus:ring-4 focus:ring-[#06b6d4]/15"
+                onChange={(event) => setFilters({
+                  ...filters,
+                  sort: event.target.value as CatalogFilters["sort"],
+                })}
+                value={filters.sort}
+              >
+                <option value="newest">Recently added</option>
+                <option value="price_asc">Price: low to high</option>
+                <option value="price_desc">Price: high to low</option>
+              </select>
+            </label>
+            <button
+              className="rounded-none bg-[#123b5d] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#183b56] sm:col-span-2 lg:col-span-4"
+              type="submit"
+            >
+              Find cars
+            </button>
+          </form>
+
+          {message && (
+            <p aria-live="polite" className="mt-5 text-sm text-rose-700" role="alert">
+              {message}
+            </p>
+          )}
+          {busy ? (
+            <div aria-label="Loading cars" className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((item) => (
+                <div className="h-80 animate-pulse rounded-none bg-[#cffafe]" key={item} />
+              ))}
+            </div>
+          ) : message ? null : vehicles.length === 0 ? (
+            <div className="mt-7 border border-dashed border-[#d2e5ea] bg-white p-10 text-center">
+              <h2 className="font-semibold">No cars match those filters</h2>
+              <p className="mt-2 text-sm text-[#536b7b]">
+                Try removing a filter or broadening your search.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {vehicles.map(({ organization, vehicle }) => (
+                  <VehicleCard
+                    key={vehicle.id}
+                    organizationName={organization.name}
+                    slug={organization.slug}
+                    vehicle={vehicle}
+                  />
+                ))}
+              </div>
+              <nav aria-label="Vehicle pages" className="mt-8 flex justify-center gap-3">
+                <button
+                  className="rounded-none border border-[#d2e5ea] bg-white px-4 py-2 text-sm disabled:opacity-50"
+                  disabled={page <= 1}
+                  onClick={() => setPage((current) => current - 1)}
+                  type="button"
+                >
+                  Previous
+                </button>
+                <span className="self-center text-sm text-[#536b7b]">
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  className="rounded-none border border-[#d2e5ea] bg-white px-4 py-2 text-sm disabled:opacity-50"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((current) => current + 1)}
+                  type="button"
+                >
+                  Next
+                </button>
+              </nav>
+            </>
+          )}
+        </section>
+      </main>
+    </SiteLayout>
   );
 }
 

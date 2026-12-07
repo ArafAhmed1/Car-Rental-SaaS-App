@@ -7,6 +7,7 @@ import {
   getPublicVehicle,
   listPublicOrganizationVehicles,
   listPublicOrganizations,
+  listPublicVehicles,
 } from "../vehicles/vehicle.service.js";
 
 export const storefrontRouter = Router();
@@ -57,6 +58,10 @@ storefrontRouter.get(
     );
   },
 );
+
+storefrontRouter.get("/vehicles", async (request, response) => {
+  response.json(await listPublicVehicles(parseListQuery(request.query)));
+});
 
 storefrontRouter.get("/vehicles/:vehicleId", async (request, response) => {
   response.json(await getPublicVehicle(parseVehicleId(request.params.vehicleId)));

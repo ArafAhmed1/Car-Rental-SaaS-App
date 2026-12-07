@@ -149,6 +149,12 @@ describe("authentication API", () => {
     expect(invalidFilter.status).toBe(400);
     expect(invalidFilter.body.error.code).toBe("INVALID_REQUEST");
 
+    const invalidCatalogFilter = await request(app).get(
+      "/api/v1/public/vehicles?category=spaceship",
+    );
+    expect(invalidCatalogFilter.status).toBe(400);
+    expect(invalidCatalogFilter.body.error.code).toBe("INVALID_REQUEST");
+
     const invalidId = await request(app).get(
       "/api/v1/public/vehicles/not-a-uuid",
     );

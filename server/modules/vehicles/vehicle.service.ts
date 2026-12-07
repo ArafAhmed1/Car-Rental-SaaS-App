@@ -35,6 +35,15 @@ const organizationSelect = {
   currency: true,
 } satisfies Prisma.OrganizationSelect;
 
+const publicVehicleInclude = {
+  ...vehicleInclude,
+  organization: { select: organizationSelect },
+} satisfies Prisma.VehicleInclude;
+
+type PublicVehicleWithOrganization = Prisma.VehicleGetPayload<{
+  include: typeof publicVehicleInclude;
+}>;
+
 function toVehicleResponse(vehicle: VehicleWithImages): VehicleResponse {
   const parsedFeatures = vehicleFeaturesSchema.safeParse(vehicle.features);
   if (!parsedFeatures.success) {
@@ -369,6 +378,35 @@ export async function listPublicOrganizationVehicles(
   return {
     organization: toPublicOrganization(organization),
     ...listResponse(vehicles, total, query),
+  };
+}
+
+export async function listPublicVehicles(query: VehicleListQuery) {
+  const db = getPrismaClient();
+  const where = {
+    ...vehicleWhereForList(query),
+    status: "AVAILABLE" as const,
+  };
+  const [vehicles, total] = await Promise.all([
+    db.vehicle.findMany({
+      where,
+      include: publicVehicleInclude,
+      orderBy: vehicleOrderBy(query.sort),
+      ...pagination(query),
+    }),
+    db.vehicle.count({ where }),
+  ]);
+  return {
+    vehicles: vehicles.map(
+      ({ organization, ...vehicle }: PublicVehicleWithOrganization) => ({
+        organization: toPublicOrganization(organization),
+        vehicle: toVehicleResponse(vehicle),
+      }),
+    ),
+    page: query.page,
+    pageSize: query.pageSize,
+    total,
+    totalPages: Math.ceil(total / query.pageSize),
   };
 }
 

@@ -167,6 +167,17 @@ export const publicVehicleListResponseSchema = z.object({
   totalPages: z.number().int(),
 });
 
+export const publicVehicleCatalogResponseSchema = z.object({
+  vehicles: z.array(z.object({
+    organization: publicOrganizationSchema,
+    vehicle: vehicleResponseSchema,
+  })),
+  page: z.number().int(),
+  pageSize: z.number().int(),
+  total: z.number().int(),
+  totalPages: z.number().int(),
+});
+
 export const publicVehicleDetailResponseSchema = z.object({
   organization: publicOrganizationSchema,
   vehicle: vehicleResponseSchema,

@@ -113,6 +113,9 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
             <Link className={navLinkClass} to={exploreHref}>
               {organization ? "Browse cars" : "Explore fleets"}
             </Link>
+            <Link className={navLinkClass} to="/cars">
+              All cars
+            </Link>
             {!organization && (
               <Link className={navLinkClass} to={businessHref}>
                 {businessLabel}
@@ -235,6 +238,9 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
             >
               <Link className="flex rounded-none px-4 py-3 text-sm font-semibold text-[#183b56] hover:bg-[#eaf6f8]" onClick={closeMenus} to={exploreHref}>
                 {organization ? "Browse cars" : "Explore fleets"}
+              </Link>
+              <Link className="flex rounded-none px-4 py-3 text-sm font-semibold text-[#183b56] hover:bg-[#eaf6f8]" onClick={closeMenus} to="/cars">
+                All cars
               </Link>
               {!organization && (
                 <Link className="flex rounded-none px-4 py-3 text-sm font-semibold text-[#183b56] hover:bg-[#eaf6f8]" onClick={closeMenus} to={businessHref}>
