@@ -306,7 +306,7 @@ export function SiteFooter() {
             <Link className="transition hover:text-white" to="/dashboard">Business workspace</Link>
           </div>
           <p className="text-[11px] text-white/45">
-            Demo payments only · no real transactions
+            Sandbox and demo payments only · no real transactions
           </p>
         </div>
         <div className="flex flex-col gap-2 border-t border-white/10 px-6 py-4 text-[11px] text-white/40 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-14">

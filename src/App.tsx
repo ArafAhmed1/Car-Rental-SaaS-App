@@ -259,7 +259,7 @@ function RentalFaqSection() {
     {
       question: "Is the checkout a real payment?",
       answer:
-        "No. DriveSuite is a portfolio demonstration and checkout only simulates payment outcomes. It does not collect card details or charge real money.",
+        "SSLCommerz checkout is restricted to its sandbox, so test transactions do not charge real money. Payment details are entered on SSLCommerz's hosted page, never in DriveSuite. A separate mock checkout is also available for demonstrations.",
     },
     {
       question: "Can I cancel a reservation?",

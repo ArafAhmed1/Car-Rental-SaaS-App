@@ -1412,11 +1412,13 @@ function localDateTimeInput(value: string | null): string {
 
 export function CustomerBookingsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [bookings, setBookings] = useState<Array<Record<string, unknown>>>([]);
   const [message, setMessage] = useState("Loading your bookings…");
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [comments, setComments] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState("");
+  const paymentResult = new URLSearchParams(location.search).get("payment");
 
   async function loadBookings(signal?: AbortSignal) {
     const response = await fetchWithSession("/api/v1/me/bookings", { signal });
@@ -1464,6 +1466,7 @@ export function CustomerBookingsPage() {
         <header className="flex items-center justify-between gap-4"><Link className="text-sm text-[#0e7490] hover:underline" to="/">← DriveSuite</Link><Link className="text-sm font-semibold text-[#0e7490] hover:underline" to="/dashboard">Business workspace</Link></header>
         <h1 className="mt-5 text-3xl font-semibold">Your bookings</h1>
         <p className="mt-2 text-sm text-[#536b7b]">View your reservations, cancel eligible bookings, and review completed rentals.</p>
+        {paymentResult === "unverified" && <p aria-live="polite" className="mt-5 rounded-none bg-amber-50 p-4 text-sm text-amber-950" role="status">We could not verify the payment status yet. Check the booking status below before trying again.</p>}
         {message && <p aria-live="polite" className="mt-6 rounded-none bg-white p-5 text-sm text-[#536b7b]" role="status">{message}</p>}
         <div className="mt-6 space-y-3">
           {bookings.map((booking) => {
@@ -1471,14 +1474,14 @@ export function CustomerBookingsPage() {
             const organization = booking.organization as { name: string };
             const payments = booking.payments as Array<{ status: string }>;
             const review = booking.review as { rating: number; comment: string } | null;
-            const checkoutAvailable = booking.status === "PENDING_PAYMENT" && payments.some((payment) => payment.status === "INITIATED" || payment.status === "PENDING");
+            const checkoutAvailable = booking.status === "PENDING_PAYMENT" && payments.some((payment) => ["INITIATED", "PENDING", "FAILED", "CANCELLED"].includes(payment.status));
             const canCancel = (booking.status === "PENDING_PAYMENT" || booking.status === "CONFIRMED") && new Date(String(booking.startAt)) > new Date();
             return (
               <article className="rounded-none border border-[#d2e5ea] bg-white p-5" key={String(booking.id)}>
                 <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">{vehicle.year} {vehicle.make} {vehicle.model}</h2><p className="mt-1 text-sm text-[#536b7b]">{organization.name}</p></div><span className="rounded-full bg-[#cffafe] px-3 py-1 text-xs font-medium">{String(booking.status).replaceAll("_", " ")}</span></div>
                 <p className="mt-4 text-sm text-[#536b7b]">{new Date(String(booking.startAt)).toLocaleString()} → {new Date(String(booking.endAt)).toLocaleString()}</p>
                 <p className="mt-2 text-sm font-semibold">{priceLabel(Number(booking.totalMinor), String(booking.currency))} · {String(booking.billableDays)} billable days</p>
-                <div className="mt-4 flex flex-wrap gap-2"><Link className="inline-flex rounded-sm border border-[#d2e5ea] px-4 py-2.5 text-sm font-semibold text-[#0e7490]" to={`/customer/bookings/${String(booking.id)}`}>Booking details</Link>{checkoutAvailable && <Link className="inline-flex rounded-sm bg-[#123b5d] px-4 py-2.5 text-sm font-semibold text-white" to={`/checkout/${String(booking.id)}`}>Continue to demo checkout</Link>}{canCancel && <button className="rounded-sm border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700" disabled={busyId === booking.id} onClick={() => void performBookingAction(String(booking.id), "cancel")} type="button">{busyId === booking.id ? "Updating…" : "Cancel booking"}</button>}</div>
+                <div className="mt-4 flex flex-wrap gap-2"><Link className="inline-flex rounded-sm border border-[#d2e5ea] px-4 py-2.5 text-sm font-semibold text-[#0e7490]" to={`/customer/bookings/${String(booking.id)}`}>Booking details</Link>{checkoutAvailable && <Link className="inline-flex rounded-sm bg-[#123b5d] px-4 py-2.5 text-sm font-semibold text-white" to={`/checkout/${String(booking.id)}`}>Continue to checkout</Link>}{canCancel && <button className="rounded-sm border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700" disabled={busyId === booking.id} onClick={() => void performBookingAction(String(booking.id), "cancel")} type="button">{busyId === booking.id ? "Updating…" : "Cancel booking"}</button>}</div>
                 {review ? <p className="mt-4 rounded-sm bg-[#f2f9fb] p-3 text-sm text-[#536b7b]">Your review: {"★".repeat(review.rating)}{review.comment ? ` · ${review.comment}` : ""}</p> : booking.status === "COMPLETED" ? <form className="mt-5 grid gap-3 border-t border-[#d2e5ea] pt-4 sm:grid-cols-[140px_1fr_auto] sm:items-end" onSubmit={(event) => { event.preventDefault(); void performBookingAction(String(booking.id), "review"); }}><label className="text-sm font-medium">Rating<select className="mt-1 block w-full rounded-sm border border-[#d2e5ea] bg-white px-3 py-2" onChange={(event) => setRatings((current) => ({ ...current, [String(booking.id)]: Number(event.target.value) }))} value={ratings[String(booking.id)] ?? 5}>{[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} / 5</option>)}</select></label><label className="text-sm font-medium">Review (optional)<input className="mt-1 block w-full rounded-sm border border-[#d2e5ea] px-3 py-2" maxLength={1000} onChange={(event) => setComments((current) => ({ ...current, [String(booking.id)]: event.target.value }))} value={comments[String(booking.id)] ?? ""} /></label><button className="rounded-sm bg-[#123b5d] px-4 py-2.5 text-sm font-semibold text-white" disabled={busyId === booking.id} type="submit">Submit review</button></form> : null}
               </article>
             );

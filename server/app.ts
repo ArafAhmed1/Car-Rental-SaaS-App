@@ -28,6 +28,7 @@ if (process.env.VERCEL === "1") {
 }
 
 app.use(express.json({ limit: "64kb" }));
+app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 app.use(cookieParser());
 
 app.use("/api/v1/auth", authRouter);

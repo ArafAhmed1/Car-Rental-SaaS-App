@@ -1,10 +1,17 @@
-import type { DemoPaymentOutcome } from "../../../shared/payments.js";
+import type {
+  DemoPaymentOutcome,
+  SslCheckoutDetails,
+} from "../../../shared/payments.js";
 
 export interface CreateCheckoutInput {
   bookingId: string;
+  paymentId: string;
   amountMinor: number;
   currency: string;
   customerId: string;
+  customerName?: string;
+  customerEmail?: string;
+  billingDetails?: SslCheckoutDetails;
 }
 
 export interface CheckoutSession {

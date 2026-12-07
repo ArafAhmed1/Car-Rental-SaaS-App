@@ -80,7 +80,7 @@ test("home page is keyboard discoverable, accessible, and fits a phone viewport"
 
   await expect(page.getByRole("heading", { level: 1, name: /take the scenic/i })).toBeVisible();
   await expect(page.getByRole("link", { name: "Join" })).toHaveAttribute("href", "/register");
-  await expect(page.getByText("Demo payments only · no real transactions")).toBeVisible();
+  await expect(page.getByText("Sandbox and demo payments only · no real transactions")).toBeVisible();
 
   await page.keyboard.press("Tab");
   await expect(page.getByRole("banner").getByRole("link", { name: "DriveSuite home" })).toBeFocused();
@@ -317,6 +317,71 @@ test("rental business signup saves its type and opens workspace setup", async ({
   await expect(page.getByRole("heading", { name: "Welcome, Rental Owner" })).toBeVisible();
   await expect(page.getByLabel("Business name")).toBeVisible();
   expect(registeredAccountType()).toBe("RENTAL_BUSINESS");
+});
+
+test("Google sign-in appears when the server enables the provider", async ({ page }) => {
+  await page.route("**/api/v1/auth/providers", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ google: true }),
+  }));
+  await page.route("**/api/v1/auth/me", (route) => route.fulfill({ status: 401 }));
+  await page.route("**/api/v1/auth/refresh", (route) => route.fulfill({ status: 401 }));
+
+  await page.goto("/login");
+
+  await expect(page.getByRole("link", { name: "Continue with Google" }))
+    .toHaveAttribute("href", "/api/v1/auth/oauth/google");
+});
+
+test("SSLCommerz sandbox checkout collects billing contact and redirects to hosted payment", async ({ page }) => {
+  let submittedDetails: Record<string, unknown> | undefined;
+  await page.route("**/api/v1/auth/me", (route) => route.fulfill({ status: 401 }));
+  await page.route("**/api/v1/auth/refresh", (route) => route.fulfill({ status: 401 }));
+  await page.route("**/api/v1/payments/provider", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ provider: "sslcommerz" }),
+  }));
+  await page.route("**/api/v1/bookings/*/checkout", async (route) => {
+    submittedDetails = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        checkout: {
+          bookingId: "7d17db86-7d50-49ab-a847-c10375256e67",
+          paymentId: "a0b27a17-3743-4fdb-9a65-2c2d47f8032d",
+          provider: "sslcommerz",
+          checkoutUrl: "https://sandbox.sslcommerz.com/gwprocess/v4/gw.php?Q=e2e",
+          amountMinor: 125050,
+          currency: "BDT",
+          status: "PENDING",
+        },
+      }),
+    });
+  });
+  await page.route("https://sandbox.sslcommerz.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "text/html", body: "Sandbox checkout reached" }),
+  );
+
+  await page.goto("/checkout/7d17db86-7d50-49ab-a847-c10375256e67");
+  await page.getByLabel("Phone number").fill("+8801712345678");
+  await page.getByLabel("Billing address").fill("12 Example Road");
+  await page.getByLabel("City").fill("Dhaka");
+  await page.getByLabel("Postcode").fill("1207");
+  await page.getByRole("button", { name: "Continue to SSLCommerz Sandbox" }).click();
+  await expect(page.getByText("Booking total")).toBeVisible();
+  await page.getByRole("button", { name: "Proceed to SSLCommerz Sandbox" }).click();
+
+  await expect(page).toHaveURL(/https:\/\/sandbox\.sslcommerz\.com\/gwprocess/);
+  await expect(page.getByText("Sandbox checkout reached")).toBeVisible();
+  expect(submittedDetails).toEqual({
+    phone: "+8801712345678",
+    address: "12 Example Road",
+    city: "Dhaka",
+    postcode: "1207",
+  });
 });
 
 test("login and registration expose labelled fields and clear validation", async ({ page }) => {

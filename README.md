@@ -3,7 +3,7 @@
 DriveSuite is a multi-tenant car-rental SaaS built with React, Vite, Tailwind
 CSS, an Express API, PostgreSQL on Neon, and Prisma. It includes authentication,
 organization and staff management, public rental fleets, availability checks,
-reservations, demo checkout, customer bookings, reviews, and business dashboards.
+reservations, sandbox and demo checkout, customer bookings, reviews, and business dashboards.
 
 ## Requirements
 
@@ -83,24 +83,31 @@ endpoint does not require the database.
   with an `INITIATED` payment record and expires unless a later payment phase
   completes it.
 
-## Demo checkout
+## Checkout
 
-- Checkout is a simulation labelled **DEMO PAYMENT — NO REAL MONEY IS CHARGED**.
-- Customers can choose a simulated success, failure, or cancellation. No card
-  number, expiration date, or security code is requested or stored.
-- The server checks payment ownership and amount/currency, records each mock
-  event with a unique server-generated ID, and confirms a booking only after a
-  verified simulated success.
-- Mock completion is enabled only when `PAYMENT_PROVIDER=mock` and
-  `ALLOW_MOCK_PAYMENTS=true`; set these only for a demo environment.
-- No live payment provider is configured or required.
+- `PAYMENT_PROVIDER=mock` uses a simulation labelled
+  **DEMO PAYMENT — NO REAL MONEY IS CHARGED**. Enable it only with
+  `ALLOW_MOCK_PAYMENTS=true`.
+- `PAYMENT_PROVIDER=sslcommerz` redirects customers to SSLCommerz's hosted
+  sandbox page. This integration is sandbox-only and cannot charge real money.
+  SSLCommerz collects payment credentials; DriveSuite never handles card
+  numbers or security codes.
+- SSLCommerz requires store sandbox credentials, BDT bookings between BDT 10
+  and BDT 500,000, and a public HTTPS `APP_URL` so its callbacks can reach the
+  app. Customers enter a phone number and billing address for that checkout;
+  these details are sent to SSLCommerz but are not stored in DriveSuite.
+- IPN and browser callbacks are checked against the SSLCommerz transaction
+  validation API. Booking confirmation depends on the verified transaction,
+  amount, currency, risk status, and active reservation hold.
+- Apply the new nullable `payments.checkout_url` column with
+  `npm run db:deploy` before enabling SSLCommerz.
 
 ## Business dashboard and customer bookings
 
 - Business workspaces provide a database-backed overview, reservation list and
   status management, and a customer directory limited to people who booked
-  that organization. Revenue is displayed by currency and counts only
-  successful demo payment records.
+  that organization. Revenue is displayed by currency and counts successful
+  payment records.
 - Booking progress follows server rules: confirmed bookings can start after
   pickup, active bookings can be completed after return, and pending or
   confirmed bookings may be cancelled before pickup. Customers can cancel only
@@ -192,7 +199,8 @@ flowchart LR
   Browser -->|same-origin /api/v1| Express[Express API function]
   Express -->|Prisma + pg adapter| Neon[(Neon PostgreSQL)]
   Express --> Auth[JWT access and rotating refresh cookies]
-  Express --> Payment[Mock payment provider]
+  Express --> Payment[Mock or SSLCommerz sandbox]
+  Payment -->|validated callback and IPN| Express
 ```
 
 The Vite build is served as static assets. `api/index.ts` exports the same
@@ -226,13 +234,19 @@ environment you use:
 - `APP_URL`: the full public origin of this deployment, such as
   `https://drivesuite.example` (no trailing path). This controls same-origin
   checks and OAuth redirects.
-- `PAYMENT_PROVIDER=mock` and `ALLOW_MOCK_PAYMENTS=true` only when enabling the
-  clearly labelled demo checkout. No real payment provider is connected.
+- `PAYMENT_PROVIDER=mock` and `ALLOW_MOCK_PAYMENTS=true` for the demo checkout,
+  or `PAYMENT_PROVIDER=sslcommerz` with sandbox credentials for SSLCommerz.
+- `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`: sandbox store
+  credentials from the SSLCommerz sandbox portal.
+- `SSLCOMMERZ_IS_SANDBOX=true`; live SSLCommerz endpoints are intentionally not
+  supported.
 
-For optional Google sign-in, configure the client ID and secret as server-only
-variables, set `GOOGLE_REDIRECT_URI` to
+For Google sign-in, set the server-only `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET`, set `GOOGLE_REDIRECT_URI` to
 `<APP_URL>/api/v1/auth/oauth/google/callback`, and register that exact callback
-with Google. Email and password work without Google configuration.
+with Google. For local auth testing, use the local API origin in the redirect
+URI and register it in the Google OAuth client. Email and password continue to
+work without Google configuration.
 
 The local app is configured to write to production, which already contains the
 demo fleet catalog. Do not run integration tests or demo seeding against it.
@@ -246,5 +260,5 @@ database credentials and JWT/OIDC secrets server-side; never prefix them with
 `VITE_`.
 
 This is a non-commercial portfolio demonstration. A Vercel Hobby deployment
-is not intended for a commercial rental business. Payment flows will be clearly
-labelled simulations; no real card details are collected.
+is not intended for a commercial rental business. SSLCommerz stays in sandbox
+mode; payment information is entered only on its hosted page.

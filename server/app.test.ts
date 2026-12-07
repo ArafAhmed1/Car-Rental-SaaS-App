@@ -164,6 +164,28 @@ describe("authentication API", () => {
 
 });
 
+describe("SSLCommerz callback endpoints", () => {
+  it("accepts an IPN without transaction details without reaching the payment database", async () => {
+    const response = await request(app)
+      .post("/api/v1/payments/sslcommerz/ipn")
+      .type("form")
+      .send({});
+
+    expect(response.status).toBe(202);
+    expect(response.body).toEqual({ received: true, verified: false });
+  });
+
+  it("redirects browser callbacks with missing validation data without confirming payment", async () => {
+    const response = await request(app)
+      .post("/api/v1/payments/sslcommerz/success")
+      .type("form")
+      .send({});
+
+    expect(response.status).toBe(303);
+    expect(response.headers.location).toContain("/customer/bookings?payment=unverified");
+  });
+});
+
 describe("unknown routes", () => {
   it("returns a consistent error for unknown routes", async () => {
     const response = await request(app).get("/api/v1/missing");
