@@ -16,7 +16,7 @@ function Brand({ to = "/", light = false }: { to?: string; light?: boolean }) {
       to={to}
     >
       <span
-        className={`grid size-10 place-items-center rounded-none transition ${
+        className={`grid size-10 place-items-center rounded-lg transition ${
           light
             ? "bg-[#06b6d4] text-[#123b5d] group-hover:bg-white"
             : "bg-[#123b5d] text-white group-hover:bg-[#183b56]"
@@ -83,7 +83,7 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
   }
 
   const navLinkClass =
-    "border-b-2 border-transparent px-4 py-2.5 text-[13px] font-semibold text-[#536b7b] transition hover:border-[#0891b2] hover:text-[#123b5d]";
+    "rounded-lg border-b-2 border-transparent px-4 py-2.5 text-[13px] font-semibold text-[#536b7b] transition hover:border-[#0891b2] hover:bg-[#eaf6f8] hover:text-[#123b5d]";
 
   return (
     <header className="site-header sticky top-0 z-40">
@@ -135,7 +135,7 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
                   My bookings
                 </Link>
                 <Link
-                  className="hidden bg-[#123b5d] px-4 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#183b56] sm:inline-flex"
+                  className="hidden rounded-lg bg-[#123b5d] px-4 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#183b56] sm:inline-flex"
                   to={workspaceHref}
                 >
                   Workspace
@@ -198,7 +198,7 @@ export function SiteHeader({ organization }: { organization?: HeaderOrganization
                   Sign in
                 </Link>
                 <Link
-                  className="bg-[#06b6d4] px-3.5 py-2.5 text-[12px] font-bold text-[#123b5d] transition hover:bg-[#0891b2] sm:px-4 sm:text-[13px]"
+                  className="rounded-lg bg-[#06b6d4] px-3.5 py-2.5 text-[12px] font-bold text-[#123b5d] transition hover:bg-[#0891b2] sm:px-4 sm:text-[13px]"
                   state={{ returnTo }}
                   to="/register"
                 >

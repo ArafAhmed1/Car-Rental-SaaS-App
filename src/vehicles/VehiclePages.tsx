@@ -224,10 +224,11 @@ export function StorefrontDirectory({
 
   return (
     <section
-      className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20"
+      className="w-full scroll-mt-24 bg-white"
       id="rental-companies"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#536b7b]">
             Hand-picked local partners
@@ -312,6 +313,7 @@ export function StorefrontDirectory({
           ))}
         </div>
       )}
+      </div>
     </section>
   );
 }

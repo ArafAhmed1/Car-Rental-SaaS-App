@@ -22,6 +22,14 @@ body {
   background: #f2f9fb;
 }
 
+button.rounded-none,
+input.rounded-none,
+select.rounded-none,
+textarea.rounded-none,
+a.rounded-none:not(.group) {
+  border-radius: 0.75rem;
+}
+
 .marketplace-page {
   background-color: #f2f9fb;
   background-image:

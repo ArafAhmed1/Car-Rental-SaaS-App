@@ -272,7 +272,7 @@ function RentalFaqSection() {
   ];
 
   return (
-    <section className="py-16 sm:py-20">
+    <section className="w-full bg-white py-16 sm:py-20">
       <div className="mx-auto grid max-w-[1280px] gap-9 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-16 lg:px-12">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#0e7490]">
