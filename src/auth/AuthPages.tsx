@@ -124,6 +124,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [googleProviderLoading, setGoogleProviderLoading] = useState(true);
   const [accountType, setAccountType] = useState<AccountType>("CUSTOMER");
   const isRegister = mode === "register";
   const returnTo = safeAuthReturnPath(location.state);
@@ -145,6 +146,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       .catch(() => {
         if (active) {
           setGoogleEnabled(false);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setGoogleProviderLoading(false);
         }
       });
 
@@ -337,25 +343,36 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         <span className="h-px flex-1 bg-[#d2e5ea]" />
       </div>
       {googleEnabled ? (
-          <a
-            className="flex w-full items-center justify-center rounded-none border border-[#d2e5ea] bg-white px-4 py-3.5 text-sm font-semibold text-[#183b56] transition hover:bg-[#eaf6f8]"
-            href={
-              isRegister
-                ? `/api/v1/auth/oauth/google?accountType=${accountType}`
-                : "/api/v1/auth/oauth/google"
-            }
-          >
-            Continue with Google
-          </a>
+        <a
+          className="relative flex min-h-12 w-full items-center justify-center rounded-md border border-[#dadce0] bg-white px-12 text-[15px] font-semibold text-[#202124] shadow-sm transition hover:bg-[#f8faff] hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285f4]"
+          href={
+            isRegister
+              ? `/api/v1/auth/oauth/google?accountType=${accountType}`
+              : "/api/v1/auth/oauth/google"
+          }
+        >
+          <GoogleMark />
+          <span>Continue with Google</span>
+        </a>
+      ) : googleProviderLoading ? (
+        <button
+          className="relative flex min-h-12 w-full items-center justify-center rounded-md border border-[#dadce0] bg-white px-12 text-sm font-medium text-[#3c4043] opacity-70"
+          disabled
+          type="button"
+        >
+          <GoogleMark />
+          <span>Loading Google sign-in…</span>
+        </button>
       ) : (
         <div>
           <button
             aria-describedby="google-oauth-unavailable"
-            className="flex w-full cursor-not-allowed items-center justify-center rounded-none border border-[#d2e5ea] bg-white px-4 py-3.5 text-sm font-semibold text-[#536b7b] opacity-70"
+            className="relative flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-md border border-[#dadce0] bg-white px-12 text-sm font-medium text-[#3c4043] opacity-70"
             disabled
             type="button"
           >
-            Continue with Google
+            <GoogleMark />
+            <span>Continue with Google</span>
           </button>
           <p className="mt-2 text-center text-xs text-[#536b7b]" id="google-oauth-unavailable">
             Google sign-in is unavailable until OAuth credentials are configured.
@@ -363,6 +380,33 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </div>
       )}
     </AuthShell>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="absolute left-4 size-5"
+      viewBox="0 0 48 48"
+    >
+      <path
+        d="M43.611 20.083H42V20H24v8h11.303C33.653 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
+        fill="#4285F4"
+      />
+      <path
+        d="M6.306 14.691 13 19.6C14.79 15.15 19.04 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"
+        fill="#EA4335"
+      />
+      <path
+        d="M24 44c5.155 0 9.479-1.708 12.637-4.635l-7.73-6.008C26.752 34.74 25.43 35 24 35c-5.2 0-9.62-3.31-11.28-7.93l-7.98 6.18C8.55 39.78 15.75 44 24 44z"
+        fill="#34A853"
+      />
+      <path
+        d="M12.72 27.07A12.6 12.6 0 0 1 12 24c0-1.06.14-2.09.4-3.07l-7.98-6.19A19.9 19.9 0 0 0 4 24c0 3.84.92 7.46 2.56 10.72l6.16-7.65z"
+        fill="#FBBC05"
+      />
+    </svg>
   );
 }
 

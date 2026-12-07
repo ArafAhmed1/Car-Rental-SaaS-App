@@ -319,7 +319,7 @@ test("rental business signup saves its type and opens workspace setup", async ({
   expect(registeredAccountType()).toBe("RENTAL_BUSINESS");
 });
 
-test("Google sign-in appears when the server enables the provider", async ({ page }) => {
+test("Google sign-in and signup use the branded provider button when enabled", async ({ page }) => {
   await page.route("**/api/v1/auth/providers", (route) => route.fulfill({
     status: 200,
     contentType: "application/json",
@@ -330,8 +330,17 @@ test("Google sign-in appears when the server enables the provider", async ({ pag
 
   await page.goto("/login");
 
+  const googleLink = page.getByRole("link", { name: "Continue with Google" });
+  await expect(googleLink).toHaveAttribute("href", "/api/v1/auth/oauth/google");
+  await expect(googleLink).toHaveClass(/rounded-md/);
+  await expect(googleLink.locator("span")).toHaveCSS("color", "rgb(32, 33, 36)");
+  await expect(googleLink.locator("span")).toHaveCSS("font-weight", "600");
+  await expect(googleLink.locator("svg")).toBeVisible();
+
+  await page.goto("/register");
+  await page.getByRole("radio", { name: /I run a rental business/ }).check();
   await expect(page.getByRole("link", { name: "Continue with Google" }))
-    .toHaveAttribute("href", "/api/v1/auth/oauth/google");
+    .toHaveAttribute("href", "/api/v1/auth/oauth/google?accountType=RENTAL_BUSINESS");
 });
 
 test("Google sign-in remains visible but disabled until OAuth credentials are configured", async ({ page }) => {
