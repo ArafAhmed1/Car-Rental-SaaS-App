@@ -334,6 +334,19 @@ test("Google sign-in appears when the server enables the provider", async ({ pag
     .toHaveAttribute("href", "/api/v1/auth/oauth/google");
 });
 
+test("Google sign-in remains visible but disabled until OAuth credentials are configured", async ({ page }) => {
+  await page.route("**/api/v1/auth/providers", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ google: false }),
+  }));
+  await page.goto("/register");
+
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
+  await expect(page.getByText("Google sign-in is unavailable until OAuth credentials are configured."))
+    .toBeVisible();
+});
+
 test("SSLCommerz sandbox checkout collects billing contact and redirects to hosted payment", async ({ page }) => {
   let submittedDetails: Record<string, unknown> | undefined;
   await page.route("**/api/v1/auth/me", (route) => route.fulfill({ status: 401 }));

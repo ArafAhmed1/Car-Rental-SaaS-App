@@ -331,13 +331,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </button>
       </form>
 
-      {googleEnabled && (
-        <>
-          <div className="my-5 flex items-center gap-3 text-xs text-[#536b7b]">
-            <span className="h-px flex-1 bg-[#d2e5ea]" />
-            OR
-            <span className="h-px flex-1 bg-[#d2e5ea]" />
-          </div>
+      <div className="my-5 flex items-center gap-3 text-xs text-[#536b7b]">
+        <span className="h-px flex-1 bg-[#d2e5ea]" />
+        OR
+        <span className="h-px flex-1 bg-[#d2e5ea]" />
+      </div>
+      {googleEnabled ? (
           <a
             className="flex w-full items-center justify-center rounded-none border border-[#d2e5ea] bg-white px-4 py-3.5 text-sm font-semibold text-[#183b56] transition hover:bg-[#eaf6f8]"
             href={
@@ -348,7 +347,20 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           >
             Continue with Google
           </a>
-        </>
+      ) : (
+        <div>
+          <button
+            aria-describedby="google-oauth-unavailable"
+            className="flex w-full cursor-not-allowed items-center justify-center rounded-none border border-[#d2e5ea] bg-white px-4 py-3.5 text-sm font-semibold text-[#536b7b] opacity-70"
+            disabled
+            type="button"
+          >
+            Continue with Google
+          </button>
+          <p className="mt-2 text-center text-xs text-[#536b7b]" id="google-oauth-unavailable">
+            Google sign-in is unavailable until OAuth credentials are configured.
+          </p>
+        </div>
       )}
     </AuthShell>
   );
