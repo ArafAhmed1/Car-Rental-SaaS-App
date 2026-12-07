@@ -82,35 +82,35 @@ function LandingPage() {
       <SiteHeader />
       <main className="marketplace-page min-h-screen overflow-hidden text-[#183b56]">
         <section className="w-full">
-          <div className="relative isolate mb-0 flex min-h-[580px] w-full overflow-hidden rounded-none bg-[#123b5d] sm:min-h-[650px] lg:min-h-[690px]">
+          <div className="relative isolate mb-0 flex min-h-[580px] w-full overflow-hidden rounded-none bg-[#080b10] sm:min-h-[650px] lg:min-h-[690px]">
             <img
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 -z-20 size-full object-cover object-center"
+              className="absolute inset-0 -z-20 size-full object-cover object-center saturate-[.8]"
               fetchPriority="high"
               src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2200&q=85"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,47,73,.92)_0%,rgba(8,47,73,.72)_40%,rgba(8,47,73,.12)_100%),linear-gradient(0deg,rgba(8,47,73,.54),transparent_60%)]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,11,16,.92)_0%,rgba(8,11,16,.72)_40%,rgba(8,11,16,.2)_100%),linear-gradient(0deg,rgba(8,11,16,.54),transparent_60%)]"
             />
             <div className="flex w-full flex-col justify-center px-6 pb-32 pt-14 sm:px-10 sm:pb-36 lg:px-16">
-              <p className="inline-flex w-fit items-center gap-2.5 border-l-2 border-cyan-300 bg-[#082f49]/40 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.19em] text-white/90 backdrop-blur-md sm:text-[11px]">
-                <span className="size-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(34,211,238,.7)]" />
+              <p className="inline-flex w-fit items-center gap-2.5 border-l-2 border-cyan-300 bg-black/40 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.19em] text-white/90 backdrop-blur-md sm:text-[11px]">
+                <span className="size-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(185,227,74,.65)]" />
                 Better journeys begin here
               </p>
-              <h1 className="mt-7 max-w-3xl text-[2.4rem] font-semibold leading-[1.02] tracking-[-.07em] text-white sm:text-7xl sm:leading-[.99] lg:text-[6.25rem]">
+              <h1 className="mt-7 max-w-3xl text-[2.25rem] font-semibold leading-[1.02] tracking-[-.07em] text-white sm:text-6xl sm:leading-[.99] lg:text-[5rem]">
                 Take the scenic
                 <br />
-                route <span className="font-serif font-normal italic tracking-[-.065em] text-cyan-300">
+                route <span className="font-normal tracking-[-.07em] text-cyan-300">
                   this time.
                 </span>
               </h1>
-              <p className="mt-6 max-w-lg text-sm leading-6 text-white/75 sm:text-base sm:leading-7">
+              <p className="mt-6 max-w-lg text-sm leading-6 text-white/75 sm:text-[15px] sm:leading-7">
                 Find a car that fits the way you travel. Explore trusted local
                 fleets, compare the details, and set off on your own terms.
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-semibold text-white/80 sm:text-sm">
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-semibold text-white/80 sm:text-[13px]">
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="text-cyan-300">✳</span>
                   Clear daily rates
@@ -121,13 +121,13 @@ function LandingPage() {
                 </span>
               </div>
             </div>
-            <div className="absolute bottom-24 right-8 hidden max-w-[225px] border-l-2 border-cyan-300 bg-[#082f49]/75 px-4 py-3.5 text-white shadow-xl backdrop-blur-md sm:block lg:bottom-28 lg:right-10">
+            <div className="absolute bottom-24 right-8 hidden max-w-[225px] border-l-2 border-cyan-300 bg-black/65 px-4 py-3.5 text-white shadow-xl backdrop-blur-md sm:block lg:bottom-28 lg:right-10">
               <p className="text-[9px] font-bold uppercase tracking-[.18em] text-white/55">A little more freedom</p>
-              <p className="mt-1.5 text-sm font-semibold">Your plans. Your pace. Your ride.</p>
+              <p className="mt-1.5 text-[13px] font-semibold">Your plans. Your pace. Your ride.</p>
             </div>
 
             <form
-              className="absolute inset-x-0 bottom-0 z-10 mx-auto grid w-full max-w-5xl gap-2.5 border-t-2 border-cyan-300 bg-white p-2.5 shadow-[0_25px_70px_-35px_rgba(8,47,73,.35)] sm:inset-x-0 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4 sm:p-3"
+              className="absolute inset-x-0 bottom-0 z-10 mx-auto grid w-full max-w-5xl gap-2.5 border-t-2 border-cyan-300 bg-white p-2.5 shadow-[0_25px_70px_-35px_rgba(0,0,0,.35)] sm:inset-x-0 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4 sm:p-3"
               onSubmit={searchFleets}
             >
               <label className="flex min-w-0 items-center gap-3 px-3 py-2 sm:px-5">

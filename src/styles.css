@@ -1,11 +1,19 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
-  color: #183b56;
-  background: #f2f9fb;
+  color: #e6edf5;
+  background: #080b10;
+  --page-background: #080b10;
+  --surface: #101720;
+  --surface-raised: #15212c;
+  --text-primary: #e6edf5;
+  --text-muted: #9aabba;
+  --border-subtle: #293846;
+  --accent: #b9e34a;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -19,7 +27,7 @@
 body {
   min-height: 100vh;
   margin: 0;
-  background: #f2f9fb;
+  background: var(--page-background);
 }
 
 button.rounded-none,
@@ -30,17 +38,170 @@ a.rounded-none:not(.group) {
   border-radius: 0.75rem;
 }
 
+input,
+select,
+textarea {
+  color: var(--text-primary);
+}
+
+[class~="bg-white"] {
+  background-color: var(--surface);
+}
+
+[class~="bg-[#f2f9fb]"] {
+  background-color: var(--page-background);
+}
+
+[class~="bg-[#123b5d]"] {
+  background-color: #102331;
+}
+
+[class~="bg-[#183b56]"] {
+  background-color: var(--surface-raised);
+}
+
+[class~="bg-[#cffafe]"] {
+  background-color: #12313b;
+}
+
+[class~="bg-[#d2e5ea]"] {
+  background-color: var(--border-subtle);
+}
+
+[class~="bg-[#eaf6f8]"],
+[class~="hover:bg-[#eaf6f8]"]:hover {
+  background-color: var(--surface-raised);
+}
+
+[class~="bg-[#fff7ed]"] {
+  background-color: #253017;
+}
+
+[class~="bg-[#06b6d4]"] {
+  background-color: var(--accent);
+}
+
+[class~="bg-[#0891b2]"],
+[class~="hover:bg-[#0891b2]"]:hover {
+  background-color: #9cbe35;
+}
+
+[class~="bg-white/70"] {
+  background-color: rgb(16 23 32 / 78%);
+}
+
+[class~="text-[#183b56]"] {
+  color: var(--text-primary);
+}
+
+[class~="text-[#536b7b]"] {
+  color: var(--text-muted);
+}
+
+[class~="text-[#0e7490]"],
+[class~="text-[#06b6d4]"] {
+  color: #d3f27a;
+}
+
+[class~="hover:text-[#123b5d]"]:hover {
+  color: var(--text-primary);
+}
+
+[class~="text-cyan-300"] {
+  color: #d3f27a;
+}
+
+[class~="bg-cyan-300"] {
+  background-color: var(--accent);
+}
+
+[class~="border-cyan-300"],
+[class~="hover:border-cyan-300"]:hover {
+  border-color: var(--accent);
+}
+
+[class~="accent-[#06b6d4]"],
+[class~="ring-[#06b6d4]"] {
+  accent-color: var(--accent);
+  --tw-ring-color: var(--accent);
+}
+
+[class~="focus:border-[#06b6d4]"]:focus {
+  border-color: var(--accent);
+}
+
+[class~="focus:ring-[#06b6d4]/15"]:focus {
+  --tw-ring-color: rgb(185 227 74 / 15%);
+}
+
+[class~="focus-visible:outline-[#06b6d4]"]:focus-visible {
+  outline-color: var(--accent);
+}
+
+[class~="border-[#d2e5ea]"],
+[class~="divide-[#d2e5ea]"] {
+  border-color: var(--border-subtle);
+}
+
+[class~="border-[#06b6d4]"],
+[class~="border-[#0891b2]"] {
+  border-color: var(--accent);
+}
+
+[class~="border-[#0e7490]"] {
+  border-color: #708d28;
+}
+
+[class~="hover:border-[#06b6d4]"]:hover,
+[class~="hover:border-[#0891b2]"]:hover {
+  border-color: var(--accent);
+}
+
+[class~="bg-rose-50"],
+[class~="hover:bg-rose-50"]:hover {
+  background-color: #2b171d;
+}
+
+[class~="text-rose-800"],
+[class~="text-rose-700"] {
+  color: #fda4af;
+}
+
+[class~="border-rose-200"] {
+  border-color: #65313b;
+}
+
+[class~="bg-amber-50"] {
+  background-color: #2b2517;
+}
+
+[class~="text-amber-950"] {
+  color: #fde68a;
+}
+
+[class~="border-amber-300"] {
+  border-color: #715b2c;
+}
+
+[class~="bg-[#123b5d]"]:is(button, a) {
+  background-color: var(--accent);
+  color: #06212a;
+}
+
 .marketplace-page {
-  background-color: #f2f9fb;
+  color: var(--text-primary);
+  background-color: var(--page-background);
   background-image:
-    radial-gradient(ellipse at 8% 8%, rgb(34 211 238 / 30%), transparent 34%),
-    radial-gradient(ellipse at 95% 30%, rgb(59 130 246 / 22%), transparent 35%),
-    radial-gradient(ellipse at 66% 88%, rgb(45 212 191 / 24%), transparent 38%),
-    linear-gradient(145deg, #e6fbff 0%, #f0f8ff 48%, #effcf8 100%);
+    radial-gradient(ellipse at 8% 8%, rgb(185 227 74 / 9%), transparent 34%),
+    radial-gradient(ellipse at 95% 30%, rgb(190 202 220 / 5%), transparent 35%),
+    radial-gradient(ellipse at 66% 88%, rgb(151 191 50 / 6%), transparent 38%),
+    linear-gradient(145deg, #080b10 0%, #0d141d 48%, #080d12 100%);
 }
 
 .how-it-works-section {
-  background: linear-gradient(115deg, #cffafe 0%, #f0fdfa 54%, #dbeafe 100%);
+  background:
+    radial-gradient(ellipse at 8% 20%, rgb(185 227 74 / 7%), transparent 40%),
+    linear-gradient(115deg, #111a23 0%, #101b22 54%, #111923 100%);
 }
 
 a {
@@ -48,15 +209,15 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #0891b2;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
 .site-header__bar {
   border: 0;
-  border-bottom: 1px solid rgb(210 229 234 / 85%);
-  background: rgb(255 255 255 / 96%);
-  box-shadow: 0 8px 26px -24px rgb(8 47 73 / 35%);
+  border-bottom: 1px solid rgb(41 56 70 / 80%);
+  background: rgb(8 11 16 / 94%);
+  box-shadow: 0 8px 26px -24px rgb(0 0 0 / 75%);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
@@ -64,8 +225,8 @@ a {
 .site-footer__panel {
   color: #fff;
   background:
-    radial-gradient(ellipse at 87% 2%, rgb(34 211 238 / 28%), transparent 34%),
-    linear-gradient(135deg, #082f49 0%, #123b5d 58%, #155e75 100%);
+    radial-gradient(ellipse at 87% 2%, rgb(185 227 74 / 9%), transparent 34%),
+    linear-gradient(135deg, #080d13 0%, #101923 58%, #171e10 100%);
 }
 
 html {
@@ -86,5 +247,5 @@ html {
 
 ::selection {
   color: #fff;
-  background: #0e7490;
+  background: #718d2a;
 }
