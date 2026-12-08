@@ -318,6 +318,7 @@ test("All cars lists vehicles from multiple rental companies", async ({ page }) 
   await expect(closePicker).toBeVisible();
   await closePicker.click();
   await expect(pickupInput).not.toBeFocused();
+  await expect(closePicker).toBeHidden();
 });
 
 test("DriveSuite brand returns to the homepage from a rental company storefront", async ({ page }) => {

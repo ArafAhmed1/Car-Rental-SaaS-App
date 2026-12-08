@@ -1389,7 +1389,10 @@ export function VehicleDetailPage() {
                       <button
                         aria-label="Close pickup date and time picker"
                         className="rounded px-2 text-base leading-none text-[#9aabba] hover:text-[#e6edf5]"
-                        onClick={() => pickupDateInput.current?.blur()}
+                        onClick={() => {
+                          setActiveDateField(null);
+                          pickupDateInput.current?.blur();
+                        }}
                         onMouseDown={(event) => event.preventDefault()}
                         type="button"
                       >
@@ -1415,7 +1418,10 @@ export function VehicleDetailPage() {
                       <button
                         aria-label="Close return date and time picker"
                         className="rounded px-2 text-base leading-none text-[#9aabba] hover:text-[#e6edf5]"
-                        onClick={() => returnDateInput.current?.blur()}
+                        onClick={() => {
+                          setActiveDateField(null);
+                          returnDateInput.current?.blur();
+                        }}
                         onMouseDown={(event) => event.preventDefault()}
                         type="button"
                       >
