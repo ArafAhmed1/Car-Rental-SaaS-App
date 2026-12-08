@@ -16,7 +16,7 @@ function Brand({ to = "/", light = false }: { to?: string; light?: boolean }) {
       to={to}
     >
       <span
-        className={`grid size-10 place-items-center rounded-lg transition ${
+        className={`grid size-10 place-items-center rounded-xl transition ${
           light
             ? "bg-[#06b6d4] text-[#123b5d] group-hover:bg-white"
             : "bg-[#123b5d] text-white group-hover:bg-[#183b56]"
@@ -24,14 +24,19 @@ function Brand({ to = "/", light = false }: { to?: string; light?: boolean }) {
       >
         <svg
           aria-hidden="true"
-          className="size-[19px] fill-none stroke-current"
-          strokeWidth="1.8"
+          className="size-6 fill-none stroke-current"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2.2"
           viewBox="0 0 24 24"
         >
-          <path d="M3 13.5h18l-1.6-5a2 2 0 0 0-1.9-1.4H6.5a2 2 0 0 0-1.9 1.4L3 13.5Z" />
-          <path d="M4.5 13.5v4m15-4v4M3 17.5h18M7 17.5v1m10-1v1" />
-          <circle cx="7" cy="14.8" r=".7" />
-          <circle cx="17" cy="14.8" r=".7" />
+          <path d="M5 4.5h6.5a7.5 7.5 0 1 1 0 15H5z" />
+          <path
+            d="M11.5 8v2.1m0 3.8V16"
+            stroke={light ? "#123b5d" : "#b9e34a"}
+            strokeDasharray="1 1"
+            strokeWidth="2.4"
+          />
         </svg>
       </span>
       <span
